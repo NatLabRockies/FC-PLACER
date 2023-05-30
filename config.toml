@@ -1,0 +1,103 @@
+# test
+title = "Hydrogen Fuel Stack Configuration"
+
+[fuel]
+    [fuel.cell]
+    dimensions_mm = [630, 1116, 659]
+    dimensions_with_space_mm = [-1, -1, -1]
+    weight_per_cell = {'weight' = -1, 'unit' = 'kg'}
+    cost_per_cell = {'amount' = 300, 'unit' = 'usd'}
+    power = {'current' = 77, 'future' = 154, 'unit' = 'kWnet'}
+
+        [fuel.cell.rack]
+        dimensions_mm = [28041.6, 1195, 3200]
+        dimensions_with_space_mm = [-1, -1, -1] # add 5 ft to front and back of rack (y)
+        grid = [24, 1, 4]
+
+        [fuel.cell.building]
+        cost_per_m2 = {'amount' = 200, 'unit' = 'usd'}
+
+    [fuel.pipe]
+    cost_per_bend = {'amount' = -1, 'unit' = 'usd'}
+
+        [fuel.pipe.big]
+        diameter_mm = 101.6
+        diameter_in = 4
+        cost_per_m = {'amount' = -1, 'unit' = 'usd'}
+
+        [fuel.pipe.small]
+        diameter_mm = 25.4
+        diameter = 1
+        cost_per_m = {'amount' = -1, 'unit' = 'usd'}
+
+
+[cooling]
+dimensions_mm = [3657.6, 5120.6, -1]
+dimensions_with_space_mm = [6705.6, 7071.4, -1]
+dimensions_ft = [12, 16.8, -1]
+dimensions_with_space_ft = [22, 23.2, -1]
+grid = [-1, -1]
+cost_per_unit = {'amount' = -1, 'unit' = 'usd'}
+thermal_rating = {'rating' = 2494, 'unit' = 'kWth/unit'}
+cells_per_unit = 26
+
+    [cooling.pipe]
+    cost_per_bend = {'amount' = -1, 'unit' = 'usd'}
+
+        [cooling.pipe.big]
+        diameter_mm = 101.6
+        diameter_in = 4
+        unit = 'in'
+        cost_per_m = {'amount' = -1, 'unit' = 'usd'}
+
+        [cooling.pipe.small]
+        diameter_mm = 25.4
+        diameter = 1
+        unit = 'in'
+        cost_per_m = {'amount' = -1, 'unit' = 'usd'}
+
+
+    [cooling.pump]
+    dimensions_mm = [3992.9, 3627.1, -1]
+    dimensions_with_space_mm = [6705.6, 3627.1, -1]
+    dimensions_ft = [13.1, 11.9, -1]
+    dimensions_with_space_ft = [22, 11.9, -1]
+    units_per_pump = -1
+    cost = {'amount' = -1, 'unit' = 'usd'}
+    rating = {'rating' = 4000, 'unit' = 'kWe/unit'}
+
+
+[inverter]
+dimensions_mm = [1645.9, 2834.6, -1]
+dimensions_with_space_mm = [3413.8, 5395, -1]
+dimensions_ft = [5.4, 9.3, -1]
+dimensions_with_space_ft = [11.2, 17.7, -1]
+grid = [-1, -1]
+cost = {'amount' = -1, 'unit' = 'usd'}
+power_rating = {'rating' = 2000, 'unit' = 'kWe/unit'}
+
+    [inverter.cable]
+        [inverter.cable.big]
+        diameter_mm = 50.8
+        diameter_in = 2
+        cost = {'amount' = -1, 'unit' = 'usd'}
+
+        [inverter.cable.small]
+        diameter_mm = 12.7
+        diameter_in = 0.5
+        cost = {'amount' = -1, 'unit' = 'usd'}
+
+
+[transformer]
+    [transformer.unit]
+    dimensions_mm = [-1, -1, -1]
+    dimensions_with_space_mm = [-1, -1, -1]
+    cost = {'amount' = -1, 'unit' = 'usd'}
+    power_rating = {'rating' = -1, 'unit' = 'kWe/unit'}
+
+
+[road]
+lane_width_mm = 3657.6
+lane_width_ft = 12
+lanecount = 2
+cost_per_m = {'amount' = -1, 'unit' = 'usd'} 
