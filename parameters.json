@@ -1,0 +1,255 @@
+{
+    "coolingPad": {
+        "dimensions_mm": [
+            16123.920000000002,
+            46329.60000000001,
+            0
+        ],
+        "cost": {
+            "amount": -21,
+            "unit": "usd"
+        },
+        "rating": {
+            "rating": 80000,
+            "unit": "kWe"
+        },
+        "offset_mm": [
+            7500,
+            7500
+        ],
+        "grid": [
+            2,
+            10
+        ],
+        "unit": {
+            "dimensions_mm": [
+                3992.88,
+                3627.1200000000003,
+                -304.8
+            ],
+            "spacing_mm": [
+                2712.7200000000003,
+                914.4000000000001,
+                0.0
+            ]
+        },
+        "unit_count": 20,
+        "area": {
+            "amount": 747.0147640320004,
+            "unit": "sqm"
+        }
+    },
+    "fuelCellBuilding": {
+        "dimensions_mm": [
+            45478,
+            65227.2,
+            0
+        ],
+        "cost": {
+            "amount": 1209279.5203200001,
+            "unit": "usd"
+        },
+        "offset_mm": [
+            31123.920000000002,
+            7500
+        ],
+        "area": {
+            "amount": 2966.4026016,
+            "unit": "sqm"
+        }
+    },
+    "racks": {
+        "dimensions_mm": [
+            1195,
+            28041.6,
+            3200
+        ],
+        "spacing_mm": 3048,
+        "grid_per_rack": [
+            1,
+            24,
+            4
+        ],
+        "grid_racks": [
+            10,
+            2
+        ],
+        "cost_per_rack": {
+            "amount": 2000,
+            "unit": "usd"
+        },
+        "weight_empty_rack": {
+            "weight": 100,
+            "unit": "kg"
+        },
+        "stack": {
+            "dimensions_mm": [
+                1116,
+                630,
+                659
+            ],
+            "spacing_mm": [
+                39.5,
+                516.8,
+                112.8
+            ],
+            "dimensions_with_space_mm": [
+                -1,
+                -1,
+                -1
+            ],
+            "weight_per_stack": {
+                "weight": -1,
+                "unit": "kg"
+            },
+            "cost_per_stack": {
+                "amount": 300,
+                "unit": "usd"
+            },
+            "power": {
+                "current": 77,
+                "future": 154,
+                "unit": "kWnet"
+            },
+            "count": 1920
+        },
+        "count": 20,
+        "weight_total": {
+            "weight": 80,
+            "unit": "kg"
+        }
+    },
+    "inverterPad": {
+        "dimensions_mm": [
+            8595.359999999999,
+            45720.0,
+            0
+        ],
+        "cost": {
+            "amount": -17,
+            "unit": "usd"
+        },
+        "rating": {
+            "rating": 32000,
+            "unit": "kWe"
+        },
+        "offset_mm": [
+            84101.92,
+            7500
+        ],
+        "grid": [
+            2,
+            8
+        ],
+        "unit": {
+            "dimensions_mm": [
+                1645.92,
+                2834.6400000000003,
+                -304.8
+            ],
+            "spacing_mm": [
+                1767.8399999999997,
+                2560.3199999999997,
+                0.0
+            ]
+        },
+        "unit_count": 16,
+        "area": {
+            "amount": 392.9798591999999,
+            "unit": "sqm"
+        }
+    },
+    "transformerPad": {
+        "dimensions_mm": [
+            3000,
+            25500,
+            0
+        ],
+        "cost": {
+            "amount": -11,
+            "unit": "usd"
+        },
+        "rating": {
+            "rating": -10,
+            "unit": "kWe"
+        },
+        "offset_mm": [
+            100197.28,
+            7500
+        ],
+        "grid": [
+            1,
+            10
+        ],
+        "unit": {
+            "dimensions_mm": [
+                2000,
+                2000,
+                -1
+            ],
+            "spacing_mm": [
+                500,
+                500,
+                0
+            ]
+        },
+        "unit_count": 10,
+        "area": {
+            "amount": 76.5,
+            "unit": "sqm"
+        }
+    },
+    "land": {
+        "dimensions_mm": [
+            110697.28,
+            80227.2,
+            0
+        ],
+        "cost": {
+            "amount": -2.194526279738736,
+            "unit": "usd"
+        },
+        "offset_mm": [
+            0,
+            0
+        ],
+        "area": {
+            "amount": 2.194526279738736,
+            "unit": "acre"
+        }
+    },
+    "general": {
+        "spacing_mm": 7500,
+        "land": {
+            "cost_per_acre": {
+                "amount": -1,
+                "unit": "usd"
+            }
+        },
+        "road": {
+            "lane_width_mm": 3657.6,
+            "lane_width_ft": 12,
+            "lanecount": 2,
+            "cost_per_lane_m": {
+                "amount": -1,
+                "unit": "usd"
+            }
+        },
+        "parking": {
+            "cost_per_m2": {
+                "amount": -1,
+                "unit": "usd"
+            },
+            "spots": 10
+        },
+        "pad": {
+            "cost_per_m2": {
+                "amount": -1,
+                "unit": "usd"
+            }
+        }
+    },
+    "tmp": {
+        "length_m": 300
+    }
+}
