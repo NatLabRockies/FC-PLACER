@@ -1,0 +1,16 @@
+﻿Property,Value
+Fuel cell building area (m2),2966.403
+Cooling pad area (m2),747.015
+Inverter pad area (m2),392.98
+Total plant area (m2),8880.933
+Fuel cell building cable total length (m),515
+Fuel cell building hydrogen distribution pipe total length (m),515
+Fuel cell building coolant delivery pipe total length (m),515
+Fuel cell building coolant removal pipe total length (m),515
+Cooling pad coolant delivery pipe total length (m),206
+Cooling pad coolant extraction pipe total length (m),206
+Inverter pad DC cable total length (m),173
+Inverter pad AC cable total length (m),173
+Coolant pipe length between FCB and cooling pad (m),6
+DC cable length between FCB and inverter pad (m),6
+AC cable length between inverter pad and substation (m),6
