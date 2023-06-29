@@ -10,7 +10,7 @@ Site Preparation (Clearing and Grubbing),Civil,H,,48,,1800
 Site Preparation (Soil Stripping and stockpiling),Civil,I,,0.005,,0.84
 Site Preparation (Grading),Civil,J,,0.008,,0.39
 Site Preparation (Compaction),Civil,K,,0.04,,0.56
-Foundation for inverter/transformer/PVCS/Substation,Civil,L,,0.137,4.2,
+Foundation for inverters and coolers,Civil,L,,0.137,4.2,
 Trenches,Civil,M,,0.017,,0.21
 Foundation for Vertical Support,Civil,N,,0.074,17.05,2.77
 Horizontal Support Structures,Civil,O,,0.828,270,43
@@ -20,6 +20,10 @@ T- Connection,Civil,R,,1,,0
 U-Joint & Driveline,Civil,AB,,3,280,0
 Slave Gearbox,Civil,AC,,4,950,0
 Motor & Controller Equipment,Civil,AD,,4,2600,0
+Hydrogen pipe,Civil,AE,,0.1,2,0
+Cooling pipe,Civil,AF,,0.1,2,0
+Fuel cell building foundation and structure,Civil,AG,,,,
+Fuel cell building stack racks,Civil,AH,,0.1,,
 "Conduit, Wiring",Electrical,T,,0.1,4.82,0
 "Grounding, DC Cable",Electrical,U,,0.8,55,0
 Junction/Combiner Boxes,Electrical,V,,8,1100,0

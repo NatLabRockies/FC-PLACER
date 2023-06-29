@@ -197,17 +197,17 @@ print('Sales Tax', sales_tax)
 # Read in geometric values
 df_plant_measurements = pd.read_csv('results/plant_100MW_measurements_output.csv' )
 []
-
-
+dc_ac_ratio = 1
+poi = round(project_size/dc_ac_ratio,2)
 
 #Create empty df for the final values to be graphed
 df_final = pd.DataFrame(columns = [state])
 
 # Structural BOS
-df_final.loc['Structural BOS',state], df_structural_bos, df_bom, size_factor = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements)
+df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings)
 
 #Get Electrical BOS into final table
-df_final.loc['Electrical BOS',state], df_electrical_bos = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, df_bom, size_factor, num_modules, df_inv_calc, df_inputs, project_size)
+df_final.loc['Electrical BOS',state], df_electrical_bos = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements)
 
 #Get Install Labor & Equipment into final table
 df_final.loc['Install Labor & Equipment',state], df_install, df_wage = ft.get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table)
@@ -230,7 +230,7 @@ df_final.loc['Interconnection Fee', state] = ft.get_interconnection_cost(df_util
 df_final.loc['Transmission Line (if any)', state], other_eng = ft.get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi)
 
 #Get Contingency Cost into final table
-df_final.loc['Contingency (3%)', state], material_cost, equipment_cost, pre_contigency_developer_oh_total = ft.get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_final.loc['Module',state], df_final.loc['Inverter Only',state], df_final.loc['Land Acquisition',state], project_size, sales_tax, df_final.loc['Epc Overhead',state],df_final.loc['Permitting Fee (if any)', state])
+df_final.loc['Contingency (3%)', state], material_cost, equipment_cost, pre_contigency_developer_oh_total = ft.get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_equipment_costs, df_final.loc['Land Acquisition',state], project_size, sales_tax, df_final.loc['Epc Overhead',state],df_final.loc['Permitting Fee (if any)', state])
 
 #Get sales tax per watt into final table
 df_final.loc['Sale Tax (if any)',state] = ft.get_sales_tax_cost(material_cost, equipment_cost, sales_tax, project_size)

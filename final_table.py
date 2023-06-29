@@ -5,7 +5,7 @@ import inverter as inv
 import labor_cost_functions as lcf
 #import bill_of_material as bom
 import statistics as stat
-#import labor_database as ld
+import labor_database as ld
 
 
 #Create variables for column header strings
@@ -37,18 +37,19 @@ D = 'Value D'
 
 #Function to get final land acquisition cost
 def get_land_acq_cost(df_inputs):
-    land_acq_cost = df_inputs.loc['Land Acquisition ($/W)', A]
+    # Should change this to dollars per acre
+    land_acq_cost = df_inputs.loc['Land Acquisition ($/W)', A]*1000
     return land_acq_cost
 
 
 #Function to get final sales tax cost
 def get_sales_tax_cost(material_cost, equipment_cost, sales_tax, project_size):
     total_tax = (material_cost+equipment_cost)*sales_tax
-    tax_per_watt = total_tax/(project_size*1000000.0)
+    tax_per_watt = total_tax/(project_size)
     
     return tax_per_watt
 
-def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_cost_index, year, steel_inflation, df_plant_measurements):
+def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_cost_index, year, steel_inflation, df_plant_measurements,equipment_ratings):
     
     # Things to include
     # Fuel cell building (including foundation)
@@ -60,44 +61,53 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     # Piping for cooling pad
     # Pipes and cables in between buildings
 
-    df_fuelcellbuilding = lcf.fuelcellbuilding(df_plant_measurements)
-    df_fou_inv = lcf.foundation_inverter(df_utility, project_size, df_inputs, df_inv_calc, df_state, hist_cost_index, state)
-    df_trenches = lcf.trenches(df_utility,project_size, num_modules, df_inputs, df_inv_calc, df_state, hist_cost_index, state)
+    df_fuelcellbuilding = lcf.fuelcellbuilding(df_plant_measurements,equipment_ratings)
+    #df_coolingpad = lcf.coolingpad(df_plant_measurements)
+    df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
+    df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
+    df_piping = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
 
+    df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
+    df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
+    df_sec_fen = lcf.security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state)
+    df_tem_off = lcf.temp_office(df_utility, df_state, hist_cost_index, state)
+    df_sto_box = lcf.storage_box(df_utility, df_state, hist_cost_index, state, project_size)
+    df_om_build = lcf.om_building(df_utility, df_state, hist_cost_index, state)
+    df_site_prep = lcf.site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur)
 
+    # Below are all PV module related and thus excluded from this code
     #df_bom = bom.bom_table_fixed(df_module_db, df_inputs, num_modules, year, df_state, state, project_size, df_torque_tube, df_pipe, df_rail_clamp, steel_inflation, df_loading_combo)
-    
-
-    df_found_vert_supp, size_factor = lcf.foundation_vertical_support(df_utility, df_inputs, df_bom, project_size, hist_cost_index, df_state, steel_inflation, df_pipe, state)
-    df_hor_supp = lcf.horizontal_support(df_utility, df_inputs, df_bom, hist_cost_index, df_state, steel_inflation, df_torque_tube, state, size_factor)
-    df_weld_bolt = lcf.welding_or_bolting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, state)
-    df_mod_mount = lcf.modules_mounting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, num_modules, state, df_rail_clamp, steel_inflation, size_factor)
-    df_t_conn = lcf.t_connection(df_utility, df_bom, hist_cost_index, df_state, state, size_factor)
-    df_ujoint = lcf.ujoint_driveline(df_inputs,df_utility,df_state, num_modules, hist_cost_index, state, size_factor)
-    df_slav_gear = lcf.slave_gearbox(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor)
-    df_mc_equip = lcf.motor_controller_equip(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor)
+    # df_found_vert_supp, size_factor = lcf.foundation_vertical_support(df_utility, df_inputs, df_bom, project_size, hist_cost_index, df_state, steel_inflation, df_pipe, state)
+    # df_hor_supp = lcf.horizontal_support(df_utility, df_inputs, df_bom, hist_cost_index, df_state, steel_inflation, df_torque_tube, state, size_factor)
+    # df_weld_bolt = lcf.welding_or_bolting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, state)
+    # df_mod_mount = lcf.modules_mounting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, num_modules, state, df_rail_clamp, steel_inflation, size_factor)
+    # df_t_conn = lcf.t_connection(df_utility, df_bom, hist_cost_index, df_state, state, size_factor)
+    # df_ujoint = lcf.ujoint_driveline(df_inputs,df_utility,df_state, num_modules, hist_cost_index, state, size_factor)
+    # df_slav_gear = lcf.slave_gearbox(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor)
+    # df_mc_equip = lcf.motor_controller_equip(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor)
         
     df_list= [
-        df_fou_inv,
+        df_fuelcellbuilding,
+        df_fou_inv_cooling,
         df_trenches,
-        df_found_vert_supp,
-        df_hor_supp,
-        df_weld_bolt,
-        df_mod_mount,
-        df_t_conn,
-        df_ujoint,
-        df_slav_gear,
-        df_mc_equip
+        df_piping,
+        df_pre_sur,
+        df_acc_roa,
+        df_sec_fen,
+        df_tem_off,
+        df_sto_box,
+        df_om_build,
+        df_site_prep
     ]
 
     df_structural_bos = pd.concat(df_list, sort=False)    
     df_structural_bos['Material Cost'] = df_structural_bos['Material Cost Per Unit']*df_structural_bos['Job Quantity']
     df_structural_bos['Equipment Cost'] = df_structural_bos['Equipment Cost Per Unit']*df_structural_bos['Job Quantity']
-    structural_bos = df_structural_bos['Material Cost'].sum()/(project_size*1000000)
+    structural_bos = df_structural_bos['Material Cost'].sum()/(project_size)
     
-    return structural_bos, df_structural_bos, df_bom, size_factor
+    return structural_bos, df_structural_bos
 
-def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, df_bom, size_factor, num_modules, df_inv_calc, df_inputs, project_size):
+def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements):
 
     # Things to include
     # Fuel cell building cabling
@@ -107,31 +117,17 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     # Any other equipment that is not included in subtation (switches?)
     # Transformer substation (including structural)?
     # Transmission
-
-
-    df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, num_modules, project_size, state, hist_cost_index)
-    df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
-    df_sec_fen = lcf.security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state)
-    df_tem_off = lcf.temp_office(df_utility, df_state, hist_cost_index, state)
-    df_sto_box = lcf.storage_box(df_utility, df_state, num_modules, hist_cost_index, state, project_size)
-    df_om_build = lcf.om_building(df_utility, df_state, hist_cost_index, state)
-    df_site_prep = lcf.site_prep(df_inputs, df_utility, df_state, df_inv_calc, hist_cost_index, state, df_pre_sur)
-    df_cond_wire = lcf.conduit_wiring(df_structural_bos, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_ground = lcf.grounding_cable(df_structural_bos, df_bom, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_junc = lcf.junction_box(df_inv_calc, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor, num_modules)
-    df_inv_house = lcf.inverter_house(df_inv_calc, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
+    size_factor = 1
+    
+    df_cond_wire = lcf.conduit_wiring(df_plant_measurements, df_utility, hist_cost_index, df_state, state, size_factor)
+    df_ground = lcf.grounding_cable(df_plant_measurements,df_utility, hist_cost_index, df_state, state, size_factor)
+    df_junc = lcf.junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
+    df_inv_house = lcf.inverter_house(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
     df_onsite_trans = lcf.onsite_transmission(df_inv_house, df_utility, df_state, state, hist_cost_index)
-    df_pvcs = lcf.pv_combining_switchgear(df_inputs, df_utility, df_state, state, hist_cost_index)
-    df_onsite_subs = lcf.onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_cost_index, df_inv_calc, project_size, size_factor)
+    df_pvcs = lcf.pv_combining_switchgear(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
+    df_onsite_subs = lcf.onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor)
     
     df_list = [
-            df_pre_sur,
-            df_acc_roa, 
-            df_sec_fen,
-            df_tem_off,
-            df_sto_box,
-            df_om_build,  
-            df_site_prep,  
             df_cond_wire,
             df_ground,
             df_junc,
@@ -163,7 +159,7 @@ def get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor,
     df_install['Labor Cost per Unit'] = df_install['Labor Cost per Unit per Hour']*df_install['Labor Hours']
     df_install['Labor Cost'] = df_install['Labor Cost per Unit']*df_install['Job Quantity']    
     
-    install_cost= (df_install['Labor Cost'].sum() + df_install['Equipment Cost'].sum())/(project_size*1000000)
+    install_cost= (df_install['Labor Cost'].sum() + df_install['Equipment Cost'].sum())/(project_size)
 
     # print("Project Size", project_size)
     # print("Labor Only Cost", df_install['Labor Cost'].sum()/(project_size*1000000))
@@ -178,7 +174,7 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
 
     epc_min = df_epc.index[0]
     epc_max = df_epc.index[1]
-    overhead_profit_markup = (project_size-epc_min)*(df_epc.loc[epc_max,'Percent']-df_epc.loc[epc_min,'Percent'])/(epc_max-epc_min)+df_epc.loc[epc_min,'Percent']
+    overhead_profit_markup = (project_size/1000-epc_min)*(df_epc.loc[epc_max,'Percent']-df_epc.loc[epc_min,'Percent'])/(epc_max-epc_min)+df_epc.loc[epc_min,'Percent']
     
     df_site_prep_trans, transmission_len, transmission_line_factor = lcf.site_prep_transmission(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, poi, df_trans)
     df_site_prep_trans['Material Cost'] = df_site_prep_trans['Material Cost Per Unit']*df_site_prep_trans['Job Quantity']
@@ -334,7 +330,7 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
       
     df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost Incl OH&P'] = (1+0.33)*df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost']
     epc_overhead = ((df_total_installed_cost['Equipment Cost Incl OH&P'].sum()+df_total_installed_cost['Labor Cost Incl OH&P'].sum()+df_total_installed_cost['Material Cost Incl OH&P'].sum())-\
-                (df_total_installed_cost['Equipment Cost'].sum()+df_total_installed_cost['Labor Cost'].sum()+df_total_installed_cost['Material Cost'].sum()))/(project_size*1000000)
+                (df_total_installed_cost['Equipment Cost'].sum()+df_total_installed_cost['Labor Cost'].sum()+df_total_installed_cost['Material Cost'].sum()))/(project_size)
     
     return epc_overhead, df_total_installed_cost, df_bare_cost, trans_dist_list
 
@@ -352,14 +348,14 @@ def get_permitting_cost(state, df_state, df_inputs, project_size, other_inflatio
     #uncertainty_coeff = stat.mean(df_inputs.loc['Permitting Cost', A], df_inputs.loc['Permitting Cost', B], df_inputs.loc['Permitting Cost', C])
     #NEED RAN INPUT ON UNCERTAINTY TAB
     uncertainty_coeff = df_inputs.loc['Permitting Cost', D]
-    permitting_cost = (interconnection + blm_cost)/(project_size*1000000)*uncertainty_coeff*other_inflation
+    permitting_cost = (interconnection + blm_cost)/(project_size)*uncertainty_coeff*other_inflation
     permitting_cost = np.nan_to_num(permitting_cost)   
     return permitting_cost
 
 
 def get_interconnection_cost(df_utility, df_state, state, other_inflation, project_size, poi, df_inputs):
     df_intercon_fee = lcf.interconnection_fee(df_inputs, df_utility, df_state, state, other_inflation, project_size, poi)
-    interconn_cost = float(df_intercon_fee.loc[df_intercon_fee.index[0], 'Job Quantity'])*df_intercon_fee.loc[df_intercon_fee.index[0], 'Material Cost Per Unit']/(project_size*1000000.0)
+    interconn_cost = float(df_intercon_fee.loc[df_intercon_fee.index[0], 'Job Quantity'])*df_intercon_fee.loc[df_intercon_fee.index[0], 'Material Cost Per Unit']/(project_size)
 
     return interconn_cost
 
@@ -369,7 +365,7 @@ def get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi):
     transmission_cost = 0
     other_eng = 0
     
-    transmission_cost = (sum([df_bare_cost.loc[x,'Total'] for x in trans_dist_list])*(1+(.1/.9)))/(project_size*1000000)
+    transmission_cost = (sum([df_bare_cost.loc[x,'Total'] for x in trans_dist_list])*(1+(.1/.9)))/(project_size)
     other_eng = sum([df_bare_cost.loc[x,'Total'] for x in trans_dist_list])*(0.1/0.9)
 
     # print("transmission cost", transmission_cost)
@@ -377,24 +373,28 @@ def get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi):
     return transmission_cost, other_eng
 
 
-def get_contigency_cost(df_inputs, df_bare_cost, other_eng, module_cost, inverter_cost, land_acq_cost, project_size, sales_tax, epc_overhead, permitting_cost):
+def get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_equipment_costs, land_acq_cost, project_size, sales_tax, epc_overhead, permitting_cost):
     if df_inputs.loc['Improved Logistics', A]:
         contigency_percent = 0.015
     else:
         contigency_percent = 0.03
     
-    material_cost = df_bare_cost['Material Cost'].sum()+(module_cost + inverter_cost + land_acq_cost)*project_size*1000000
+    stack_cost = df_equipment_costs.loc['Fuel cell stack'].values.tolist()[0]
+    inverter_cost = df_equipment_costs.loc['Inverter'].values.tolist()[0]
+    cooling_cost = df_equipment_costs.loc['Cooling'].values.tolist()[0]
+
+    material_cost = df_bare_cost['Material Cost'].sum()+(stack_cost + inverter_cost+cooling_cost + land_acq_cost)*project_size*1000000
     equipment_cost = df_bare_cost['Equipment Cost'].sum()+other_eng
     labor_cost = df_bare_cost['Labor Cost'].sum()+other_eng
     
     pre_tax_total = material_cost+equipment_cost+labor_cost
     
     total_tax = (material_cost+equipment_cost)*sales_tax 
-    total_epc_overhead = epc_overhead*project_size*1000000
-    permitting_total = (permitting_cost*project_size*1000000)
+    total_epc_overhead = epc_overhead*project_size*1000
+    permitting_total = (permitting_cost*project_size*1000)
     pre_contigency_developer_oh_total = pre_tax_total + total_tax + total_epc_overhead + permitting_total
     
-    contigency_cost = pre_contigency_developer_oh_total*contigency_percent/(project_size*1000000)
+    contigency_cost = pre_contigency_developer_oh_total*contigency_percent/(project_size)
     
     return contigency_cost, material_cost, equipment_cost, pre_contigency_developer_oh_total
 
@@ -402,7 +402,7 @@ def get_contigency_cost(df_inputs, df_bare_cost, other_eng, module_cost, inverte
 def get_developer_overhead_cost(pre_contigency_developer_oh_total, project_size):
     #NEED RAN INPUT ON NUMBERS
     developer_overhead = 0.2811*(project_size)**(-0.561)
-    developer_overhead_cost = developer_overhead*pre_contigency_developer_oh_total/(project_size*1000000)
+    developer_overhead_cost = developer_overhead*pre_contigency_developer_oh_total/(project_size)
 
     # print(project_size, developer_overhead, developer_overhead_cost)
 

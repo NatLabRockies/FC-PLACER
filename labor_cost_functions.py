@@ -10,34 +10,46 @@ B = 'Value B'
 C = 'Value C'
 D = 'Value D'
 
-def fuelcellbuilding(df_plant_measurements):
+def fuelcellbuilding(df_plant_measurements,equipment_ratings):
 
     fuelcellbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building area (m2)','Value'].values.tolist()[0]*10.7639
+    num_stacks = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Number of units'].values.tolist()[0]
+    n_racks = np.ceil(num_stacks/3)
+
 
     df_fuelcellbuilding_foundstruc = pd.DataFrame(index=['Fuel cell building foundation and structure'])
-    df_fuelcellbuilding_foundstruc['Job Quantity']=-1
-    df_fuelcellbuilding_foundstruc['Labor Hours']=-1
-    df_fuelcellbuilding_foundstruc['Material Cost Per Unit'] = 200*fuelcellbuilding_area_sqft # Should eventually read in warehouse cost OR add more detail to calculation
-    df_fuelcellbuilding_foundstruc['Equipment Cost Per Unit'] = -1
+    df_fuelcellbuilding_foundstruc['Job Quantity']=num_stacks
+    df_fuelcellbuilding_foundstruc['Labor Hours']=0
+    df_fuelcellbuilding_foundstruc['Material Cost Per Unit'] = 200 # Should eventually read in warehouse cost OR add more detail to calculation
+    df_fuelcellbuilding_foundstruc['Equipment Cost Per Unit'] = 0
 
     df_fuelcellbuilding_racks =pd.DataFrame(index=['Fuel cell building stack racks'])
-    df_fuelcellbuilding_racks['Job Quantity']=-1
-    df_fuelcellbuilding_racks['Labor Hours']=-1
-    df_fuelcellbuilding_racks['Material Cost Per Unit']=10
-    df_fuelcellbuilding_racks['Equipment Cost Per Unit']=-1
+    df_fuelcellbuilding_racks['Job Quantity']=n_racks
+    df_fuelcellbuilding_racks['Labor Hours']=0.25
+    df_fuelcellbuilding_racks['Material Cost Per Unit']=0
+    df_fuelcellbuilding_racks['Equipment Cost Per Unit']=0
 
-    df_fuelcellbuilding_pipes = pd.DataFrame(index=['Fuel cell building hydrogen distribution pipes'])
+    # df_fuelcellbuilding_pipes = pd.DataFrame(index=['Fuel cell building hydrogen distribution pipes'])
 
-    hydrogen_dist_pipe_length = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe total length (m)','Value'].values.tolist()[0]
-    df_fuelcellbuilding_pipes['Job Quantity']=-1
-    df_fuelcellbuilding_pipes['Labor Hours']=-1
-    df_fuelcellbuilding_pipes['Material Cost Per Unit']=5*hydrogen_dist_pipe_length
-    df_fuelcellbuilding_pipes['Equipment Cost Per Unit']=-1
+    # hydrogen_dist_pipe_length = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe total length (m)','Value'].values.tolist()[0]
+    # df_fuelcellbuilding_pipes['Job Quantity']=-1
+    # df_fuelcellbuilding_pipes['Labor Hours']=-1
+    # df_fuelcellbuilding_pipes['Material Cost Per Unit']=5*hydrogen_dist_pipe_length
+    # df_fuelcellbuilding_pipes['Equipment Cost Per Unit']=-1
 
-    df_fuelcellbuilding = pd.concat([df_fuelcellbuilding_foundstruc,df_fuelcellbuilding_racks,df_fuelcellbuilding_pipes],axis=0)
+    df_fuelcellbuilding = pd.concat([df_fuelcellbuilding_foundstruc,df_fuelcellbuilding_racks],axis=0)
 
 
     return df_fuelcellbuilding
+
+# def fuelcell_cabling(df_plant_measurements):
+#     fuelcell_cabling_length = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable total length (m)','Value'].values.tolist()[0]
+
+#     df_fuelcell_cabling = pd.DataFrame(index=['Fuel Cell cabling'])
+#     df_fuelcell_cabling['Job Quantity']=-1
+#     df_fuelcell_cabling['Labor Hours']=-1
+#     df_fuelcell_cabling['Material Cost Per Unit']=5*fuelcell_cabling_length
+#     df_fuelcell_cabling['Equipment Cost Per Unit']=-1
 
 def material_bare_cost(description, df_state, df_utility, state):
     material_location_factor = float(df_state.loc[state, ('Location Factor', 'Material')])/100
@@ -51,31 +63,33 @@ def equipment_bare_cost(description, df_state, df_utility, state):
     equip_bare_cost = equip_location_factor*equip_bare_no_location 
     return equip_bare_cost
 
-def preconstruction_surveys(df_utility, df_inputs, df_state, num_modules, project_size, state, hist_cost_index):
+def preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index):
     df_pre_sur = pd.DataFrame(index=['Preconstruction Surveys'])
-    if df_inputs.loc['Tracker?', A]:
-        #NEED RAN INPUT ON NUMBERS
-        average = 6.7*(num_modules/(3436*project_size))
-    else:
-        average = 5.8*(num_modules/(3436*project_size))
+    # if df_inputs.loc['Tracker?', A]:
+    #     #NEED RAN INPUT ON NUMBERS
+    #     average = 6.7*(num_modules/(3436*project_size))
+    # else:
+    #     average = 5.8*(num_modules/(3436*project_size))
         
-    if df_inputs.loc['Fixed Acreage ?', A]:
-        pre_job = df_inputs.loc['Fixed Acreage ?', B]
-    else:
-        if df_inputs.loc['Thin Film?', A]:
-            #NEED RAN INPUT ON THE NUMBERS
-            pre_job = average*project_size*(295/81.25*0.72/1.94)
-        else:
-            pre_job = average*project_size
+    # if df_inputs.loc['Fixed Acreage ?', A]:
+    #     pre_job = df_inputs.loc['Fixed Acreage ?', B]
+    # else:
+    #     if df_inputs.loc['Thin Film?', A]:
+    #         #NEED RAN INPUT ON THE NUMBERS
+    #         pre_job = average*project_size*(295/81.25*0.72/1.94)
+    #     else:
+    #         pre_job = average*project_size
     
-    if df_inputs.loc['Environment Saving?', A].lower()=='no':
-        env = 1
-    elif df_inputs.loc['Environment Saving?', A].lower()=='yes - low cast':
-        env = 1-df_inputs.loc['Environment Land Acquisition', B]
-    else:
-        env = 1-df_inputs.loc['Environment Land Acquisition', C]
-        
-    df_pre_sur['Job Quantity'] = pre_job*env
+    # if df_inputs.loc['Environment Saving?', A].lower()=='no':
+    #     env = 1
+    # elif df_inputs.loc['Environment Saving?', A].lower()=='yes - low cast':
+    #     env = 1-df_inputs.loc['Environment Land Acquisition', B]
+    # else:
+    #     env = 1-df_inputs.loc['Environment Land Acquisition', C]
+    
+    plant_acreage = df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0]*0.0000247105 # convert from m2 to acres
+
+    df_pre_sur['Job Quantity'] = plant_acreage
     df_pre_sur['Labor Hours'] = df_utility.loc['Preconstruction Surveys','Labor Hours']
     df_pre_sur['Material Cost Per Unit'] = material_bare_cost('Preconstruction Surveys', df_state, df_utility, state)*hist_cost_index
     df_pre_sur['Equipment Cost Per Unit'] = equipment_bare_cost('Preconstruction Surveys', df_state, df_utility, state)*hist_cost_index
@@ -83,6 +97,8 @@ def preconstruction_surveys(df_utility, df_inputs, df_state, num_modules, projec
 
 def access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur):
     df_acc_roa = pd.DataFrame(index=['Access Roads and Parking'])
+    # Assumes a certain percentage dedicated to access roads and parking; could refine further in the future. Probalby would be appropriate for fuel cell system
+    # becaue fuel cell system does not take up as much land
     if project_size<5:
         average = 0.05
     elif project_size>100:
@@ -93,7 +109,7 @@ def access_roads_and_parking(df_utility, df_state, project_size, state, hist_cos
     preconstruct_job_quant = df_pre_sur.loc['Preconstruction Surveys','Job Quantity']
     
     #NEED RAN INPUT ON NUMBER
-    df_acc_roa['Job Quantity'] = preconstruct_job_quant*average*4840.0
+    df_acc_roa['Job Quantity'] = preconstruct_job_quant*average*4840.0 # Acres to square yards conversion
     df_acc_roa['Labor Hours'] = df_utility.loc['Access Roads and Parking','Labor Hours']
     df_acc_roa['Material Cost Per Unit'] = material_bare_cost('Access Roads and Parking', df_state, df_utility, state)*hist_cost_index
     df_acc_roa['Equipment Cost Per Unit'] = equipment_bare_cost('Access Roads and Parking', df_state, df_utility, state)*hist_cost_index
@@ -105,6 +121,7 @@ def security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state):
     
     preconstruct_job_quant = df_pre_sur.loc['Preconstruction Surveys','Job Quantity']
     
+    # Security fencing calculation based on total perimeter
     df_sec_fen['Job Quantity'] = (preconstruct_job_quant*43560.0)**(0.5)*4.0 #43560 is acre to sq ft conversion
     df_sec_fen['Labor Hours'] = df_utility.loc['Security Fencing','Labor Hours']
     df_sec_fen['Material Cost Per Unit'] = material_bare_cost('Security Fencing', df_state, df_utility, state)*hist_cost_index
@@ -119,7 +136,7 @@ def temp_office(df_utility, df_state, hist_cost_index, state):
     df_tem_off['Equipment Cost Per Unit'] = equipment_bare_cost('Temporary Office', df_state, df_utility, state)*hist_cost_index
     return df_tem_off
 
-def storage_box(df_utility, df_state, num_modules, hist_cost_index, state, project_size):
+def storage_box(df_utility, df_state, hist_cost_index, state, project_size):
     df_sto_box = pd.DataFrame(index=['Storage Box'])
     if project_size<5:
         average = 3.0
@@ -128,8 +145,8 @@ def storage_box(df_utility, df_state, num_modules, hist_cost_index, state, proje
     else:
         average = (100.0-project_size)*2.0/95.0+1.0
         
-    #NEED RAN INPUT ON NUMBERS    
-    df_sto_box['Job Quantity'] = (num_modules/3436.43)*average
+    #Need to revise for fuel cells   
+    df_sto_box['Job Quantity'] = 100#(num_modules/3436.43)*average
     df_sto_box['Labor Hours'] = df_utility.loc['Storage Box','Labor Hours']
     df_sto_box['Material Cost Per Unit'] = material_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
     df_sto_box['Equipment Cost Per Unit'] = equipment_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
@@ -143,7 +160,7 @@ def om_building(df_utility, df_state, hist_cost_index, state):
     df_om_build['Equipment Cost Per Unit'] = equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
     return df_om_build
 
-def site_prep(df_inputs, df_utility, df_state, df_inv_calc, hist_cost_index, state, df_pre_sur):
+def site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur):
     #### STILL NEEDS WORK WITH THE 600,1500 V thing
     df_site_prep = pd.DataFrame(index=['Site Preparation (Geotechnical Investigation)','Site Preparation (Clearing and Grubbing)',
                                       'Site Preparation (Soil Stripping and stockpiling)', 'Site Preparation (Grading)','Site Preparation (Compaction)'])
@@ -156,7 +173,8 @@ def site_prep(df_inputs, df_utility, df_state, df_inv_calc, hist_cost_index, sta
     else:
         env = acre*avg*(1.0-df_inputs.loc['Environment Land Acquisition', C])
         
-    combiner_box = df_inv_calc.loc[('Combiner Box', 'Combiner box #'),'SC 2500']/df_inv_calc.loc[('Combiner Box', 'Combiner box #'),'720CP-US']-1
+    # Can probably remove a lot of this stuff eventually
+    combiner_box = 0#df_inv_calc.loc[('Combiner Box', 'Combiner box #'),'SC 2500']/df_inv_calc.loc[('Combiner Box', 'Combiner box #'),'720CP-US']-1
 
 
     if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?',A]=="TRUE":
@@ -188,229 +206,163 @@ def site_prep(df_inputs, df_utility, df_state, df_inv_calc, hist_cost_index, sta
     
     return df_site_prep
 
-def foundation_inverter(df_utility, project_size, df_inputs, df_inv_calc, df_state, hist_cost_index, state):
-    inverter_1000 = df_inv_calc.loc[('Inverter', 'Inverter #'),'720CP-US']/df_inv_calc.loc[('Inverter', 'Inverter #'),'500CP-US 600V']-1
-    inverter_1500 = df_inv_calc.loc[('Inverter', 'Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter', 'Inverter #'),'500CP-US 600V']-1
+def foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
+    #inverter_1000 = df_inv_calc.loc[('Inverter', 'Inverter #'),'720CP-US']/df_inv_calc.loc[('Inverter', 'Inverter #'),'500CP-US 600V']-1
+    #inverter_1500 = df_inv_calc.loc[('Inverter', 'Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter', 'Inverter #'),'500CP-US 600V']-1
 
-    df_fou_inv = pd.DataFrame(index=['Foundation for inverter/transformer/PVCS/Substation'])
-    if df_inputs.loc['System VDC',A] == 600.0:
-        df_fou_inv['Job Quantity'] = project_size/1.2*100+1000
-    elif df_inputs.loc['System VDC',A] == 1000.0:
-        df_fou_inv['Job Quantity'] = project_size/1.2*100*(1.0+inverter_1000)+1000.0
-    else:
-        df_fou_inv['Job Quantity'] = project_size/1.2*100*(1.0+inverter_1500)+1000.0
+    inverter_pad_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad area (m2)','Value'].values.tolist()[0]*10.7639 # Conversion from sqm to sqft
+    cooling_pad_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad area (m2)','Value'].values.tolist()[0]*10.7639 # Converesion from sqm to sqft
+
+    df_fou_inv = pd.DataFrame(index=['Foundation for inverters and coolers'])
+    # if df_inputs.loc['System VDC',A] == 600.0:
+    #     df_fou_inv['Job Quantity'] = project_size/1.2*100+1000
+    # elif df_inputs.loc['System VDC',A] == 1000.0:
+    #     df_fou_inv['Job Quantity'] = project_size/1.2*100*(1.0+inverter_1000)+1000.0
+    # else:
+    #     df_fou_inv['Job Quantity'] = project_size/1.2*100*(1.0+inverter_1500)+1000.0
+
+    df_fou_inv['Job Quantity'] = inverter_pad_area_sqft + cooling_pad_area_sqft
             
-    df_fou_inv['Labor Hours'] = df_utility.loc['Foundation for inverter/transformer/PVCS/Substation','Labor Hours']
-    df_fou_inv['Material Cost Per Unit'] = material_bare_cost('Foundation for inverter/transformer/PVCS/Substation', df_state, df_utility, state)*hist_cost_index
-    df_fou_inv['Equipment Cost Per Unit'] = equipment_bare_cost('Foundation for inverter/transformer/PVCS/Substation', df_state, df_utility, state)*hist_cost_index
+    df_fou_inv['Labor Hours'] = df_utility.loc['Foundation for inverters and coolers','Labor Hours']
+    df_fou_inv['Material Cost Per Unit'] = material_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
+    df_fou_inv['Equipment Cost Per Unit'] = equipment_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
     
     return df_fou_inv
 
-def trenches(df_utility,project_size, num_modules, df_inputs, df_inv_calc, df_state, hist_cost_index, state):
-    string_1000 = df_inv_calc.loc[('Strings', 'String #'),'720CP-US']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
-    string_1500 = df_inv_calc.loc[('Strings', 'String #'),'SC 2500']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
+def trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
+    # string_1000 = df_inv_calc.loc[('Strings', 'String #'),'720CP-US']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
+    # string_1500 = df_inv_calc.loc[('Strings', 'String #'),'SC 2500']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
     df_trenches = pd.DataFrame(index=['Trenches'])
     
-    if project_size<5:
-        average = 5000.0
-    elif project_size>100:
-        average = 2000.0
-    else:
-        average = (100.0-project_size)*3000.0/95.0+2000.0
+    # if project_size<5:
+    #     average = 5000.0
+    # elif project_size>100:
+    #     average = 2000.0
+    # else:
+    #     average = (100.0-project_size)*3000.0/95.0+2000.0
     
-    if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?',A]:        
-        if df_inputs.loc['System VDC',A] == 600.0:
-            df_trenches['Job Quantity'] = average*num_modules/3426.43*(0.25/0.67)
-        elif df_inputs.loc['System VDC',A] == 1000.0:
-            df_trenches['Job Quantity'] = average*num_modules/3426.43*(0.25/0.67)*(1+string_1000)
-        else:
-            df_trenches['Job Quantity'] = average*num_modules/3426.43*(0.25/0.67)*(1+string_1500)
-    else:
-        if df_inputs.loc['System VDC',A] == 600.0:
-            df_trenches['Job Quantity'] = average*num_modules/3426.43
-        elif df_inputs.loc['System VDC',A] == 1000.0:
-            df_trenches['Job Quantity'] = average*num_modules/3426.43*(1+string_1000)
-        else:
-            df_trenches['Job Quantity'] = average*num_modules/3426.43*(1+string_1500)
+    # if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?',A]:        
+    #     if df_inputs.loc['System VDC',A] == 600.0:
+    #         df_trenches['Job Quantity'] = average*num_modules/3426.43*(0.25/0.67)
+    #     elif df_inputs.loc['System VDC',A] == 1000.0:
+    #         df_trenches['Job Quantity'] = average*num_modules/3426.43*(0.25/0.67)*(1+string_1000)
+    #     else:
+    #         df_trenches['Job Quantity'] = average*num_modules/3426.43*(0.25/0.67)*(1+string_1500)
+    # else:
+    #     if df_inputs.loc['System VDC',A] == 600.0:
+    #         df_trenches['Job Quantity'] = average*num_modules/3426.43
+    #     elif df_inputs.loc['System VDC',A] == 1000.0:
+    #         df_trenches['Job Quantity'] = average*num_modules/3426.43*(1+string_1000)
+    #     else:
+    #         df_trenches['Job Quantity'] = average*num_modules/3426.43*(1+string_1500)
     
+    # Assume that DC and AC cables are laid in the same trenches and that cooling pad hot and cold pipe are laid in the same trenches
+    inverter_pad_cable_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad DC cable total length (m)','Value'].values.tolist()[0]*3.28084 # Convert meters to feet
+    cooling_pad_pipe_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe total length (m)','Value'].values.tolist()[0]*3.28084 # Convert meters to feet
+
+    # Probably need to add other trenches as well
+
+    df_trenches['Job Quantity']=inverter_pad_cable_length_ft + cooling_pad_pipe_length_ft
     df_trenches['Labor Hours'] = df_utility.loc['Trenches','Labor Hours']
     df_trenches['Material Cost Per Unit'] = material_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
     df_trenches['Equipment Cost Per Unit'] = equipment_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
     
     return df_trenches
 
-def foundation_vertical_support(df_utility, df_inputs, df_bom, project_size, hist_cost_index, df_state, steel_inflation, df_pipe, state):
-    df_found_vert_supp = pd.DataFrame(index=['Foundation for Vertical Support'])
-    if df_inputs.loc['System VDC',A] == 1000.0:
-        df_found_vert_supp['Job Quantity'] = df_bom.loc[('Column', 'Est. Column Length (ft)'), 'Fixed-Tilt']       
-    elif df_inputs.loc['Medium Voltage DC Plant (MWDC) ?',A]:
-        #NEED RAN INPUT ON NUMBER
-        df_found_vert_supp['Job Quantity'] = df_bom.loc[('Column', 'Est. Column Length (ft)'), 'Fixed-Tilt']*0.7 
-    else:
-        #NEED RAN INPUT ON NUMBER
-        df_found_vert_supp['Job Quantity'] = df_bom.loc[('Column', 'Est. Column Length (ft)'), 'Fixed-Tilt']*0.8
-    
-    df_found_vert_supp['Labor Hours'] = df_utility.loc['Foundation for Vertical Support','Labor Hours']
-    
-    if project_size<5:
-        size_factor = 1.0
-    elif project_size>100:
-        size_factor = 0.8
-    else:
-        size_factor = (100.0-project_size)*.2/95.0+0.8
-    
-    df_found_vert_supp['Material Cost Per Unit']= size_factor*df_pipe.loc[df_inputs.loc['Column',A],'2012 Price ($/ft)']*steel_inflation*float(df_state.loc[state, ('Location Factor', 'Material')])/100
-    df_found_vert_supp['Equipment Cost Per Unit'] = equipment_bare_cost('Foundation for Vertical Support', df_state, df_utility, state)*hist_cost_index
-    
-    return df_found_vert_supp, size_factor
+def piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
 
-def horizontal_support(df_utility, df_inputs, df_bom, hist_cost_index, df_state, steel_inflation, df_torque_tube, state, size_factor):
-    df_hor_supp = pd.DataFrame(index=['Horizontal Support Structures'])
-    df_hor_supp['Job Quantity'] = df_bom.loc[('Tubing', 'Est. Tubing Length (ft)'), 'Fixed-Tilt']/12
-    df_hor_supp['Labor Hours'] = df_utility.loc['Horizontal Support Structures','Labor Hours']       
-    df_hor_supp['Material Cost Per Unit']= size_factor*df_torque_tube.loc[df_inputs.loc['Tubing',A],'2012 Price ($/ft)']*steel_inflation*12*float(df_state.loc[state, ('Location Factor', 'Material')])/100
-    df_hor_supp['Equipment Cost Per Unit'] = equipment_bare_cost('Horizontal Support Structures', df_state, df_utility, state)*hist_cost_index
+    hydrogen_pipe_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe total length (m)','Value'].values.tolist()[0]*3.28084 # convert meters to feet
+    df_piping_H2 = pd.DataFrame(index=['Hydrogen pipe'])
+    df_piping_H2['Job Quantity'] = hydrogen_pipe_length_ft
+    df_piping_H2['Labor Hours'] = df_utility.loc['Hydrogen pipe', 'Labor Hours']
+    df_piping_H2['Material Cost Per Unit'] = material_bare_cost('Hydrogen pipe', df_state, df_utility, state)*hist_cost_index
+    df_piping_H2['Equipment Cost Per Unit'] = equipment_bare_cost('Hydrogen pipe', df_state, df_utility, state)*hist_cost_index
 
-    return df_hor_supp
+    cooling_pipe_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe total length (m)','Value'].values.tolist()[0]*3.28084\
+                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant removal pipe total length (m)','Value'].values.tolist()[0]*3.28084\
+                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe total length (m)','Value'].values.tolist()[0]*3.28084\
+                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant extraction pipe total length (m)','Value'].values.tolist()[0]*3.28084
+    df_piping_cooling = pd.DataFrame(index=['Cooling pipe'])
+    df_piping_cooling['Job Quantity'] = hydrogen_pipe_length_ft
+    df_piping_cooling['Labor Hours'] = df_utility.loc['Cooling pipe', 'Labor Hours']
+    df_piping_cooling['Material Cost Per Unit'] = material_bare_cost('Cooling pipe', df_state, df_utility, state)*hist_cost_index
+    df_piping_cooling['Equipment Cost Per Unit'] = equipment_bare_cost('Cooling pipe', df_state, df_utility, state)*hist_cost_index
 
-def welding_or_bolting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, state):
-    df_weld_bolt = pd.DataFrame(index=['Welding or Bolting'])
-    df_weld_bolt['Job Quantity'] = (1*df_bom.loc[('Column', 'Est. Number of Columns'), 'Fixed-Tilt'])+(0.5*df_bom.loc[('Tubing', 'Est. Tubing Length (ft)'), 'Fixed-Tilt']/20)
-    df_weld_bolt['Labor Hours'] = df_utility.loc['Welding or Bolting','Labor Hours']
-    df_weld_bolt['Material Cost Per Unit'] = material_bare_cost('Welding or Bolting', df_state, df_utility, state)*hist_cost_index
-    df_weld_bolt['Equipment Cost Per Unit'] = equipment_bare_cost('Welding or Bolting', df_state, df_utility, state)*hist_cost_index
+    df_piping = pd.concat([df_piping_H2,df_piping_cooling],axis=0)
     
-    return df_weld_bolt
-
-def modules_mounting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, num_modules, state, df_rail_clamp, steel_inflation, size_factor):
-    df_mod_mount = pd.DataFrame(index=['Modules Mounting'])
-    uncertainty_coeff = df_inputs.loc['Coefficiency Uncertainty', A]
-    #ERROR IN SPREADSHEET FOR HOW UNCERTAINTIES ARE CALCULATED
-    # design_con_mean = stat.mean([float(df_inputs.loc['Design Conservatism Factor', A]), float(df_inputs.loc['Design Conservatism Factor', B]), float(df_inputs.loc['Design Conservatism Factor', C])])
-    design_con_mean = df_inputs.loc['Design Conservatism Factor', D]
-    df_mod_mount['Job Quantity'] = num_modules
-       
-    if df_inputs.loc['Glue for large module ?', A]:
-        df_mod_mount['Labor Hours'] = df_utility.loc['Modules Mounting (Large)','Labor Hours']
-        df_mod_mount['Material Cost Per Unit'] = 4*0.1+4*0.12*size_factor
-    else:
-        df_mod_mount['Labor Hours'] = df_utility.loc['Modules Mounting','Labor Hours']
-        df_mod_mount['Material Cost Per Unit'] = df_rail_clamp.loc[df_inputs.loc['Clamp',A],'2012 Price ($/ft)']*steel_inflation*float(df_state.loc[state, ('Location Factor', 'Material')])/100*1.5*3*design_con_mean*uncertainty_coeff/0.75*size_factor
-    
-    df_mod_mount['Equipment Cost Per Unit'] = equipment_bare_cost('Modules Mounting', df_state, df_utility, state)*hist_cost_index
-    
-    return df_mod_mount
-
-def t_connection(df_utility, df_bom, hist_cost_index, df_state, state, size_factor):
-    df_t_conn = pd.DataFrame(index=['T- Connection'])
-    df_t_conn['Job Quantity'] = df_bom.loc[('T - Connection', 'Est. Number of T-Connections'), 'Fixed-Tilt']
-    df_t_conn['Labor Hours'] = df_utility.loc['T- Connection','Labor Hours']
-        
-    df_t_conn['Material Cost Per Unit'] = df_bom.loc[('T - Connection', 'Est. Connection Total Cost ($)'), 'Fixed-Tilt']/df_bom.loc[('T - Connection', 'Est. Number of T-Connections'), 'Fixed-Tilt']* \
-                                            float(df_state.loc[state, ('Location Factor', 'Material')])/100*1.2*size_factor
-    df_t_conn['Equipment Cost Per Unit'] = equipment_bare_cost('T- Connection', df_state, df_utility, state)*hist_cost_index
-    
-    return df_t_conn
-
-def ujoint_driveline(df_inputs,df_utility,df_state, num_modules, hist_cost_index, state, size_factor):
-    df_ujoint = pd.DataFrame(index=['U-Joint & Driveline'])
-    if df_inputs.loc['Tracker?', A]:
-        #NEED RAN INPUT ON NUMER
-        df_ujoint['Job Quantity'] = num_modules/54
-    else:
-        df_ujoint['Job Quantity'] = 0
-        
-    df_ujoint['Labor Hours'] = df_utility.loc['U-Joint & Driveline','Labor Hours']
-    
-    df_ujoint['Material Cost Per Unit'] = material_bare_cost('U-Joint & Driveline', df_state, df_utility, state)*hist_cost_index*size_factor
-    df_ujoint['Equipment Cost Per Unit'] = equipment_bare_cost('U-Joint & Driveline', df_state, df_utility, state)*hist_cost_index
-    return df_ujoint
-
-def slave_gearbox(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor):
-    df_slav_gear = pd.DataFrame(index=['Slave Gearbox'])
-    if df_inputs.loc['Tracker?', A]:
-        #NEED RAN INPUT ON NUMER
-        df_slav_gear['Job Quantity'] = num_modules/54
-    else:
-        df_slav_gear['Job Quantity'] = 0
-        
-    df_slav_gear['Labor Hours'] = df_utility.loc['Slave Gearbox','Labor Hours']
-       
-    df_slav_gear['Material Cost Per Unit'] = df_utility.loc['Slave Gearbox','Material Bare Cost']*hist_cost_index*size_factor
-    df_slav_gear['Equipment Cost Per Unit'] = equipment_bare_cost('Slave Gearbox', df_state, df_utility, state)*hist_cost_index
-    return df_slav_gear
-
-def motor_controller_equip(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor):
-    df_mc_equip = pd.DataFrame(index=['Motor & Controller Equipment'])
-    if df_inputs.loc['Tracker?', A]:
-        #NEED RAN INPUT ON NUMER
-        df_mc_equip['Job Quantity'] = num_modules/54/20
-    else:
-        df_mc_equip['Job Quantity'] = 0
-        
-    df_mc_equip['Labor Hours'] = df_utility.loc['Motor & Controller Equipment','Labor Hours']
-      
-    df_mc_equip['Material Cost Per Unit'] = df_utility.loc['Motor & Controller Equipment','Material Bare Cost']*hist_cost_index*size_factor
-    df_mc_equip['Equipment Cost Per Unit'] = equipment_bare_cost('Motor & Controller Equipment', df_state, df_utility, state)*hist_cost_index
-    return df_mc_equip
-
+    return df_piping
 
 ############ ELECTRICAL ############
 
-def conduit_wiring(df_structural_bos, df_utility, hist_cost_index, df_state, state, size_factor):
+def conduit_wiring(df_plant_measurements, df_utility, hist_cost_index, df_state, state, size_factor):
     df_cond_wire = pd.DataFrame(index=['Conduit, Wiring'])
-    df_cond_wire['Job Quantity'] = df_structural_bos.loc['Trenches','Job Quantity']
+
+    fuelcell_cabling_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable total length (m)','Value'].values.tolist()[0]*3.28084
+    inverter_dc_cabling_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad DC cable total length (m)','Value'].values.tolist()[0]*3.28084
+    inverter_ac_cabling_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad AC cable total length (m)','Value'].values.tolist()[0]*3.28084
+
+    # For now, assume that all cabling costs are the same. This might not the most accurate. Might also be double-counting inverter cable installation costs
+    df_cond_wire['Job Quantity'] = fuelcell_cabling_length_ft + inverter_dc_cabling_length_ft + inverter_ac_cabling_length_ft
     df_cond_wire['Labor Hours'] = df_utility.loc['Conduit, Wiring', 'Labor Hours']
     df_cond_wire['Material Cost Per Unit'] = material_bare_cost('Conduit, Wiring', df_state, df_utility, state)*hist_cost_index*size_factor
     df_cond_wire['Equipment Cost Per Unit'] = equipment_bare_cost('Conduit, Wiring', df_state, df_utility, state)*hist_cost_index
     
     return df_cond_wire
 
-def grounding_cable(df_structural_bos, df_bom, df_utility, hist_cost_index, df_state, state, size_factor):
+def grounding_cable(df_plant_measurements, df_utility, hist_cost_index, df_state, state, size_factor):
     df_ground = pd.DataFrame(index=['Grounding, DC Cable'])
-    df_ground['Job Quantity'] = df_structural_bos.loc['Trenches','Job Quantity']/100+df_bom.loc[('Tubing','Est. Tubing Length (ft)'),'Fixed-Tilt']/100
+    fuelcell_cabling_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable total length (m)','Value'].values.tolist()[0]*3.28084
+    inverter_dc_cabling_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad DC cable total length (m)','Value'].values.tolist()[0]*3.28084
+
+    df_ground['Job Quantity'] = fuelcell_cabling_length_ft + inverter_dc_cabling_length_ft#df_structural_bos.loc['Trenches','Job Quantity']/100+df_bom.loc[('Tubing','Est. Tubing Length (ft)'),'Fixed-Tilt']/100
     df_ground['Labor Hours'] = df_utility.loc['Grounding, DC Cable', 'Labor Hours']
     df_ground['Material Cost Per Unit'] = material_bare_cost('Grounding, DC Cable', df_state, df_utility, state)*hist_cost_index*size_factor
     df_ground['Equipment Cost Per Unit'] = equipment_bare_cost('Grounding, DC Cable', df_state, df_utility, state)*hist_cost_index
     
     return df_ground
 
-def junction_box(df_inv_calc, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor, num_modules):
+def junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor):
     df_junc = pd.DataFrame(index=['Junction/Combiner Boxes'])
 
-    inverter_1000 = df_inv_calc.loc[('Combiner Box','Combiner box #'),'720CP-US']/df_inv_calc.loc[('Combiner Box','Combiner box #'),'500CP-US 600V']-1
-    inverter_1500 = df_inv_calc.loc[('Combiner Box','Combiner box #'),'SC 2500']/df_inv_calc.loc[('Combiner Box','Combiner box #'),'500CP-US 600V']-1
-    if df_inputs.loc['System VDC',A] == 600.0:
-        inverter_factor = 1
-    elif df_inputs.loc['System VDC',A] == 1000.0:
-        inverter_factor = 1+inverter_1000
-    else:
-        inverter_factor = 1+inverter_1500
+    # inverter_1000 = df_inv_calc.loc[('Combiner Box','Combiner box #'),'720CP-US']/df_inv_calc.loc[('Combiner Box','Combiner box #'),'500CP-US 600V']-1
+    # inverter_1500 = df_inv_calc.loc[('Combiner Box','Combiner box #'),'SC 2500']/df_inv_calc.loc[('Combiner Box','Combiner box #'),'500CP-US 600V']-1
+    # if df_inputs.loc['System VDC',A] == 600.0:
+    #     inverter_factor = 1
+    # elif df_inputs.loc['System VDC',A] == 1000.0:
+    #     inverter_factor = 1+inverter_1000
+    # else:
+    #     inverter_factor = 1+inverter_1500
+
+    num_stacks = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Number of units'].values.tolist()[0]
     
-    df_junc['Job Quantity'] = num_modules/12/12*inverter_factor
+    # Need to make this calculation more intelligent
+    df_junc['Job Quantity'] = num_stacks/12/12
     df_junc['Labor Hours'] = df_utility.loc['Junction/Combiner Boxes', 'Labor Hours']
     df_junc['Material Cost Per Unit'] = material_bare_cost('Junction/Combiner Boxes', df_state, df_utility, state)*hist_cost_index*size_factor
     df_junc['Equipment Cost Per Unit'] = equipment_bare_cost('Junction/Combiner Boxes', df_state, df_utility, state)*hist_cost_index
     
     return df_junc
 
-def inverter_house(df_inv_calc, df_inputs, df_utility, df_state, state, hist_cost_index, project_size):
+def inverter_house(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size):
     df_inv_house = pd.DataFrame(index=['Inverter House'])
-    inverter_1000 = df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
-    inverter_1500 = df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
-    if df_inputs.loc['System VDC',A] == 600.0:
-        inverter_factor = 1
-    elif df_inputs.loc['System VDC',A] == 1000.0:
-        inverter_factor = 1+inverter_1000
-    else:
-        inverter_factor = 1+inverter_1500
+    # inverter_1000 = df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
+    # inverter_1500 = df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
+    # if df_inputs.loc['System VDC',A] == 600.0:
+    #     inverter_factor = 1
+    # elif df_inputs.loc['System VDC',A] == 1000.0:
+    #     inverter_factor = 1+inverter_1000
+    # else:
+    #     inverter_factor = 1+inverter_1500
     
-    if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', A]:
-        df_inv_house['Job Quantity'] = 1
-    else:
-        #NEED RAN INPUT ON NUMBER
-        df_inv_house['Job Quantity'] = project_size/1.1*inverter_factor
-    
+    # if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', A]:
+    #     df_inv_house['Job Quantity'] = 1
+    # else:
+    #     #NEED RAN INPUT ON NUMBER
+    #     df_inv_house['Job Quantity'] = project_size/1.1*inverter_factor
+
+    num_inverters = equipment_ratings.loc[equipment_ratings['Equipment']=='Inverter','Number of units'].values.tolist()[0]
+    # Need to check this calculation in the future
+    df_inv_house['Job Quantity'] = num_inverters
     df_inv_house['Labor Hours'] = df_utility.loc['Inverter House', 'Labor Hours']
     df_inv_house['Material Cost Per Unit'] = material_bare_cost('Inverter House', df_state, df_utility, state)*hist_cost_index
     df_inv_house['Equipment Cost Per Unit'] = equipment_bare_cost('Inverter House', df_state, df_utility, state)*hist_cost_index
@@ -441,19 +393,19 @@ def pv_combining_switchgear(df_inputs, df_utility, df_state, state, hist_cost_in
     
     return df_pvcs
 
-def onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_cost_index, df_inv_calc, project_size, size_factor):
+def onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor):
     df_onsite_subs =pd.DataFrame(index=['On-site transformer & Substation'])
     #NEED RAN INPUT ON NUMBER
-    if df_inputs.loc['System VDC', A]==1500:
-        if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', A]:
-            df_onsite_subs['Job Quantity'] = 0.3*0 + 0.7*0.75
-        else:
-            df_onsite_subs['Job Quantity'] = 0.3*(df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']) + 0.7*1
-    else:
-        if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', A]:
-            df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*0.75
-        else:
-            df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*1
+    # if df_inputs.loc['System VDC', A]==1500:
+    #     if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', A]:
+    #         df_onsite_subs['Job Quantity'] = 0.3*0 + 0.7*0.75
+    #     else:
+    #         df_onsite_subs['Job Quantity'] = 0.3*(df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']) + 0.7*1
+    # else:
+    #     if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', A]:
+    #         df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*0.75
+    #     else:
+    df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*1
             
     df_onsite_subs['Labor Hours'] = df_utility.loc['On-site transformer & Substation', 'Labor Hours']
     #NEED RAN INPUT ON NUMBER
