@@ -412,7 +412,7 @@ def onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_c
 #     substation_cost_factor = stat.mean([df_inputs.loc['Substation Cost', A], df_inputs.loc['Substation Cost', B], df_inputs.loc['Substation Cost', C]])
     substation_cost_factor = df_inputs.loc['Substation Cost', D]
     
-    df_onsite_subs['Material Cost Per Unit'] = ((1240674.0-247620.0)/19.0+2540000.0/27.0)/2.0*project_size*size_factor*hist_cost_index* \
+    df_onsite_subs['Material Cost Per Unit'] = ((1240674.0-247620.0)/19.0+2540000.0/27.0)/2.0*project_size/1000*size_factor*hist_cost_index* \
                                         substation_cost_factor* \
                                         float(df_state.loc[state, ('Location Factor', 'Material')])/100
     

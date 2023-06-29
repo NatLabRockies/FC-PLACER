@@ -14,12 +14,12 @@ B = 'Value B'
 C = 'Value C'
 D = 'Value D'
 
-# #Function to get final module cost
-# def get_module_cost(df_inputs):
+#Function to get stack costs
+def get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,equipment_string):
     
-#     mod_cost = df_inputs.loc['Module Price ($/W)', A]
+    equipment_cost_per_kW = df_equipment_costs.loc[equipment_string,'Cost ($/kWnet)']*equipment_ratings.loc[equipment_ratings['Equipment']==equipment_string,'Unit rating (kW/unit)'].values.tolist()[0]*equipment_ratings.loc[equipment_ratings['Equipment']==equipment_string,'Number of units'].values.tolist()[0]/project_size
     
-#     return mod_cost
+    return equipment_cost_per_kW
 
 # #Function to get final inverter cost
 # def get_inverter_cost(df_inputs):
@@ -45,9 +45,9 @@ def get_land_acq_cost(df_inputs):
 #Function to get final sales tax cost
 def get_sales_tax_cost(material_cost, equipment_cost, sales_tax, project_size):
     total_tax = (material_cost+equipment_cost)*sales_tax
-    tax_per_watt = total_tax/(project_size)
+    tax_per_kilowatt = total_tax/(project_size)
     
-    return tax_per_watt
+    return tax_per_kilowatt
 
 def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_cost_index, year, steel_inflation, df_plant_measurements,equipment_ratings):
     
@@ -140,7 +140,7 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     df_electrical_bos = pd.concat(df_list, sort=False) 
     df_electrical_bos['Material Cost'] = df_electrical_bos['Material Cost Per Unit']*df_electrical_bos['Job Quantity']
     df_electrical_bos['Equipment Cost'] = df_electrical_bos['Equipment Cost Per Unit']*df_electrical_bos['Job Quantity']
-    electrical_bos = df_electrical_bos['Material Cost'].sum()/(project_size*1000000)
+    electrical_bos = df_electrical_bos['Material Cost'].sum()/(project_size)
     
     # print("Project Size", project_size, "\n", "Electrical Cost", df_electrical_bos['Material Cost'])
     
@@ -383,15 +383,15 @@ def get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_equipment_costs, 
     inverter_cost = df_equipment_costs.loc['Inverter'].values.tolist()[0]
     cooling_cost = df_equipment_costs.loc['Cooling'].values.tolist()[0]
 
-    material_cost = df_bare_cost['Material Cost'].sum()+(stack_cost + inverter_cost+cooling_cost + land_acq_cost)*project_size*1000000
+    material_cost = df_bare_cost['Material Cost'].sum()+(stack_cost + inverter_cost+cooling_cost + land_acq_cost)*project_size
     equipment_cost = df_bare_cost['Equipment Cost'].sum()+other_eng
     labor_cost = df_bare_cost['Labor Cost'].sum()+other_eng
     
     pre_tax_total = material_cost+equipment_cost+labor_cost
     
     total_tax = (material_cost+equipment_cost)*sales_tax 
-    total_epc_overhead = epc_overhead*project_size*1000
-    permitting_total = (permitting_cost*project_size*1000)
+    total_epc_overhead = epc_overhead*project_size
+    permitting_total = (permitting_cost*project_size)
     pre_contigency_developer_oh_total = pre_tax_total + total_tax + total_epc_overhead + permitting_total
     
     contigency_cost = pre_contigency_developer_oh_total*contigency_percent/(project_size)
@@ -401,7 +401,7 @@ def get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_equipment_costs, 
 
 def get_developer_overhead_cost(pre_contigency_developer_oh_total, project_size):
     #NEED RAN INPUT ON NUMBERS
-    developer_overhead = 0.2811*(project_size)**(-0.561)
+    developer_overhead = 0.2811*(project_size/1000)**(-0.561)
     developer_overhead_cost = developer_overhead*pre_contigency_developer_oh_total/(project_size)
 
     # print(project_size, developer_overhead, developer_overhead_cost)
@@ -411,12 +411,12 @@ def get_developer_overhead_cost(pre_contigency_developer_oh_total, project_size)
 
 def get_net_profit(df_final,state,project_size, df_profit):
     
-    if project_size<5:
+    if project_size/1000<5:
         profit_margin = df_profit.loc[5,'Percent']
-    elif project_size>100:
+    elif project_size/1000>100:
         profit_margin = df_profit.loc[100,'Percent']
     else:
-        profit_margin = (project_size-5)*(df_profit.loc[100,'Percent']-df_profit.loc[5,'Percent'])/(100-5)+df_profit.loc[5,'Percent']
+        profit_margin = (project_size/1000-5)*(df_profit.loc[100,'Percent']-df_profit.loc[5,'Percent'])/(100-5)+df_profit.loc[5,'Percent']
     
     # print(df_final[state])
 

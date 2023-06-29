@@ -198,10 +198,20 @@ print('Sales Tax', sales_tax)
 df_plant_measurements = pd.read_csv('results/plant_100MW_measurements_output.csv' )
 []
 dc_ac_ratio = 1
-poi = round(project_size/dc_ac_ratio,2)
+poi = round(project_size/1000/dc_ac_ratio,2)
 
 #Create empty df for the final values to be graphed
 df_final = pd.DataFrame(columns = [state])
+
+
+#Get fuel cell stack cost into final table
+df_final.loc['Fuel cell stack cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')
+
+# Get inverter cost into final table
+df_final.loc['Inverter cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter')
+
+# Get cooling cost into final table
+df_final.loc['Cooling cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')
 
 # Structural BOS
 df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings)
