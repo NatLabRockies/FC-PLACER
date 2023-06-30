@@ -161,6 +161,9 @@ def get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor,
     
     install_cost= (df_install['Labor Cost'].sum() + df_install['Equipment Cost'].sum())/(project_size)
 
+    df_install.to_csv('results/ldes_bop_labor_costs.csv')
+   
+
     # print("Project Size", project_size)
     # print("Labor Only Cost", df_install['Labor Cost'].sum()/(project_size*1000000))
     # print ("Equipment Only Cost", df_install['Equipment Cost'].sum()/(project_size*1000000))

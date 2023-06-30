@@ -41,6 +41,8 @@ equipment_ratings = pd.DataFrame(columns = ['Equipment','Unit rating (kW/unit)',
                             ['Transformer',transformer_rating_kw_ac,n_transformer_units],\
                             ['Cooling',cooling_unit_rating_kw_dc,n_cooling_units]])
 
+equipment_ratings.to_csv('results/equipment_ratings.csv', index=False)
+
 # Andy, these ^^^ are the variables you will use to establish the number of units for each component (remember the transformer pad will just be one big blob)
 # We can make some of this a function later if necessary but for now I think it is short and concise enough as is
 
