@@ -1,0 +1,26 @@
+Property,Value
+Fuel cell building area (m2),1725.7239551999999
+Cooling pad area (m2),1100.0816191872002
+Inverter pad area (m2),1310.2282956671997
+Transformer pad area (m2),250.838208
+Total plant area (m2),9061.961819155309
+Fuel cell building cable (big) total length (m),50.552
+Inverter pad DC cable (big) total length (m),32.491679999999995
+Inverter pad AC cable (big) total length (m),32.491679999999995
+Fuel cell building hydrogen distribution pipe (4 inch diameter) total length (m),50.552
+Fuel cell building coolant delivery pipe (4 inch diameter) total length (m),50.552
+Fuel cell building coolant removal pipe (4 inch diameter) total length (m),50.552
+Cooling pad coolant delivery pipe (4 inch diameter) total length (m),29.535120000000003
+Cooling pad coolant extraction pipe (4 inch diameter) total length (m),29.535120000000003
+Fuel cell building cable (small) total length (m),77073.1008
+Fuel cell building hydrogen distribution pipe (1 inch diameter) total length (m),77073.1008
+Fuel cell building coolant delivery pipe (1 inch diameter) total length (m),77073.1008
+Fuel cell building coolant removal pipe (1 inch diameter) total length (m),77073.1008
+Cooling pad coolant delivery pipe (1 inch diameter) total length (m),1191.88992
+Cooling pad coolant extraction pipe (1 inch diameter) total length (m),1191.88992
+Inverter pad DC cable (small) total length (m),2540.47752
+Inverter pad AC cable (small) total length (m),2540.47752
+Lengths of pipes and cables in between pads,7.5
+DC cable length (big) between FCB and inverter pad (m),7.5
+AC cable length (big) between inverter pad and substation (m),7.5
+Coolant pipe length (4 inch diameter) between FCB and cooling pad (m),7.5
