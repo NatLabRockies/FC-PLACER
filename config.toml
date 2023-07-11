@@ -1,38 +1,39 @@
 title = "Hydrogen Fuel Stack Configuration"
 
 [general]
-    spacing_mm = 7500 # around buildings etc (enough for 2 lane road and change)
+    spacing_mm = 7500 # around buildings etc (enough for 2-lane road and change)
 
     [general.land]
         cost_per_acre = {'amount' = -1, 'unit' = 'usd'} 
 
     [general.road]
-        lane_width_mm = 3657.6
+        #lane_width_mm = 3657.6
         lane_width_ft = 12
         lanecount = 2
         cost_per_lane_m = {'amount' = -1, 'unit' = 'usd'} 
 
     [general.parking]
         cost_per_m2 = {'amount' = -1, 'unit' = 'usd'} 
+        spots = 10
 
     [general.pad]
         cost_per_m2 = {'amount' = -1, 'unit' = 'usd'} 
 
 [fuel]
     [fuel.rack]
-        dimensions_mm = [1195, 28041.6, 3200]
+        #dimensions_mm = [1195, 28041.6, 3200] # one cell
+        dimensions_mm = [2890, 28041.6, 3200] # 2 cells back to back plus 50cm space
         spacing_mm = 3048
-        grid_per_rack = [1, 24, 4]
-        grid_racks = [10, 2]
+        grid_per_rack = [2, 24, 4] # 2 cells back to back
+        #grid_racks = [10, 2]
         cost_per_rack = {'amount' = 2000, 'unit' = 'usd'}       # guess
         weight_empty_rack = {'weight' = 100, 'unit' = 'kg'}     # guess
 
-        [fuel.rack.cell]
+        [fuel.rack.stack]
             dimensions_mm = [1116, 630, 659]
             spacing_mm = [39.5, 516.8, 112.8]
-            dimensions_with_space_mm = [-1, -1, -1]
-            weight_per_cell = {'weight' = -1, 'unit' = 'kg'}
-            cost_per_cell = {'amount' = 300, 'unit' = 'usd'}
+            weight_per_stack = {'weight' = -1, 'unit' = 'kg'}
+            cost_per_stack = {'amount' = 300, 'unit' = 'usd'}
             power = {'current' = 77, 'future' = 154, 'unit' = 'kWnet'}
 
     [fuel.building]
@@ -42,18 +43,16 @@ title = "Hydrogen Fuel Stack Configuration"
         cost_per_bend = {'amount' = -1, 'unit' = 'usd'}
 
         [fuel.pipe.big]
-            diameter_mm = 101.6
             diameter_in = 4
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
 
         [fuel.pipe.small]
-            diameter_mm = 25.4
-            diameter = 1
+            diameter_in = 1
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
 
 
 [cooling]
-    grid = [2, 10]                                              # guess
+    #grid = [2, 10]                                              # guess
     thermal_rating = {'rating' = 2494, 'unit' = 'kWth/unit'}
 
     [cooling.unit]
@@ -65,20 +64,19 @@ title = "Hydrogen Fuel Stack Configuration"
 
     [cooling.pipe]
         cost_per_bend = {'amount' = -1, 'unit' = 'usd'}
+        spacing_mm = 50
 
         [cooling.pipe.big]
-            diameter_mm = 101.6
             diameter_in = 4
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
 
         [cooling.pipe.small]
-            diameter_mm = 25.4
-            diameter = 1
+            diameter_in = 1
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
 
 
 [inverter]
-    grid = [2, 8] # guess
+    #grid = [2, 8] # guess
 
     [inverter.unit]
         dimensions_ft = [5.4, 9.3, -1]
@@ -88,22 +86,22 @@ title = "Hydrogen Fuel Stack Configuration"
 
     [inverter.cable]
         [inverter.cable.big]
-        diameter_mm = 50.8
-        diameter_in = 2
-        cost = {'amount' = -1, 'unit' = 'usd'}
+            #diameter_mm = 50.8
+            diameter_in = 2
+            cost = {'amount' = -1, 'unit' = 'usd'}
 
         [inverter.cable.small]
-        diameter_mm = 12.7
-        diameter_in = 0.5
-        cost = {'amount' = -1, 'unit' = 'usd'}
+            #diameter_mm = 12.7
+            diameter_in = 0.5
+            cost = {'amount' = -1, 'unit' = 'usd'}
 
 
 [transformer]
-    grid = [1, 10]                                              # guess
+    #grid = [1, 1]                                              # guess
 
     [transformer.unit]
-        dimensions_mm = [2000, 2000, -1]                        # guess
-        dimensions_with_space_mm = [2500, 2500, -1]             # guess
+        dimensions_ft = [35, 50, -1]                        # guess
+        dimensions_with_space_ft = [40, 55, -1]             # guess
         cost = {'amount' = -1, 'unit' = 'usd'}
         rating = {'rating' = -1, 'unit' = 'kWe/unit'}
 
