@@ -20,12 +20,23 @@ T- Connection,Civil,R,,1,,0
 U-Joint & Driveline,Civil,AB,,3,280,0
 Slave Gearbox,Civil,AC,,4,950,0
 Motor & Controller Equipment,Civil,AD,,4,2600,0
-Hydrogen pipe,Civil,AE,,0.1,2,0
-Cooling pipe,Civil,AF,,0.1,2,0
-Fuel cell building foundation and structure,Civil,AG,,,,
-Fuel cell building stack racks,Civil,AH,,0.1,,
-"Conduit, Wiring",Electrical,T,,0.1,4.82,0
-"Grounding, DC Cable",Electrical,U,,0.8,55,0
+Hydrogen pipe (small),Civil,AE,,0.1,2,0
+Hydrogen pipe (big),Civil,AF,,0.1,2,0
+Cooling pipe (small),Civil,AG,,0.1,2,0
+Cooling pipe (big),Civl,AH,,0.1,2,0
+Cooling pipe (bulk),Civl,AI,,0.1,2,0
+Fuel cell building foundation and structure,Civil,AJ,,,,
+Fuel cell building stack racks,Civil,AK,,0.1,,
+Fuel cell building cabling (small),Electrical,T,,0.1,4.82,0
+Fuel cell building cabling (big),Electrical,AL,,0.1,4.82,0
+Inverter cabling (small),Electrical,AM,,0.1,4.82,0
+Inverter cabling (big),Electrical,AN,,0.1,4.82,0
+FCB-Inverter bulk cabling,Electrical,AO,,0.1,4.82,0
+Fuel cell building grounding (small),Electrical,AP,,0.8,55,0
+Fuel cell building grounding (big),Electrical,AQ,,0.8,55,0
+Inverter grounding (small),Electrical,AR,,0.8,55,0
+Inverter grounding (big),Electrical,AS,,0.8,55,0
+FCB-Inverter bulk grounding,Electrical,AT,,0.8,55,0
 Junction/Combiner Boxes,Electrical,V,,8,1100,0
 Inverter House,Electrical,W,,8,0,0
 On-site Transmission,Electrical,X,,8,0,0

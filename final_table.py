@@ -334,6 +334,9 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
     df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost Incl OH&P'] = (1+0.33)*df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost']
     epc_overhead = ((df_total_installed_cost['Equipment Cost Incl OH&P'].sum()+df_total_installed_cost['Labor Cost Incl OH&P'].sum()+df_total_installed_cost['Material Cost Incl OH&P'].sum())-\
                 (df_total_installed_cost['Equipment Cost'].sum()+df_total_installed_cost['Labor Cost'].sum()+df_total_installed_cost['Material Cost'].sum()))/(project_size)
+
+    df_total_installed_cost['Total Cost (Without OH&P)'] = df_total_installed_cost['Labor Cost'] + df_total_installed_cost['Material Cost'] + df_total_installed_cost['Equipment Cost']
+    df_total_installed_cost['Total Cost Incl OH&P'] = df_total_installed_cost['Labor Cost Incl OH&P'] + df_total_installed_cost['Material Cost Incl OH&P'] + df_total_installed_cost['Equipment Cost Incl OH&P']
     
     return epc_overhead, df_total_installed_cost, df_bare_cost, trans_dist_list
 

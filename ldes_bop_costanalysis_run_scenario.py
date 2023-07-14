@@ -8,6 +8,8 @@ import math
 import pandas as pd
 import retrieve_datasets as rd
 import final_table as ft
+import shutil
+import openpyxl
 
 # System sizing and scenario definition
 system_rating_kw_ac = 100000
@@ -23,7 +25,7 @@ fuelcell_system_inverter_rating_kw_dc = inverter_rating_kw_ac/inverter_efficienc
 with open("config.toml","rb") as toml:
     config = tomllib.load(toml)
 
-fuelcellstack_unit_rating_kw_dc = config['fuel']['rack']['cell']['power'][timeframe]
+fuelcellstack_unit_rating_kw_dc = config['fuel']['rack']['stack']['power'][timeframe]
 inverter_unit_rating_kw_dc = config['inverter']['unit']['rating']['rating']
 cooling_unit_rating_kw_dc = config['cooling']['unit']['rating']['rating'] # This is the amount of DC fuel cell power that one cooling unit covers
 transformer_rating_kw_ac = system_rating_kw_ac
@@ -197,10 +199,20 @@ sales_tax = df_state.loc[state, ('Sales Tax', 'Utility')]
 print('Sales Tax', sales_tax)
 
 # Read in geometric values
-df_plant_measurements = pd.read_csv('results/plant_100MW_measurements_output.csv' )
+#df_plant_measurements = pd.read_csv('results/plant_100MW_measurements_output.csv' )
+df_plant_measurements = pd.read_csv('results/measurements_100000 kW.csv')
 []
 dc_ac_ratio = 1
 poi = round(project_size/1000/dc_ac_ratio,2)
+
+# Create dataframe for key equipment costs
+df_equipment_costs_total = pd.DataFrame(columns=[state])
+df_equipment_costs_total.loc['Fuel cell stacks',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')*project_size
+df_equipment_costs_total.loc['Inverters',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter')*project_size
+df_equipment_costs_total.loc['Cooling',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')*project_size
+df_equipment_costs_total = df_equipment_costs_total.rename_axis('Equipment Costs')
+
+df_equipment_costs_total.loc['Total',state] = df_equipment_costs_total[state].sum()
 
 #Create empty df for the final values to be graphed
 df_final = pd.DataFrame(columns = [state])
@@ -256,5 +268,64 @@ df_final.loc['EPC/Developer Net Profit', state] = ft.get_net_profit(df_final,sta
 #Get Total System Cost final table
 df_final.loc['Total System Cost', state] = ft.get_total_cost(df_final, state)
 
+# Create table with all installation costs
+df_total_installed_cost_forreport = df_total_installed_cost[['Labor Cost Incl OH&P','Material Cost Incl OH&P','Equipment Cost Incl OH&P','Total Cost Incl OH&P']]
+#df_total_installed_cost_forreport = df_total_installed_cost_forreport.rename_axis('Installation Costs')
 
+total_installation_cost = pd.DataFrame(index=['Total Installation Cost'])
+total_installation_cost[state] = df_total_installed_cost_forreport['Total Cost Incl OH&P'].sum()
+
+# Create a table with miscellaneous costs
+df_miscellaneous_costs = pd.DataFrame(columns = [state])
+df_miscellaneous_costs.loc['Land Aquisition',state]=df_final.loc['Land Acquisition',state]*project_size
+df_miscellaneous_costs.loc['Permitting Fee (if any)',state]=df_final.loc['Permitting Fee (if any)', state]*project_size
+df_miscellaneous_costs.loc['Contingency (3%)',state] = df_final.loc['Contingency (3%)', state]*project_size
+df_miscellaneous_costs.loc['Sale Tax (if any)',state]=df_final.loc['Sale Tax (if any)',state]*project_size
+df_miscellaneous_costs.loc['Developer Overhead',state]=df_final.loc['Developer Overhead', state]*project_size
+df_miscellaneous_costs.loc['EPC/Developer Net Profit',state]=df_final.loc['EPC/Developer Net Profit', state]*project_size
+df_miscellaneous_costs.loc['Total',state]=df_miscellaneous_costs[state].sum()
+#df_miscellaneous_costs = df_miscellaneous_costs.rename_axis('Miscellaneous Costs')
+
+# Calculate plant total overnight cost
+plant_total_overnight_cost= pd.DataFrame(index = ['Plant Total Overnight Cost ($)'])
+plant_total_overnight_cost[state]=df_equipment_costs_total.loc['Total',state] + total_installation_cost.loc['Total Installation Cost',state] + df_miscellaneous_costs.loc['Total',state]
+
+# Write outputs to an excel spreadsheet
+results_file_name = 'results/cost_table_results.xlsx'
+writer = pd.ExcelWriter(results_file_name,engine='xlsxwriter') # Do "pip install XlsxWriter" for your environment if this throws an error
+workbook=writer.book
+worksheet=workbook.add_worksheet('Detailed Cost Results')
+writer.sheets['Detailed Cost Results'] = worksheet
+startrow = 0
+
+header_format = workbook.add_format()
+header_format.set_bold()
+header_format.set_underline()
+worksheet.write_string(startrow, 0, 'Equipment costs',header_format)
+startrow+=1
+df_equipment_costs_total.to_excel(writer,sheet_name = 'Detailed Cost Results',startrow=startrow,startcol=0,index=True)
+startrow += df_equipment_costs_total.shape[0]+2
+worksheet.write_string(startrow,0,'Installation costs',header_format)
+startrow+=1
+df_total_installed_cost_forreport.to_excel(writer,sheet_name='Detailed Cost Results',startrow=startrow,startcol=0,index=True)
+startrow += df_total_installed_cost_forreport.shape[0]+2
+worksheet.write_string(startrow,0,'Miscellaneous costs',header_format)
+startrow+=1
+df_miscellaneous_costs.to_excel(writer,sheet_name='Detailed Cost Results',startrow=startrow,startcol=0,index=True)
+startrow += df_miscellaneous_costs.shape[0]+2
+
+plant_total_overnight_cost.to_excel(writer,sheet_name='Detailed Cost Results',startrow=startrow,startcol=0,index=True)
+
+worksheet = workbook.add_worksheet('Costs per kW')
+writer.sheets['Costs per kW'] = worksheet
+startrow=0
+
+worksheet.write_string(startrow,0,'Cost by category ($USD/kWnet)',header_format)
+startrow += 1
+df_final.to_excel(writer,sheet_name = 'Costs per kW',startrow=startrow,startcol=0,index=True)
+
+writer._save()
+
+# Write cost per kW to csv for plotting
+df_final.to_csv('results/costs_per_kw.csv', index=True)
 []
