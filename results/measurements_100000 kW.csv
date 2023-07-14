@@ -13,11 +13,11 @@ Fuel cell building coolant removal pipe (big) total length (m),51
 Cooling pad coolant delivery pipe (big) total length (m),30
 Cooling pad coolant extraction pipe (big) total length (m),30
 Fuel cell building cable (small) total length (m),5093
-Fuel cell building hydrogen distribution pipe (big) total length (m),5093
-Fuel cell building coolant delivery pipe (big) total length (m),5093
-Fuel cell building coolant removal pipe (big) total length (m),5093
-Cooling pad coolant delivery pipe (big) total length (m),207
-Cooling pad coolant extraction pipe (big) total length (m),207
+Fuel cell building hydrogen distribution pipe (small) total length (m),5093
+Fuel cell building coolant delivery pipe (small) total length (m),5093
+Fuel cell building coolant removal pipe (small) total length (m),5093
+Cooling pad coolant delivery pipe (small) total length (m),207
+Cooling pad coolant extraction pipe (small) total length (m),207
 Inverter pad DC cable (small) total length (m),479
 Inverter pad AC cable (small) total length (m),479
 Lengths of pipes and cables in between pads,8
