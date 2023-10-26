@@ -36,10 +36,12 @@ def get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,equipme
 #     return inv_cost
 
 #Function to get final land acquisition cost
-def get_land_acq_cost(df_inputs):
+def get_land_acq_cost(df_inputs,df_plant_measurements,project_size):
     # Should change this to dollars per acre
-    land_acq_cost = df_inputs.loc['Land Acquisition ($/W)', A]*1000
-    return land_acq_cost
+    m2_per_acre = 4046.86
+    total_land_acres = df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0]/m2_per_acre
+    land_acq_cost_perkW = df_inputs.loc['Land Acquisition ($/acre)', A]*total_land_acres/project_size
+    return land_acq_cost_perkW
 
 
 #Function to get final sales tax cost
@@ -332,6 +334,8 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
     df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost'] = sum([df_bare_cost.loc[x].sum() for x in trans_dist_list])*(.1/.9)
       
     df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost Incl OH&P'] = (1+0.33)*df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost']
+    df_total_installed_cost.loc['Others: engineering and commissioning', 'Material Cost Incl OH&P']=0
+    df_total_installed_cost.loc['Others: engineering and commissioning', 'Equipment Cost Incl OH&P']=0
     epc_overhead = ((df_total_installed_cost['Equipment Cost Incl OH&P'].sum()+df_total_installed_cost['Labor Cost Incl OH&P'].sum()+df_total_installed_cost['Material Cost Incl OH&P'].sum())-\
                 (df_total_installed_cost['Equipment Cost'].sum()+df_total_installed_cost['Labor Cost'].sum()+df_total_installed_cost['Material Cost'].sum()))/(project_size)
 

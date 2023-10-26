@@ -45,12 +45,12 @@ def average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_si
     else:
         save = 0
         
-    if project_size/1000<5:
-        df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)
-    elif project_size/1000>100:
-        df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)*0.8
-    else:
-        df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)*((100-project_size/1000)*(0.2/95)+0.8)
+    #if project_size/1000<5:
+    df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)
+    #elif project_size/1000>100:
+    #    df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)*0.8
+    #else:
+     #   df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)*((100-project_size/1000)*(0.2/95)+0.8)
     ""
     df_wage['Overhead & Profit %'] = float(df_state.loc[state, ('Labor','Workers Compensation Insurance Rates')].strip('%'))/100 + float(df_labor.loc['Federal and State Unemployment Cost','Value']) +\
     float(df_labor.loc['Social Security Taxes (FICA)','Value']) + float(df_labor.loc["Builder's Risk Insurance Cost",'Value']) + \

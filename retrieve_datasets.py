@@ -228,6 +228,8 @@ def get_local_datasets():
     labor_data = pd.read_excel(dataset_path + 'bls_labor_database.xlsx' )
     labor_data_nat = pd.read_excel(dataset_path + 'bls_labor_database_national.xlsx' )
 
+    labor_data.set_index(['STATE'],inplace=True)
+
     spi_data = pd.read_excel(dataset_path + 'WPU101704.xls')
 
     spi_data = spi_data[9:]

@@ -242,13 +242,13 @@ df_final.loc['Epc Overhead',state], df_total_installed_cost, df_bare_cost, trans
 
 
 #Get land acquisition cost into final table
-df_final.loc['Land Acquisition',state] = ft.get_land_acq_cost(df_inputs)
+df_final.loc['Land Acquisition',state] = ft.get_land_acq_cost(df_inputs,df_plant_measurements,project_size)
 
 #Get Permitting Cost into final table
-df_final.loc['Permitting Fee (if any)', state] = ft.get_permitting_cost(state, df_state, df_inputs, project_size, other_inflation)
+df_final.loc['Permitting Fee (if any)', state] = ft.get_permitting_cost(state, df_state, df_inputs, project_size, inflation) # Changed "other_inflation" to "inflation" - switches from 2020 to 2022 cpi
 
 #Get Interconnection Fee Cost into final table
-df_final.loc['Interconnection Fee', state] = ft.get_interconnection_cost(df_utility, df_state, state, other_inflation, project_size, poi, df_inputs)
+df_final.loc['Interconnection Fee', state] = ft.get_interconnection_cost(df_utility, df_state, state, inflation, project_size, poi, df_inputs) # Changed "other_inflation" to "inflation" - switches from 2020 to 2022 cpi
 
 #Get Transmission Line cost into final table
 df_final.loc['Transmission Line (if any)', state], other_eng = ft.get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi)

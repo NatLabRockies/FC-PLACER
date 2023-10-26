@@ -18,7 +18,7 @@ def fuelcellbuilding(df_plant_measurements,equipment_ratings):
 
 
     df_fuelcellbuilding_foundstruc = pd.DataFrame(index=['Fuel cell building foundation and structure'])
-    df_fuelcellbuilding_foundstruc['Job Quantity']=num_stacks
+    df_fuelcellbuilding_foundstruc['Job Quantity']=fuelcellbuilding_area_sqft
     df_fuelcellbuilding_foundstruc['Labor Hours']=0
     df_fuelcellbuilding_foundstruc['Material Cost Per Unit'] = 200 # Should eventually read in warehouse cost OR add more detail to calculation
     df_fuelcellbuilding_foundstruc['Equipment Cost Per Unit'] = 0
@@ -87,7 +87,7 @@ def preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measuremen
     # else:
     #     env = 1-df_inputs.loc['Environment Land Acquisition', C]
     
-    plant_acreage = df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0]*0.0000247105 # convert from m2 to acres
+    plant_acreage = df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0]*0.000247105 # convert from m2 to acres
 
     df_pre_sur['Job Quantity'] = plant_acreage
     df_pre_sur['Labor Hours'] = df_utility.loc['Preconstruction Surveys','Labor Hours']
@@ -99,12 +99,12 @@ def access_roads_and_parking(df_utility, df_state, project_size, state, hist_cos
     df_acc_roa = pd.DataFrame(index=['Access Roads and Parking'])
     # Assumes a certain percentage dedicated to access roads and parking; could refine further in the future. Probalby would be appropriate for fuel cell system
     # becaue fuel cell system does not take up as much land
-    if project_size<5:
-        average = 0.05
-    elif project_size>100:
-        average = 0.01
-    else:
-        average = (100.0-project_size)*0.04/95+0.01
+    #if project_size<5:
+    average = 0.05
+    #elif project_size>100:
+    #    average = 0.01
+    #else:
+    #    average = (100.0-project_size)*0.04/95+0.01
     
     preconstruct_job_quant = df_pre_sur.loc['Preconstruction Surveys','Job Quantity']
     
@@ -138,12 +138,12 @@ def temp_office(df_utility, df_state, hist_cost_index, state):
 
 def storage_box(df_utility, df_state, hist_cost_index, state, project_size):
     df_sto_box = pd.DataFrame(index=['Storage Box'])
-    if project_size<5:
-        average = 3.0
-    elif project_size>100:
-        average = 1.0
-    else:
-        average = (100.0-project_size)*2.0/95.0+1.0
+    #if project_size<5:
+    average = 3.0
+    #elif project_size>100:
+    #    average = 1.0
+    #else:
+    #    average = (100.0-project_size)*2.0/95.0+1.0
         
     #Need to revise for fuel cells   
     df_sto_box['Job Quantity'] = 100#(num_modules/3436.43)*average
