@@ -21,10 +21,13 @@ U-Joint & Driveline,Civil,AB,,3,280,0
 Slave Gearbox,Civil,AC,,4,950,0
 Motor & Controller Equipment,Civil,AD,,4,2600,0
 Hydrogen pipe (small),Civil,AE,,0.1,2,0
-Hydrogen pipe (big),Civil,AF,,0.1,2,0
-Cooling pipe (small),Civil,AG,,0.1,2,0
-Cooling pipe (big),Civl,AH,,0.1,2,0
-Cooling pipe (bulk),Civl,AI,,0.1,2,0
+Hydrogen pipe (large),Civil,AF,,0.1,2,0
+Water pipe (small),Civil,AV,,0.1,2,0
+Water pipe (large),Civil,AW,,0.1,2,0
+Coolant FCB small,Civil,AG,,0.1,2,0
+Coolant interpad-FCB large,Civil,AH,,0.1,2,0
+Coolant radpad-interpad-FCB large,Civil,AI,,0.1,2,0
+Coolant radpad small,Civil,AU,,0.1,2,
 Fuel cell building foundation and structure,Civil,AJ,,,,
 Fuel cell building stack racks,Civil,AK,,0.1,,
 Fuel cell building cabling (small),Electrical,T,,0.1,4.82,0

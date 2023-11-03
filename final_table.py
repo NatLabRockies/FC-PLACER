@@ -67,7 +67,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     #df_coolingpad = lcf.coolingpad(df_plant_measurements)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
     df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
-    df_piping = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
+    df_piping = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,df_state, hist_cost_index, state)
 
     df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
     df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
@@ -121,7 +121,7 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     # Transmission
     size_factor = 1
     
-    df_cond_wire = lcf.conduit_wiring(df_plant_measurements, df_utility, hist_cost_index, df_state, state, size_factor)
+    df_cond_wire = lcf.conduit_wiring(df_plant_measurements,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
     df_ground = lcf.grounding_cable(df_plant_measurements,df_utility, hist_cost_index, df_state, state, size_factor)
     df_junc = lcf.junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
     df_inv_house = lcf.inverter_house(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)

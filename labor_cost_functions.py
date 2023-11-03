@@ -3,7 +3,8 @@ import numpy as np
 import matplotlib as plt
 #import inverter as inv
 import statistics as stat
-
+import distributed_pipe_cost_analysis
+import cable_size_cost_analysis
 #Create variables for column header strings
 A = 'Value A'
 B = 'Value B'
@@ -275,57 +276,76 @@ def trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state
 
 def piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
 
-    hydrogen_pipe_small_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe (small) total length (m)','Value'].values.tolist()[0]*3.28084 # convert meters to feet
-    hydrogen_pipe_big_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe (big) total length (m)','Value'].values.tolist()[0]*3.28084 # convert meters to feet
+    # Hydrogen piping costs
+    h2_intermediate_pressure_bar_mincost,h2_pipe_min_DN_large_mincost,h2_pipe_min_schedule_large_mincost,h2_pipe_min_DN_small_mincost,h2_pipe_min_schedule_small_mincost,h2_pipe_min_cost,h2_pipe_cost_per_meter_large_mincost,h2_pipe_cost_per_meter_small_mincost\
+     = distributed_pipe_cost_analysis.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements)
+    
+    hydrogen_pipe_small_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe (small) total length (m)','Value'].values.tolist()[0]
+    hydrogen_pipe_large_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe (big) total length (m)','Value'].values.tolist()[0]
+
+    h2_pipe_cost_per_meter_small = h2_pipe_cost_per_meter_small_mincost
+    h2_pipe_cost_per_meter_big = h2_pipe_cost_per_meter_large_mincost
 
     df_piping_H2_small = pd.DataFrame(index=['Hydrogen pipe (small)'])
-    df_piping_H2_small['Job Quantity'] = hydrogen_pipe_small_length_ft
+    df_piping_H2_small['Job Quantity'] = hydrogen_pipe_small_length_m
     df_piping_H2_small['Labor Hours'] = df_utility.loc['Hydrogen pipe (small)', 'Labor Hours']
-    df_piping_H2_small['Material Cost Per Unit'] = material_bare_cost('Hydrogen pipe (small)', df_state, df_utility, state)*hist_cost_index
+    df_piping_H2_small['Material Cost Per Unit'] = h2_pipe_cost_per_meter_small
     df_piping_H2_small['Equipment Cost Per Unit'] = equipment_bare_cost('Hydrogen pipe (small)', df_state, df_utility, state)*hist_cost_index
 
-    df_piping_H2_big = pd.DataFrame(index=['Hydrogen pipe (big)'])
-    df_piping_H2_big['Job Quantity'] = hydrogen_pipe_big_length_ft
-    df_piping_H2_big['Labor Hours'] = df_utility.loc['Hydrogen pipe (big)', 'Labor Hours']
-    df_piping_H2_big['Material Cost Per Unit'] = material_bare_cost('Hydrogen pipe (big)', df_state, df_utility, state)*hist_cost_index
-    df_piping_H2_big['Equipment Cost Per Unit'] = equipment_bare_cost('Hydrogen pipe (big)', df_state, df_utility, state)*hist_cost_index
+    df_piping_H2_large = pd.DataFrame(index=['Hydrogen pipe (large)'])
+    df_piping_H2_large['Job Quantity'] = hydrogen_pipe_large_length_m
+    df_piping_H2_large['Labor Hours'] = df_utility.loc['Hydrogen pipe (large)', 'Labor Hours']
+    df_piping_H2_large['Material Cost Per Unit'] = h2_pipe_cost_per_meter_big
+    df_piping_H2_large['Equipment Cost Per Unit'] = equipment_bare_cost('Hydrogen pipe (large)', df_state, df_utility, state)*hist_cost_index
 
-    cooling_pipe_small_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe (small) total length (m)','Value'].values.tolist()[0]*3.28084\
-                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe (small) total length (m)','Value'].values.tolist()[0]*3.28084\
-                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (small) total length (m)','Value'].values.tolist()[0]*3.28084\
-                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (small) total length (m)','Value'].values.tolist()[0]*3.28084
+    # Water extraction piping
+    water_pipe_large_dn,water_pipe_small_dn,water_pipe_large_schedule,water_pipe_small_schedule,water_pipe_large_cost_per_m,water_pipe_small_cost_per_m = \
+        distributed_pipe_cost_analysis.water_steel_pipeline_cost_analysis(project_size,df_plant_measurements)
 
-    cooling_pipe_big_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]*3.28084\
-                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]*3.28084\
-                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]*3.28084\
-                           + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]*3.28084
+    water_pipe_length_small_m = hydrogen_pipe_small_length_m
+    water_pipe_length_large_m = hydrogen_pipe_large_length_m
 
-    FCBcooling_bulk_cable_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Coolant pipe length (big) between FCB and cooling pad (m)','Value'].values.tolist()[0]*3.28084 * 2
-    df_piping_cooling_small = pd.DataFrame(index=['Cooling pipe (small)'])
-    df_piping_cooling_small['Job Quantity'] = cooling_pipe_small_length_ft
-    df_piping_cooling_small['Labor Hours'] = df_utility.loc['Cooling pipe (small)', 'Labor Hours']
-    df_piping_cooling_small['Material Cost Per Unit'] = material_bare_cost('Cooling pipe (small)', df_state, df_utility, state)*hist_cost_index
-    df_piping_cooling_small['Equipment Cost Per Unit'] = equipment_bare_cost('Cooling pipe (small)', df_state, df_utility, state)*hist_cost_index
+    df_piping_water_small = pd.DataFrame(index=['Water pipe (small)'])
+    df_piping_water_small['Job Quantity'] = water_pipe_length_small_m
+    df_piping_water_small['Labor Hours'] = df_utility.loc['Water pipe (small)', 'Labor Hours']
+    df_piping_water_small['Material Cost Per Unit'] = water_pipe_small_cost_per_m
+    df_piping_water_small['Equipment Cost Per Unit'] = equipment_bare_cost('Water pipe (small)', df_state, df_utility, state)*hist_cost_index
 
-    df_piping_cooling_big = pd.DataFrame(index=['Cooling pipe (big)'])
-    df_piping_cooling_big['Job Quantity'] = cooling_pipe_big_length_ft
-    df_piping_cooling_big['Labor Hours'] = df_utility.loc['Cooling pipe (big)', 'Labor Hours']
-    df_piping_cooling_big['Material Cost Per Unit'] = material_bare_cost('Cooling pipe (big)', df_state, df_utility, state)*hist_cost_index
-    df_piping_cooling_big['Equipment Cost Per Unit'] = equipment_bare_cost('Cooling pipe (big)', df_state, df_utility, state)*hist_cost_index
+    df_piping_water_large = pd.DataFrame(index=['Water pipe (large)'])
+    df_piping_water_large['Job Quantity'] = water_pipe_length_large_m
+    df_piping_water_large['Labor Hours'] = df_utility.loc['Water pipe (large)', 'Labor Hours']
+    df_piping_water_large['Material Cost Per Unit'] = water_pipe_large_cost_per_m
+    df_piping_water_large['Equipment Cost Per Unit'] = equipment_bare_cost('Water pipe (large)', df_state, df_utility, state)*hist_cost_index
 
-    df_piping_cooling_bulk = pd.DataFrame(index=['Cooling pipe (bulk)'])
-    df_piping_cooling_bulk['Job Quantity'] = FCBcooling_bulk_cable_length_ft
-    df_piping_cooling_bulk['Labor Hours'] = df_utility.loc['Cooling pipe (bulk)', 'Labor Hours']
-    df_piping_cooling_bulk['Material Cost Per Unit'] = material_bare_cost('Cooling pipe (bulk)', df_state, df_utility, state)*hist_cost_index
-    df_piping_cooling_bulk['Equipment Cost Per Unit'] = equipment_bare_cost('Cooling pipe (bulk)', df_state, df_utility, state)*hist_cost_index
+    # Coolant piping costs
+    coolant_pipe_names = ['Coolant interpad-FCB large','Coolant FCB small','Coolant radpad-interpad-FCB large','Coolant radpad small']
+    coolant_pipe_lengths = {}
 
-    df_piping = pd.concat([df_piping_H2_small,df_piping_H2_big,df_piping_cooling_small,df_piping_cooling_big,df_piping_cooling_bulk],axis=0)
+    coolant_pipe_lengths['Coolant FCB small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe (small) total length (m)','Value'].values.tolist()[0]
+    coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (small) total length (m)','Value'].values.tolist()[0]
+    coolant_pipe_lengths['Coolant interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]\
+                                    + df_plant_measurements.loc[df_plant_measurements['Property']=='Coolant pipe length (big) between FCB and cooling pad (m)','Value'].values.tolist()[0]\
+                                    + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]
+    coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = coolant_pipe_lengths['Coolant interpad-FCB large']
+
+    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,coolant_pipe_names)
+
+    coolant_pipe_dfs_dict = {}
+
+    for pipe_name in coolant_pipe_names:
+        coolant_pipe_dfs_dict[pipe_name] = pd.DataFrame(index=[pipe_name])
+        coolant_pipe_dfs_dict[pipe_name]['Job Quantity']=coolant_pipe_lengths[pipe_name]
+        coolant_pipe_dfs_dict[pipe_name]['Labor Hours']=df_utility.loc[pipe_name, 'Labor Hours']
+        coolant_pipe_dfs_dict[pipe_name]['Material Cost Per Unit'] = coolant_pipe_cost_per_m[pipe_name]
+        coolant_pipe_dfs_dict[pipe_name]['Equipment Cost Per Unit'] = equipment_bare_cost(pipe_name, df_state, df_utility, state)*hist_cost_index
+
+    df_piping = pd.concat([df_piping_H2_small,df_piping_H2_large,df_piping_water_small,df_piping_water_large,coolant_pipe_dfs_dict['Coolant interpad-FCB large'],coolant_pipe_dfs_dict['Coolant FCB small'],coolant_pipe_dfs_dict['Coolant radpad small'],coolant_pipe_dfs_dict['Coolant radpad-interpad-FCB large']],axis=0)
     
     return df_piping
 
 ############ ELECTRICAL ############
 
-def conduit_wiring(df_plant_measurements, df_utility, hist_cost_index, df_state, state, size_factor):
+def conduit_wiring(df_plant_measurements, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
     
     # Calculate lengths of different cables
     fuelcell_cabling_small_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable (small) total length (m)','Value'].values.tolist()[0]*3.28084
@@ -337,6 +357,8 @@ def conduit_wiring(df_plant_measurements, df_utility, hist_cost_index, df_state,
                             
     FCBinvertersub_bulk_cabling_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable length (big) between FCB and inverter pad (m)','Value'].values.tolist()[0]*3.28084\
                                    + df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable length (big) between inverter pad and substation (m)','Value'].values.tolist()[0]*3.28084
+
+    cable_cost = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements)
 
     # For now, assume that all cabling costs are the same. This might not the most accurate. Might also be double-counting inverter cable installation costs
     df_FCB_cabling_small = pd.DataFrame(index=['Fuel cell building cabling (small)'])
