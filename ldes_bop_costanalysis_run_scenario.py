@@ -10,6 +10,7 @@ import retrieve_datasets as rd
 import final_table as ft
 import shutil
 import openpyxl
+import json
 
 # System sizing and scenario definition
 system_rating_kw_ac = 100000
@@ -21,6 +22,9 @@ inverter_rating_kw_ac = system_rating_kw_ac/transformer_efficiency
 inverter_efficiency = 0.98 # Guess value for now
 stack_voltagedegradation_endoflife = 0.13
 fuelcell_system_inverter_rating_kw_dc = inverter_rating_kw_ac/inverter_efficiency*(1+stack_voltagedegradation_endoflife)
+
+# Stack efficiency
+fuelcell_stack_efficiency_ratedpower_LHV = 0.55
 
 with open("config.toml","rb") as toml:
     config = tomllib.load(toml)
@@ -60,6 +64,9 @@ equipment_ratings.to_csv('results/equipment_ratings.csv', index=False)
 
 # Read in equipment costs
 df_equipment_costs = pd.read_csv('input_data//equipment_costs.csv', index_col=0)
+
+# Read in plant layout parameters
+plant_layout_params= json.load(open('parameters.json'))
 
 #Get all of the main inputs
 df_inputs = pd.read_excel('input_data\\inputs.xlsx', index_col=0)
@@ -228,7 +235,7 @@ df_final.loc['Inverter cost',state] = ft.get_equipment_cost(equipment_ratings,df
 df_final.loc['Cooling cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')
 
 # Structural BOS
-df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings)
+df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params)
 
 #Get Electrical BOS into final table
 df_final.loc['Electrical BOS',state], df_electrical_bos = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements)

@@ -274,11 +274,11 @@ def trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state
     
     return df_trenches
 
-def piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
+def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params, df_state, hist_cost_index, state):
 
     # Hydrogen piping costs
     h2_intermediate_pressure_bar_mincost,h2_pipe_min_DN_large_mincost,h2_pipe_min_schedule_large_mincost,h2_pipe_min_DN_small_mincost,h2_pipe_min_schedule_small_mincost,h2_pipe_min_cost,h2_pipe_cost_per_meter_large_mincost,h2_pipe_cost_per_meter_small_mincost\
-     = distributed_pipe_cost_analysis.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements)
+     = distributed_pipe_cost_analysis.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params)
     
     hydrogen_pipe_small_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe (small) total length (m)','Value'].values.tolist()[0]
     hydrogen_pipe_large_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building hydrogen distribution pipe (big) total length (m)','Value'].values.tolist()[0]
@@ -300,7 +300,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, 
 
     # Water extraction piping
     water_pipe_large_dn,water_pipe_small_dn,water_pipe_large_schedule,water_pipe_small_schedule,water_pipe_large_cost_per_m,water_pipe_small_cost_per_m = \
-        distributed_pipe_cost_analysis.water_steel_pipeline_cost_analysis(project_size,df_plant_measurements)
+        distributed_pipe_cost_analysis.water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params)
 
     water_pipe_length_small_m = hydrogen_pipe_small_length_m
     water_pipe_length_large_m = hydrogen_pipe_large_length_m
@@ -328,7 +328,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements, df_state, 
                                     + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad coolant delivery pipe (big) total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = coolant_pipe_lengths['Coolant interpad-FCB large']
 
-    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,coolant_pipe_names)
+    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,coolant_pipe_names)
 
     coolant_pipe_dfs_dict = {}
 

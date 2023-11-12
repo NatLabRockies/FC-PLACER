@@ -185,24 +185,11 @@ def momentum_bal_liquid(x,*params):
 
     return residual
 
-def get_dn_schedule_of_pipe(pipe_info_dir,grade,design_option,location_class,joint_factor,pipe_inner_diameter,design_pressure_asme):
-    # Read in yield strengths for API 5L steels
-    yield_strengths = pd.read_csv(pipe_info_dir+'steel_mechanical_props.csv',index_col = None,header = 0)
+def get_dn_schedule_of_pipe_hydrogen(pipe_info_dir,pipe_inner_diameter,design_pressure_asme):
 
-    # Isolate the yield strength of the grade selecdted
-    yield_strength = yield_strengths.loc[yield_strengths['Grade']==grade,'SMYS [Mpa]'].to_list()[0]
-
-    # Assign design factor based on design option
-    if design_option == 'a' or design_option == 'A':
-        design_factor_list = [0.5,0.5,0.5,0.4]
-    elif design_option == 'b' or design_option == 'B':
-        design_factor_list = [0.72,0.60,0.50,0.40]
-    else:
-        design_factor = [0.5,0.5,0.5,0.4]
-        print('Error. Invalid design option. Option set to a as default. Please enter a, A, b, or B for design option')
-
-    # Determine design factor based on location class
-    design_factor = design_factor_list[location_class - 1]
+    yield_strength = 137.895 # MPa 20 ksi, ASME B31.12-2019 page 190 for A312 TP 316 at 200 F
+    joint_factor = 0.8 # ASME B31.12-2019 page 212
+    y = 0.4 # page 80 of ASME B31.12
 
     # Design pressure array for ASME B31.12 Table for material performance factor
     dp_array = np.array([6.8948,13.7895,15.685,16.5474,17.9264,19.3053,20.6843])
@@ -227,21 +214,19 @@ def get_dn_schedule_of_pipe(pipe_info_dir,grade,design_option,location_class,joi
         if pipe_outer_diameter <= pipe_inner_diameter:
             continue
         else:
-        
-            if design_option == 'b' or design_option == 'B':
-                mat_perf_factor = 1
-            else: 
-                if yield_strength <= 358.528:
-                    h_f_array = np.array([1,1,0.954,0.91,0.88,0.84,0.78])
-                elif yield_strength > 358.528 and yield_strength <=413.686:
-                    h_f_array = np.array([0.874,0.874,0.834,0.796,0.77,0.734,0.682])
-                elif yield_strength > 413.686 and yield_strength <= 482.633:
-                    h_f_array = np.array([0.776,0.776,0.742,0.706,0.684,0.652,0.606])
-                elif yield_strength > 482.633 and yield_strength<= 551.581:
-                    h_f_array = np.array([0.694,0.694,0.662,0.632,0.61,0.584,0.542]) 
-                mat_perf_factor = np.interp(design_pressure_asme,dp_array,h_f_array)
+
+            if yield_strength <= 358.528:
+                h_f_array = np.array([1,1,0.954,0.91,0.88,0.84,0.78])
+            elif yield_strength > 358.528 and yield_strength <=413.686:
+                h_f_array = np.array([0.874,0.874,0.834,0.796,0.77,0.734,0.682])
+            elif yield_strength > 413.686 and yield_strength <= 482.633:
+                h_f_array = np.array([0.776,0.776,0.742,0.706,0.684,0.652,0.606])
+            elif yield_strength > 482.633 and yield_strength<= 551.581:
+                h_f_array = np.array([0.694,0.694,0.662,0.632,0.61,0.584,0.542]) 
+            mat_perf_factor = np.interp(design_pressure_asme,dp_array,h_f_array)
             #thickness.append(design_pressure_asme*diam_outer[0]/(2*yield_strengths.loc[k,'SMYS [Mpa]']*design_factor*joint_factor*mat_perf_factor))
-            thickness = design_pressure_asme*pipe_outer_diameter/(2*yield_strength*design_factor*joint_factor*mat_perf_factor)
+            #thickness = design_pressure_asme*pipe_outer_diameter/(2*yield_strength*design_factor*joint_factor*mat_perf_factor)
+            thickness = design_pressure_asme*pipe_outer_diameter/(2*(yield_strength*joint_factor*mat_perf_factor+design_pressure_asme*y)) # ASME B31.12 page 80 for industrial piping
             if max(pipe_schedules_DN['Wall thickness [mm]']) >= thickness:
                 schedule_minviable=pipe_schedules_DN.loc[pipe_schedules_DN["Wall thickness [mm]"] == min(pipe_schedules_DN.loc[pipe_schedules_DN['Wall thickness [mm]'] >= thickness,'Wall thickness [mm]']),'Schedule'].to_list()[0]
                 thickness_of_schedule = pipe_schedules_DN.loc[pipe_schedules_DN['Schedule']==schedule_minviable,'Wall thickness [mm]'].to_list()[0]
@@ -252,8 +237,6 @@ def get_dn_schedule_of_pipe(pipe_info_dir,grade,design_option,location_class,joi
             
             if inner_diameter_min_viable_schedule > pipe_inner_diameter:
                 break
-    
-    
             
     return(dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule)
 

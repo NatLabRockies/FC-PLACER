@@ -11,16 +11,16 @@ import pandas as pd
 import hydrogen_steel_pipe_cost_functions as hydrogen_steel_pipe_cost_functions
 
 
-def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
+def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params):
 
     #cost_method = 'HDSAM'
     cost_method = 'Per kg'
 
-    small_pipe_length_m = 30 # Eventually needs to come from df_plant_measurements
-    stacks_per_small_pipe = 48 # Eventually needs to be derived from df_plant_measurements
+    small_pipe_length_m = (plant_layout_params['fuel']['dimensions_mm'][1] - 2*plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
+    stacks_per_small_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]
 
-    large_pipe_length_m = 60 # Eventually needs to come from df_plant_measurements
-    stacks_per_large_pipe = 960 # Eventually needs to come from df_plant_measurements
+    large_pipe_length_m = (plant_layout_params['fuel']['dimensions_mm'][0] - plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
+    stacks_per_large_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]*plant_layout_params['fuel']['rack']['grid_racks'][0]*plant_layout_params['fuel']['rack']['grid_racks'][1]
 
     m_dot_per_stack_kgpsec = 0.001426
     m_dot_small_pipe_kgpsec = m_dot_per_stack_kgpsec*stacks_per_small_pipe
@@ -31,6 +31,11 @@ def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
 
     intermediate_pressure_bar = [4,6,8,10]
 
+    outlet_pressure_small_bar = 2 # Allow some headroom
+    inlet_pressure_large_bar = 5 # 200 psig
+
+    intermediate_pressure_bar = [2.5,3,3.5,4,4.5]
+
     large_pipe_diameter_min_mm = []
     small_pipe_diameter_min_mm = []
     for int_pressure_bar in intermediate_pressure_bar:
@@ -38,10 +43,10 @@ def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
         small_pipe_diameter_min_mm.append(25.4*hydrogen_steel_pipe_cost_functions.get_diameter_of_pipe(small_pipe_length_m,m_dot_small_pipe_kgpsec,int_pressure_bar,outlet_pressure_small_bar))
 
     # Design specifications for the pipes
-    grade = 'X52'
-    design_option = 'B'
-    location_class = 1
-    joint_factor = 1
+    # grade = 'X52'
+    # design_option = 'B'
+    # location_class = 1
+    # joint_factor = 1
     design_pressure_asme = inlet_pressure_large_bar/10
 
     pipe_info_dir = 'input_data/'
@@ -90,8 +95,8 @@ def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
     for j in range(len(large_pipe_diameter_min_mm)):
 
         # Get pipe DN and schedule
-        dn_large,outer_diameter_large,schedule_minviable_large,thickness_of_schedule_large=hydrogen_steel_pipe_cost_functions.get_dn_schedule_of_pipe(pipe_info_dir,grade,design_option,location_class,joint_factor,large_pipe_diameter_min_mm[j],design_pressure_asme)
-        dn_small,outer_diameter_small,schedule_minviable_small,thickness_of_schedule_small=hydrogen_steel_pipe_cost_functions.get_dn_schedule_of_pipe(pipe_info_dir,grade,design_option,location_class,joint_factor,small_pipe_diameter_min_mm[j],design_pressure_asme)
+        dn_large,outer_diameter_large,schedule_minviable_large,thickness_of_schedule_large=hydrogen_steel_pipe_cost_functions.get_dn_schedule_of_pipe_hydrogen(pipe_info_dir,large_pipe_diameter_min_mm[j],design_pressure_asme)
+        dn_small,outer_diameter_small,schedule_minviable_small,thickness_of_schedule_small=hydrogen_steel_pipe_cost_functions.get_dn_schedule_of_pipe_hydrogen(pipe_info_dir,small_pipe_diameter_min_mm[j],design_pressure_asme)
 
         # Save min DN and schedule
         pipe_min_DN_large.append(dn_large)
@@ -146,13 +151,14 @@ def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
 
     return(intermediate_pressure_bar_mincost,pipe_min_DN_large_mincost,pipe_min_schedule_large_mincost,pipe_min_DN_small_mincost,pipe_min_schedule_small_mincost,min_cost,cost_per_meter_large_mincost,cost_per_meter_small_mincost)
 
-def water_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
-    
-    small_pipe_length_m = 30 # Eventually needs to come from df_plant_measurements
-    stacks_per_small_pipe = 48 # Eventually needs to be derived from df_plant_measurements
+def water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params):
 
-    large_pipe_length_m = 60 # Eventually needs to come from df_plant_measurements
-    stacks_per_large_pipe = 960 # Eventually needs to come from df_plant_measurements
+    small_pipe_length_m = (plant_layout_params['fuel']['dimensions_mm'][1] - 2*plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
+    stacks_per_small_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]
+
+    large_pipe_length_m = (plant_layout_params['fuel']['dimensions_mm'][0] - plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
+    stacks_per_large_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]*plant_layout_params['fuel']['rack']['grid_racks'][0]*plant_layout_params['fuel']['rack']['grid_racks'][1]
+
 
     m_dot_per_stack_kgpsec = 0.00128 # Assumes all hydrogen is converted to water. Needs to be an input at some point
 
@@ -174,7 +180,6 @@ def water_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
     density_steel = 7840
     steel_cost_per_kg = 9.5 # SS 316, https://www.savoypipinginc.com/blog/live-stock-and-current-price.html
 
-
  # Get pipe DN and schedule
     dn_large,pipe_outer_diameter_large,schedule_minviable_large,thickness_of_schedule_large=hydrogen_steel_pipe_cost_functions.get_dn_schedule_of_pipe_coolant_water(pipe_info_dir,large_pipe_water_diameter_min_mm,design_pressure_MPa)
     dn_small,pipe_outer_diameter_small,schedule_minviable_small,thickness_of_schedule_small=hydrogen_steel_pipe_cost_functions.get_dn_schedule_of_pipe_coolant_water(pipe_info_dir,small_pipe_water_diameter_min_mm,design_pressure_MPa)
@@ -189,24 +194,24 @@ def water_steel_pipeline_cost_analysis(project_size,df_plant_measurements):
 
     return dn_large,dn_small,schedule_minviable_large,schedule_minviable_small,cost_per_meter_large,cost_per_meter_small
 
-def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,pipe_names):
+def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,pipe_names):
 
-    fuelcell_pipe_length_small_m = 30 # Eventually needs to come from df_plant_measurements
-    stacks_per_small_pipe = 48 # Eventually needs to be derived from df_plant_measurements
+    fuelcell_pipe_length_small_m = (plant_layout_params['fuel']['dimensions_mm'][1] - 2*plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
+    stacks_per_small_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]
 
-    fuelcell_pipe_length_large_m = 60 # Eventually needs to come from df_plant_measurements
-    stacks_per_large_pipe = 960 # Eventually needs to come from df_plant_measurements
+    fuelcell_pipe_length_large_m = (plant_layout_params['fuel']['dimensions_mm'][0] - plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
+    stacks_per_large_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]*plant_layout_params['fuel']['rack']['grid_racks'][0]*plant_layout_params['fuel']['rack']['grid_racks'][1]
 
     m_dot_coolant_per_stack_kgpsec = 0.7 # Based on preliminary estimate; should eventually be calculated from process modeling or at least stack size and efficiency and coolant requirements
     m_dot_small_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_small_pipe
     m_dot_large_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_large_pipe
 
-    interpad_pipe_length_large_m = 20 # Guess value for now
+    interpad_pipe_length_large_m = (plant_layout_params['fuel']['offset_mm'][0] - (plant_layout_params['cooling']['dimensions_mm'][0]+plant_layout_params['cooling']['offset_mm'][0]))*0.001
 
-    coolingpad_pipe_length_small_m = 50 # Guess value for now, eventually needs to come from df_plant_measurements
-    coolingpad_pipe_length_large_m = 50 # Guess value for now, eventually needs to come from df_plant_measurements
+    coolingpad_pipe_length_small_m = (plant_layout_params['cooling']['dimensions_mm'][1] - 2*plant_layout_params['cooling']['unit']['spacing_mm'][1])*0.001
+    coolingpad_pipe_length_large_m = (plant_layout_params['cooling']['dimensions_mm'][0] - plant_layout_params['cooling']['unit']['spacing_mm'][0])*0.001
 
-    num_coolingpad_rows = 5 # Guess value
+    num_coolingpad_rows = plant_layout_params['cooling']['grid'][0]
     m_dot_coolingpad_per_row_kgpsec = m_dot_large_pipe_kgpsec/num_coolingpad_rows # Might need to round for partial rows
 
     deltaP_fuelcell_bar = 0.2
