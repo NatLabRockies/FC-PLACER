@@ -63,41 +63,41 @@ equipment_ratings.to_csv('results/equipment_ratings.csv', index=False)
 # Financial analysis
 
 # Read in equipment costs
-df_equipment_costs = pd.read_csv('input_data//equipment_costs.csv', index_col=0)
+df_equipment_costs = pd.read_csv('input_data/equipment_costs.csv', index_col=0)
 
 # Read in plant layout parameters
 plant_layout_params= json.load(open('parameters.json'))
 
 #Get all of the main inputs
-df_inputs = pd.read_excel('input_data\\inputs.xlsx', index_col=0)
+df_inputs = pd.read_excel('input_data/inputs.xlsx', index_col=0)
 
 #Get individual state data
-df_state = pd.read_csv('input_data//state_data.csv', header=[0,1], skip_blank_lines=True, index_col=[0])
+df_state = pd.read_csv('input_data/state_data.csv', header=[0,1], skip_blank_lines=True, index_col=[0])
 
 #Get Utility installation labor, material, and equipment costs
-df_utility = pd.read_csv('input_data\\Utility - Material Labor Equipment.csv', index_col=0)
+df_utility = pd.read_csv('input_data/Utility - Material Labor Equipment.csv', index_col=0)
 
 # Get Historical Cost Index for material & equipment cost
-df_hist_cost = pd.read_csv('input_data\\historical_cost_index.csv' )
+df_hist_cost = pd.read_csv('input_data/historical_cost_index.csv' )
 
 #Get labor info to feed labor_database.py
-df_labor = pd.read_excel('input_data\\Labor_Info.xlsx', sheet_name='Labor', index_col=0)
+df_labor = pd.read_excel('input_data/Labor_Info.xlsx', sheet_name='Labor', index_col=0)
 
 #Get labor info to feed labor_database.py
-df_labor_weight = pd.read_excel('input_data\\Labor_Info.xlsx', sheet_name='Labor Weight', index_col=0)
+df_labor_weight = pd.read_excel('input_data/Labor_Info.xlsx', sheet_name='Labor Weight', index_col=0)
 
 #Get Developer Overhead data
-df_epc = pd.read_excel('input_data\\Overhead.xlsx', sheet_name='EPC Overhead Only', index_col=0)
+df_epc = pd.read_excel('input_data/Overhead.xlsx', sheet_name='EPC Overhead Only', index_col=0)
 
-df_profit = pd.read_excel('input_data\\Overhead.xlsx', sheet_name='Profit', index_col=0)
+df_profit = pd.read_excel('input_data/Overhead.xlsx', sheet_name='Profit', index_col=0)
 
-df_trans = pd.read_excel('input_data\\Overhead.xlsx', sheet_name='Transmission Line', index_col=0)
+df_trans = pd.read_excel('input_data/Overhead.xlsx', sheet_name='Transmission Line', index_col=0)
 
 #Get updated Labor Database
-# df_labor_table = pd.read_excel('input_data\\BLS Labor Database.xlsx', index_col=0)
+# df_labor_table = pd.read_excel('input_data/BLS Labor Database.xlsx', index_col=0)
 
 #Get Loading info
-df_loading_combo = pd.read_csv('input_data\\loading_combo.csv', index_col=[0])
+df_loading_combo = pd.read_csv('input_data/loading_combo.csv', index_col=[0])
 
 #call retreive_datset and store all dataframes
 update_dataset = 0
