@@ -22,19 +22,19 @@ title = "Hydrogen Fuel Stack Configuration"
 [fuel]
     [fuel.rack]
         #dimensions_mm = [1195, 28041.6, 3200] # one cell
-        dimensions_mm = [2890, 28041.6, 3200] # 2 cells back to back plus 50cm space
+        dimensions_mm = [2890, 28041.6, 3200] # 2 cells/stacks back to back plus 50cm space
         spacing_mm = 3048
-        grid_per_rack = [2, 24, 4] # 2 cells back to back
+        grid_per_rack = [2, 24, 4] # 2 cells/stacks back to back
         #grid_racks = [10, 2]
         cost_per_rack = {'amount' = 2000, 'unit' = 'usd'}       # guess
         weight_empty_rack = {'weight' = 100, 'unit' = 'kg'}     # guess
 
         [fuel.rack.stack]
-            dimensions_mm = [1116, 630, 659]
+            dimensions_mm = [1430, 700, 400]
             spacing_mm = [39.5, 516.8, 112.8]
             weight_per_stack = {'weight' = -1, 'unit' = 'kg'}
             cost_per_stack = {'amount' = 300, 'unit' = 'usd'}
-            power = {'current' = 77, 'future' = 154, 'unit' = 'kWnet'}
+            power = {'current' = 125, 'future' = 154, 'unit' = 'kWnet'}
 
     [fuel.building]
         cost_per_m2 = {'amount' = 200, 'unit' = 'usd'}
