@@ -3,3 +3,5 @@ land.json
 inverterPad.json
 fuelcellbuilding.json
 coolingPad.json
+__pycache__
+.DS_Store
