@@ -41,6 +41,10 @@ title = "Hydrogen Fuel Stack Configuration"
             diameter_in = 4
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
 
+        [fuel.pipe.medium]
+            diameter_in = 2
+            cost_per_m = {'amount' = -1, 'unit' = 'usd'}
+
         [fuel.pipe.small]
             diameter_in = 1
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
@@ -61,6 +65,10 @@ title = "Hydrogen Fuel Stack Configuration"
 
         [cooling.pipe.big]
             diameter_in = 4
+            cost_per_m = {'amount' = -1, 'unit' = 'usd'}
+
+        [cooling.pipe.medium]
+            diameter_in = 2
             cost_per_m = {'amount' = -1, 'unit' = 'usd'}
 
         [cooling.pipe.small]
