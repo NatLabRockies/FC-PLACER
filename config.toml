@@ -1,13 +1,10 @@
 title = "Hydrogen Fuel Stack Configuration"
 
 [general]
-    spacing_mm = 7500 # around buildings etc (enough for 2-lane road and change)
-
     [general.land]
         cost_per_acre = {'amount' = -1, 'unit' = 'usd'} 
 
     [general.road]
-        #lane_width_mm = 3657.6
         lane_width_ft = 12
         lanecount = 2
         cost_per_lane_m = {'amount' = -1, 'unit' = 'usd'} 
@@ -18,20 +15,18 @@ title = "Hydrogen Fuel Stack Configuration"
 
     [general.pad]
         cost_per_m2 = {'amount' = -1, 'unit' = 'usd'} 
+        spacing_mm = 7500 # around buildings etc (enough for 2-lane road and change)
 
 [fuel]
     [fuel.rack]
-        #dimensions_mm = [1195, 28041.6, 3200] # one cell
-        dimensions_mm = [2890, 28041.6, 3200] # 2 cells/stacks back to back plus 50cm space
-        spacing_mm = 3048
+        spacing_mm = 3048 # 10 ft space between racks
         grid_per_rack = [2, 24, 4] # 2 cells/stacks back to back
-        #grid_racks = [10, 2]
         cost_per_rack = {'amount' = 2000, 'unit' = 'usd'}       # guess
         weight_empty_rack = {'weight' = 100, 'unit' = 'kg'}     # guess
 
         [fuel.rack.stack]
             dimensions_mm = [1430, 700, 400]
-            spacing_mm = [39.5, 516.8, 112.8]
+            spacing_mm = [500, 200, 100] # 50cm back to back, 20cm side to side, 10cm above
             weight_per_stack = {'weight' = -1, 'unit' = 'kg'}
             cost_per_stack = {'amount' = 300, 'unit' = 'usd'}
             power = {'current' = 125, 'future' = 154, 'unit' = 'kWnet'}
@@ -52,14 +47,12 @@ title = "Hydrogen Fuel Stack Configuration"
 
 
 [cooling]
-    #grid = [2, 10]                                              # guess
-    thermal_rating = {'rating' = 2494, 'unit' = 'kWth/unit'}
-
     [cooling.unit]
         dimensions_ft = [13.1, 11.9, -1]
         dimensions_with_space_ft = [22, 14.9, -1]               # altered y space
         cost = {'amount' = -1, 'unit' = 'usd'}
         rating = {'rating' = 4000, 'unit' = 'kWe/unit'}
+        thermal_rating = {'rating' = 2494, 'unit' = 'kWth/unit'}
         cells_per_unit = 26                                     # guess?
 
     [cooling.pipe]
@@ -76,8 +69,6 @@ title = "Hydrogen Fuel Stack Configuration"
 
 
 [inverter]
-    #grid = [2, 8] # guess
-
     [inverter.unit]
         dimensions_ft = [5.4, 9.3, -1]
         dimensions_with_space_ft = [11.2, 17.7, -1]
@@ -86,19 +77,15 @@ title = "Hydrogen Fuel Stack Configuration"
 
     [inverter.cable]
         [inverter.cable.big]
-            #diameter_mm = 50.8
             diameter_in = 2
             cost = {'amount' = -1, 'unit' = 'usd'}
 
         [inverter.cable.small]
-            #diameter_mm = 12.7
             diameter_in = 0.5
             cost = {'amount' = -1, 'unit' = 'usd'}
 
 
 [transformer]
-    #grid = [1, 1]                                              # guess
-
     [transformer.unit]
         dimensions_ft = [35, 50, -1]                        # guess
         dimensions_with_space_ft = [40, 55, -1]             # guess
