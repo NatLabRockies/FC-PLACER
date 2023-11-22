@@ -17,6 +17,16 @@ title = "Hydrogen Fuel Stack Configuration"
         cost_per_m2 = {'amount' = -1, 'unit' = 'usd'} 
         spacing_mm = 7500 # around buildings etc (enough for 2-lane road and change)
 
+[storage]
+    dimensions_ft = [100, 85, 0]
+    spacing_ft = 10                                             # put in regulation distance from other structures (has H2 tank)
+
+[control]
+    dimensions_ft = [100, 85, 10]
+
+[gate]
+    dimensions_ft = [10, 10, 5]
+
 [fuel]
     [fuel.rack]
         spacing_mm = 3048 # 10 ft space between racks
@@ -86,6 +96,10 @@ title = "Hydrogen Fuel Stack Configuration"
     [inverter.cable]
         [inverter.cable.big]
             diameter_in = 2
+            cost = {'amount' = -1, 'unit' = 'usd'}
+
+        [inverter.cable.medium]
+            diameter_in = 1
             cost = {'amount' = -1, 'unit' = 'usd'}
 
         [inverter.cable.small]
