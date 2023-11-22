@@ -1,7 +1,6 @@
 {
     "title": "Hydrogen Fuel Stack Configuration",
     "general": {
-        "spacing_mm": 7500,
         "land": {
             "cost_per_acre": {
                 "amount": -1,
@@ -27,34 +26,52 @@
             "cost_per_m2": {
                 "amount": -1,
                 "unit": "usd"
-            }
+            },
+            "spacing_mm": 7500
         }
+    },
+    "storage": {
+        "dimensions_ft": [
+            100,
+            85,
+            0
+        ],
+        "spacing_ft": 10
+    },
+    "control": {
+        "dimensions_ft": [
+            100,
+            85,
+            10
+        ]
+    },
+    "gate": {
+        "dimensions_ft": [
+            10,
+            10,
+            5
+        ]
     },
     "fuel": {
         "dimensions_mm": [
-            50552,
-            34137.6,
+            35088,
+            27896,
             0
         ],
         "cost": {
-            "amount": 812943.79104,
+            "amount": 484161.9696,
             "unit": "usd"
         },
         "offset_mm": [
-            44535.12,
+            51240.72,
             7500
         ],
-        "count": 1506,
+        "count": 928,
         "area": {
-            "amount": 1725.7239551999999,
+            "amount": 978.814848,
             "unit": "sqm"
         },
         "rack": {
-            "dimensions_mm": [
-                2890,
-                28041.6,
-                3200
-            ],
             "spacing_mm": 3048,
             "grid_per_rack": [
                 2,
@@ -71,14 +88,14 @@
             },
             "stack": {
                 "dimensions_mm": [
-                    1116,
-                    630,
-                    659
+                    1430,
+                    700,
+                    400
                 ],
                 "spacing_mm": [
-                    39.5,
-                    516.8,
-                    112.8
+                    500,
+                    200,
+                    100
                 ],
                 "weight_per_stack": {
                     "weight": -1,
@@ -89,28 +106,33 @@
                     "unit": "usd"
                 },
                 "power": {
-                    "current": 77,
+                    "current": 125,
                     "future": 154,
                     "unit": "kWnet"
                 },
-                "count": 1506,
-                "maxCount": 1536
+                "count": 928,
+                "maxCount": 960
             },
             "grid_racks": [
-                8,
+                5,
                 1
             ],
-            "maxCount": 8,
+            "maxCount": 5,
+            "dimensions_mm": [
+                3360,
+                21800,
+                2100
+            ],
             "weight_total": {
-                "weight": -736,
+                "weight": -460,
                 "unit": "kg"
             }
         }
     },
     "cooling": {
         "dimensions_mm": [
-            29535.120000000003,
-            37246.560000000005,
+            36240.72,
+            32705.040000000005,
             0
         ],
         "cost": {
@@ -143,24 +165,24 @@
                 -304.8
             ],
             "offset_mm": [
-                30329.520000000004,
-                26580.480000000003
+                37035.12,
+                8414.4
             ]
         },
         "grid": [
-            4,
-            8
+            5,
+            7
         ],
-        "maxCount": 32,
+        "maxCount": 35,
         "area": {
-            "amount": 1100.0816191872002,
+            "amount": 1185.2541972288002,
             "unit": "sqm"
         }
     },
     "inverter": {
         "dimensions_mm": [
-            32491.679999999993,
-            40325.04,
+            35905.43999999999,
+            34930.08,
             0
         ],
         "cost": {
@@ -172,7 +194,7 @@
             "unit": "kWe"
         },
         "offset_mm": [
-            102587.12,
+            93828.72,
             7500
         ],
         "unit": {
@@ -193,17 +215,17 @@
                 -304.8
             ],
             "offset_mm": [
-                131665.03999999998,
-                15455.279999999999
+                126320.4,
+                26245.2
             ]
         },
         "grid": [
-            9,
-            7
+            10,
+            6
         ],
-        "maxCount": 63,
+        "maxCount": 60,
         "area": {
-            "amount": 1310.2282956671997,
+            "amount": 1254.1798916351995,
             "unit": "sqm"
         }
     },
@@ -219,7 +241,7 @@
         },
         "rating": {},
         "offset_mm": [
-            142578.8,
+            137234.15999999997,
             7500
         ],
         "unit": {
@@ -240,7 +262,7 @@
                 -304.8
             ],
             "offset_mm": [
-                144102.8,
+                138758.15999999997,
                 9024.0
             ]
         },
@@ -256,12 +278,12 @@
     },
     "land": {
         "dimensions_mm": [
-            163794.8,
-            55325.04,
+            158450.15999999997,
+            49930.08,
             0
         ],
         "cost": {
-            "amount": -2.23925755256058,
+            "amount": -1.9549567101141494,
             "unit": "usd"
         },
         "offset_mm": [
@@ -269,7 +291,7 @@
             0
         ],
         "area": {
-            "amount": 2.23925755256058,
+            "amount": 1.9549567101141494,
             "unit": "acre"
         }
     }

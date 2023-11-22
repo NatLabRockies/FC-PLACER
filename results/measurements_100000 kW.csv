@@ -1,25 +1,25 @@
 Property,Value
-Fuel cell building area (m2),1726
-Cooling pad area (m2),1101
-Inverter pad area (m2),1311
+Fuel cell building area (m2),979
+Cooling pad area (m2),1186
+Inverter pad area (m2),1255
 Transformer pad area (m2),251
-Total plant area (m2),9062
-Fuel cell building cable (big) total length (m),51
-Inverter pad DC cable (big) total length (m),33
-Inverter pad AC cable (big) total length (m),33
-Fuel cell building hydrogen distribution pipe (big) total length (m),51
-Fuel cell building coolant delivery pipe (big) total length (m),51
-Fuel cell building coolant removal pipe (big) total length (m),51
-Cooling pad coolant delivery pipe (big) total length (m),30
-Cooling pad coolant extraction pipe (big) total length (m),30
-Fuel cell building cable (small) total length (m),5093
-Fuel cell building hydrogen distribution pipe (small) total length (m),5093
-Fuel cell building coolant delivery pipe (small) total length (m),5093
-Fuel cell building coolant removal pipe (small) total length (m),5093
-Cooling pad coolant delivery pipe (small) total length (m),207
-Cooling pad coolant extraction pipe (small) total length (m),207
-Inverter pad DC cable (small) total length (m),479
-Inverter pad AC cable (small) total length (m),479
+Total plant area (m2),7912
+Fuel cell building cable (big) total length (m),36
+Inverter pad DC cable (big) total length (m),36
+Inverter pad AC cable (big) total length (m),36
+Fuel cell building hydrogen distribution pipe (big) total length (m),36
+Fuel cell building coolant delivery pipe (big) total length (m),36
+Fuel cell building coolant removal pipe (big) total length (m),36
+Cooling pad coolant delivery pipe (big) total length (m),37
+Cooling pad coolant extraction pipe (big) total length (m),37
+Fuel cell building cable (small) total length (m),2089
+Fuel cell building hydrogen distribution pipe (small) total length (m),2089
+Fuel cell building coolant delivery pipe (small) total length (m),2089
+Fuel cell building coolant removal pipe (small) total length (m),2089
+Cooling pad coolant delivery pipe (small) total length (m),222
+Cooling pad coolant extraction pipe (small) total length (m),222
+Inverter pad DC cable (small) total length (m),466
+Inverter pad AC cable (small) total length (m),466
 Lengths of pipes and cables in between pads,8
 DC cable length (big) between FCB and inverter pad (m),8
 AC cable length (big) between inverter pad and substation (m),8
