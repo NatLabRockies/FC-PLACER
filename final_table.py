@@ -109,7 +109,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     
     return structural_bos, df_structural_bos
 
-def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements):
+def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
 
     # Things to include
     # Fuel cell building cabling
@@ -121,8 +121,8 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     # Transmission
     size_factor = 1
     
-    df_cond_wire = lcf.conduit_wiring(df_plant_measurements,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_ground = lcf.grounding_cable(df_plant_measurements,df_utility, hist_cost_index, df_state, state, size_factor)
+    df_cond_wire = lcf.conduit_wiring(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
+    df_ground = lcf.grounding_cable(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
     df_junc = lcf.junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
     df_inv_house = lcf.inverter_house(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
     df_onsite_trans = lcf.onsite_transmission(df_inv_house, df_utility, df_state, state, hist_cost_index)
