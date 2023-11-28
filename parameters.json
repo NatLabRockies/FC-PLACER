@@ -1,32 +1,14 @@
 {
     "title": "Hydrogen Fuel Stack Configuration",
     "general": {
-        "land": {
-            "cost_per_acre": {
-                "amount": -1,
-                "unit": "usd"
-            }
-        },
         "road": {
             "lane_width_ft": 12,
-            "lanecount": 2,
-            "cost_per_lane_m": {
-                "amount": -1,
-                "unit": "usd"
-            }
+            "lanecount": 2
         },
         "parking": {
-            "cost_per_m2": {
-                "amount": -1,
-                "unit": "usd"
-            },
             "spots": 10
         },
         "pad": {
-            "cost_per_m2": {
-                "amount": -1,
-                "unit": "usd"
-            },
             "spacing_mm": 7500
         }
     },
@@ -36,7 +18,7 @@
             85,
             0
         ],
-        "spacing_ft": 10
+        "spacing_ft": 1
     },
     "control": {
         "dimensions_ft": [
@@ -58,10 +40,6 @@
             27896,
             0
         ],
-        "cost": {
-            "amount": 484161.9696,
-            "unit": "usd"
-        },
         "offset_mm": [
             51240.72,
             7500
@@ -78,10 +56,6 @@
                 24,
                 4
             ],
-            "cost_per_rack": {
-                "amount": 2000,
-                "unit": "usd"
-            },
             "weight_empty_rack": {
                 "weight": 100,
                 "unit": "kg"
@@ -100,10 +74,6 @@
                 "weight_per_stack": {
                     "weight": -1,
                     "unit": "kg"
-                },
-                "cost_per_stack": {
-                    "amount": 300,
-                    "unit": "usd"
                 },
                 "power": {
                     "current": 125,
@@ -135,10 +105,6 @@
             32705.040000000005,
             0
         ],
-        "cost": {
-            "amount": -1,
-            "unit": "usd"
-        },
         "rating": {
             "rating": 116000,
             "unit": "kWe"
@@ -185,14 +151,7 @@
             34930.08,
             0
         ],
-        "cost": {
-            "amount": -1,
-            "unit": "usd"
-        },
-        "rating": {
-            "rating": 116000,
-            "unit": "kWe"
-        },
+        "rating": {},
         "offset_mm": [
             93828.72,
             7500
@@ -235,10 +194,6 @@
             18288.0,
             0
         ],
-        "cost": {
-            "amount": -1,
-            "unit": "usd"
-        },
         "rating": {},
         "offset_mm": [
             137234.15999999997,
@@ -282,10 +237,6 @@
             49930.08,
             0
         ],
-        "cost": {
-            "amount": -1.9549567101141494,
-            "unit": "usd"
-        },
         "offset_mm": [
             0,
             0
