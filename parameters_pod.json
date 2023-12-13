@@ -1,0 +1,112 @@
+{
+    "coolingPad": {
+        "dimensions_mm": [
+            29535.120000000003,
+            37246.560000000005,
+            0
+        ],
+        "rating": {
+            "rating": 28000,
+            "unit": "kWe"
+        },
+        "offset_mm": [
+            7500,
+            7500
+        ],
+        "unit": {
+            "dimensions_mm": [
+                3992.88,
+                3627.1200000000003,
+                -304.8
+            ],
+            "spacing_mm": [
+                2712.7200000000003,
+                914.4000000000001,
+                0.0
+            ],
+            "dimensions_with_space_mm": [
+                6705.6,
+                4541.52,
+                -304.8
+            ]
+        },
+        "grid": [
+            4,
+            8
+        ],
+        "maxCount": 32,
+        "area": {
+            "amount": 1100.0816191872002,
+            "unit": "sqm"
+        }
+    },
+    "fuelCellBuilding": {
+        "dimensions_mm": [
+            79176,
+            33096,
+            0
+        ],
+        "offset_mm": [
+            44535.12,
+            7500
+        ],
+        "area": {
+            "amount": 2620.408896,
+            "unit": "sqm"
+        }
+    },
+    "leftPod": {
+        "dimensions_mm": [
+            22508,
+            2500,
+            0
+        ],
+        "grid": [
+            2,
+            3,
+            4
+        ]
+    },
+    "rightPod": {
+        "dimensions_mm": [
+            15556,
+            2500,
+            0
+        ],
+        "grid": [
+            2,
+            3,
+            4
+        ]
+    },
+    "land": {
+        "dimensions_mm": [
+            131211.12,
+            52246.560000000005,
+            0
+        ],
+        "offset_mm": [
+            0,
+            0
+        ],
+        "area": {
+            "amount": 1.6939888391144704,
+            "unit": "acre"
+        }
+    },
+    "general": {
+        "road": {
+            "lane_width_ft": 12,
+            "lanecount": 2
+        },
+        "parking": {
+            "spots": 10
+        },
+        "pad": {
+            "spacing_mm": 7500
+        }
+    },
+    "tmp": {
+        "length_m": 300
+    }
+}
