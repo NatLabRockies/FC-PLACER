@@ -34,20 +34,22 @@ Coolant radpad medium,Civil,AU,,0.1,2,0
 Coolant radpad small,Civil,AU,,0.1,2,0
 Fuel cell building foundation and structure,Civil,AJ,,0,0,0
 Fuel cell building stack racks,Civil,AK,,0.1,0,0
-Fuel cell building cabling (small),Electrical,T,,0.1,4.82,0
-Fuel cell building cabling (medium),Electrical,T,,0.1,4.82,0
-Fuel cell building cabling (big),Electrical,AL,,0.1,4.82,0
-Inverter cabling (small),Electrical,AM,,0.1,4.82,0
-Inverter cabling (medium),Electrical,AM,,0.1,4.82,0
-Inverter cabling (big),Electrical,AN,,0.1,4.82,0
-FCB-Inverter bulk cabling,Electrical,AO,,0.1,4.82,0
-Fuel cell building grounding (small),Electrical,AP,,0.8,55,0
-Fuel cell building grounding (medium),Electrical,AP,,0.8,55,0
-Fuel cell building grounding (big),Electrical,AQ,,0.8,55,0
-Inverter grounding (small),Electrical,AR,,0.8,55,0
-Inverter grounding (medium),Electrical,AR,,0.8,55,0
-Inverter grounding (big),Electrical,AS,,0.8,55,0
-FCB-Inverter bulk grounding,Electrical,AT,,0.8,55,0
+Maintenance and control building,Civil,AJ,,0,0,0
+Forklift H2 storage tank,Civil,AJ,,0,0,0
+Forklift,Civil,AJ,,0,0,0
+Valves and meters,Civil,AJ,,0.25,0,0
+Fuel cell building DC cabling (small),Electrical,T,,0.328,4.82,0
+Fuel cell building DC cabling (medium),Electrical,T,,0.328,4.82,0
+Fuel cell building AC cabling (small),Electrical,AL,,0.328,4.82,0
+Fuel cell building AC cabling (medium),Electrical,AM,,0.328,4.82,0
+Fuel cell building AC cabling (large),Electrical,AM,,0.328,4.82,0
+FCB-substation bulk cabling,Electrical,AN,,0.328,4.82,0
+Fuel cell building DC grounding (small),Electrical,AO,,2.63,55,0
+Fuel cell building DC grounding (medium),Electrical,AP,,2.63,55,0
+Fuel cell building AC grounding (small),Electrical,AP,,2.63,55,0
+Fuel cell building AC grounding (medium),Electrical,AQ,,2.63,55,0
+Fuel cell building AC grounding (large),Electrical,AR,,2.63,55,0
+FCB-substation bulk grounding,Electrical,AR,,2.63,55,0
 Junction/Combiner Boxes,Electrical,V,,8,1100,0
 Inverter House,Electrical,W,,8,0,0
 On-site Transmission,Electrical,X,,8,0,0

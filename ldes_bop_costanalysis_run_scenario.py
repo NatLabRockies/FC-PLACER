@@ -17,7 +17,7 @@ system_rating_kw_ac = 100000
 timeframe = 'current'
 
 # System component count
-transformer_efficiency = 0.995 # Fuess value for now
+transformer_efficiency = 0.995 # Guess value for now
 inverter_rating_kw_ac = system_rating_kw_ac/transformer_efficiency
 inverter_efficiency = 0.98 # Guess value for now
 stack_voltagedegradation_endoflife = 0.13
@@ -26,9 +26,11 @@ fuelcell_system_inverter_rating_kw_dc = inverter_rating_kw_ac/inverter_efficienc
 # Stack efficiency
 fuelcell_stack_efficiency_ratedpower_LHV = 0.55
 
+# Open system configuration file
 with open("config.toml","rb") as toml:
     config = tomllib.load(toml)
 
+# Get equipment ratings - e.g., how much of system net power is covered by each unit
 fuelcellstack_unit_rating_kw_dc = config['fuel']['rack']['stack']['power'][timeframe]
 inverter_unit_rating_kw_dc = config['inverter']['unit']['rating']['rating']
 cooling_unit_rating_kw_dc = config['cooling']['unit']['rating']['rating'] # This is the amount of DC fuel cell power that one cooling unit covers
@@ -43,8 +45,7 @@ n_transformer_units = 1
 # Create dataframe of component unit ratings
 equipment_ratings = pd.DataFrame(columns = ['Equipment','Unit rating (kW/unit)','Number of units'],\
                     data = [['Fuel cell stack',fuelcellstack_unit_rating_kw_dc,n_fuelcellstack_units],\
-                            ['Inverter',inverter_unit_rating_kw_dc,n_inverter_units],\
-                            ['Transformer',transformer_rating_kw_ac,n_transformer_units],\
+                            ['Inverter/MVT',inverter_unit_rating_kw_dc,n_inverter_units],\
                             ['Cooling',cooling_unit_rating_kw_dc,n_cooling_units]])
 
 equipment_ratings.to_csv('results/equipment_ratings.csv', index=False)
@@ -66,7 +67,7 @@ equipment_ratings.to_csv('results/equipment_ratings.csv', index=False)
 df_equipment_costs = pd.read_csv('input_data/equipment_costs.csv', index_col=0)
 
 # Read in plant layout parameters
-plant_layout_params= json.load(open('parameters.json'))
+plant_layout_params= json.load(open('parameters_pod.json'))
 
 #Get all of the main inputs
 df_inputs = pd.read_excel('input_data/inputs.xlsx', index_col=0)
@@ -207,7 +208,7 @@ print('Sales Tax', sales_tax)
 
 # Read in geometric values
 #df_plant_measurements = pd.read_csv('results/plant_100MW_measurements_output.csv' )
-df_plant_measurements = pd.read_csv('results/measurements_100000 kW.csv')
+df_plant_measurements = pd.read_csv('results/measurements_pod_100000 kW.csv')
 []
 dc_ac_ratio = 1
 poi = round(project_size/1000/dc_ac_ratio,2)
@@ -215,7 +216,7 @@ poi = round(project_size/1000/dc_ac_ratio,2)
 # Create dataframe for key equipment costs
 df_equipment_costs_total = pd.DataFrame(columns=[state])
 df_equipment_costs_total.loc['Fuel cell stacks',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')*project_size
-df_equipment_costs_total.loc['Inverters',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter')*project_size
+df_equipment_costs_total.loc['Inverter/MVT',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter/MVT')*project_size
 df_equipment_costs_total.loc['Cooling',state]=ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')*project_size
 df_equipment_costs_total = df_equipment_costs_total.rename_axis('Equipment Costs')
 
@@ -229,13 +230,13 @@ df_final = pd.DataFrame(columns = [state])
 df_final.loc['Fuel cell stack cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')
 
 # Get inverter cost into final table
-df_final.loc['Inverter cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter')
+df_final.loc['Inverter/MVT cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter/MVT')
 
 # Get cooling cost into final table
 df_final.loc['Cooling cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')
 
 # Structural BOS
-df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params)
+df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params,config)
 
 #Get Electrical BOS into final table
 df_final.loc['Electrical BOS',state], df_electrical_bos = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements,plant_layout_params)
@@ -277,6 +278,7 @@ df_final.loc['Total System Cost', state] = ft.get_total_cost(df_final, state)
 
 # Create table with all installation costs
 df_total_installed_cost_forreport = df_total_installed_cost[['Labor Cost Incl OH&P','Material Cost Incl OH&P','Equipment Cost Incl OH&P','Total Cost Incl OH&P']]
+df_total_installed_cost_forreport['Total Cost Incl OH&P ($/kW)']=df_total_installed_cost_forreport['Total Cost Incl OH&P']/project_size
 #df_total_installed_cost_forreport = df_total_installed_cost_forreport.rename_axis('Installation Costs')
 
 total_installation_cost = pd.DataFrame(index=['Total Installation Cost'])
