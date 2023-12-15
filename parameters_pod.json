@@ -53,7 +53,16 @@
         "area": {
             "amount": 2620.408896,
             "unit": "sqm"
-        }
+        },
+        "pod_grid": [
+            4,
+            10
+        ],
+        "stack_rack_dimensions_mm": [
+            3360,
+            21800,
+            2100
+        ]
     },
     "leftPod": {
         "dimensions_mm": [
