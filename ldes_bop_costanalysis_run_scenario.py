@@ -12,6 +12,8 @@ import shutil
 import openpyxl
 import json
 
+import cost_table_aggregation as cta
+
 # System sizing and scenario definition
 system_rating_kw_ac = 100000
 timeframe = 'current'
@@ -299,17 +301,42 @@ df_miscellaneous_costs.loc['Total',state]=df_miscellaneous_costs[state].sum()
 plant_total_overnight_cost= pd.DataFrame(index = ['Plant Total Overnight Cost ($)'])
 plant_total_overnight_cost[state]=df_equipment_costs_total.loc['Total',state] + total_installation_cost.loc['Total Installation Cost',state] + df_miscellaneous_costs.loc['Total',state]
 
+# Aggregate costs for report
+df_structural_bos_aggregated,df_electrical_bos_aggregated,df_allcosts_aggregated = cta.cost_table_aggregation(project_size,df_equipment_costs_total,df_structural_bos,df_electrical_bos,df_total_installed_cost_forreport,df_miscellaneous_costs,plant_total_overnight_cost,df_final)
+
+
 # Write outputs to an excel spreadsheet
 results_file_name = 'results/cost_table_results.xlsx'
 writer = pd.ExcelWriter(results_file_name,engine='xlsxwriter') # Do "pip install XlsxWriter" for your environment if this throws an error
 workbook=writer.book
+
+
+
+# Write high-level costs
+worksheet = workbook.add_worksheet('Costs per kW')
+writer.sheets['Costs per kW'] = worksheet
+startrow=0
+header_format = workbook.add_format()
+header_format.set_bold()
+header_format.set_underline()
+
+worksheet.write_string(startrow,0,'Cost by category ($USD/kWnet)',header_format)
+startrow += 1
+df_final.to_excel(writer,sheet_name = 'Costs per kW',startrow=startrow,startcol=0,index=True)
+
+# Write mid-level costs
+worksheet = workbook.add_worksheet('Costs Broken Out')
+writer.sheets['Costs Broken Out'] = worksheet
+startrow = 0
+
+df_allcosts_aggregated.to_excel(writer,sheet_name = 'Costs Broken Out',startrow=startrow,startcol=0,index=True)
+
+# Write detailed costs
 worksheet=workbook.add_worksheet('Detailed Cost Results')
 writer.sheets['Detailed Cost Results'] = worksheet
 startrow = 0
 
-header_format = workbook.add_format()
-header_format.set_bold()
-header_format.set_underline()
+
 worksheet.write_string(startrow, 0, 'Equipment costs',header_format)
 startrow+=1
 df_equipment_costs_total.to_excel(writer,sheet_name = 'Detailed Cost Results',startrow=startrow,startcol=0,index=True)
@@ -324,14 +351,6 @@ df_miscellaneous_costs.to_excel(writer,sheet_name='Detailed Cost Results',startr
 startrow += df_miscellaneous_costs.shape[0]+2
 
 plant_total_overnight_cost.to_excel(writer,sheet_name='Detailed Cost Results',startrow=startrow,startcol=0,index=True)
-
-worksheet = workbook.add_worksheet('Costs per kW')
-writer.sheets['Costs per kW'] = worksheet
-startrow=0
-
-worksheet.write_string(startrow,0,'Cost by category ($USD/kWnet)',header_format)
-startrow += 1
-df_final.to_excel(writer,sheet_name = 'Costs per kW',startrow=startrow,startcol=0,index=True)
 
 writer._save()
 

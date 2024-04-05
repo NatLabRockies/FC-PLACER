@@ -1,0 +1,130 @@
+# -*- coding: utf-8 -*-
+
+import os
+import numpy as np
+import pandas as pd
+import math
+
+def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_electrical_bos,df_total_installed_cost_forreport,df_indirect_costs,df_plant_total_overnight_cost,df_final):
+    df_equipment_costs = df_equipment_costs.rename(columns = {'United States':'Total Cost ($)'})
+    df_equipment_costs_total = pd.DataFrame(index=['Total Primary Equipment Cost'])
+    df_equipment_costs_total['Total Cost ($)'] = df_equipment_costs.loc['Total','Total Cost ($)']
+    df_equipment_costs = df_equipment_costs.drop(index='Total')
+    df_equipment_costs = pd.concat([df_equipment_costs,df_equipment_costs_total],axis=0)
+
+    df_indirect_costs = df_indirect_costs.rename(columns={'United States':'Total Cost ($)'})
+
+    df_plant_total_overnight_cost = df_plant_total_overnight_cost.rename(columns = {'United States':'Total Cost ($)'})
+
+    df_fcb_aggregated= pd.DataFrame(index=['Fuel cell building'])
+    df_fcb_aggregated['Total Cost ($)']= df_structural_bos.loc[['Fuel cell building foundation and structure',
+                                                                'Fuel cell building stack racks'],
+                                                                'Material Cost'].sum()
+    df_coolingpad_foundation = pd.DataFrame(index = ['Cooling pad foundation'])
+    df_coolingpad_foundation['Total Cost ($)'] = df_structural_bos.loc['Foundation for inverters and coolers','Material Cost']
+    df_forklift_aggregated = pd.DataFrame(index=['Forklift and refueling infrastructure'])
+    df_forklift_aggregated['Total Cost ($)'] = df_structural_bos.loc[['Forklift H2 storage tank',
+                                                                    'Forklift'],
+                                                                    'Material Cost'].sum()
+    df_maintenance_building = pd.DataFrame(index=['Maintenance and control building'])
+    df_maintenance_building['Total Cost ($)'] = df_structural_bos.loc[['Maintenance and control building','O & M Building'],'Material Cost'].sum()
+    df_siteprep_aggregated = pd.DataFrame(index=['Site Prep and Surveying'])
+    df_siteprep_aggregated['Total Cost ($)'] = df_structural_bos.loc[['Site Preparation (Geotechnical Investigation)',
+                                                     'Site Preparation (Clearing and Grubbing)',
+                                                     'Site Preparation (Soil Stripping and stockpiling)',
+                                                     'Site Preparation (Grading)',
+                                                     'Site Preparation (Compaction)',
+                                                     'Preconstruction Surveys'],'Material Cost'].sum()
+    df_piping = pd.DataFrame(index=['Piping'])
+    df_piping['Total Cost ($)'] = df_structural_bos.loc[['Hydrogen pipe (small)',
+                                                     'Hydrogen pipe (medium)',
+                                                     'Hydrogen pipe (large)',
+                                                     'Water pipe (small)',
+                                                     'Water pipe (medium)',
+                                                     'Water pipe (large)',
+                                                     'Coolant interpad-FCB large',
+                                                     'Coolant FCB medium',
+                                                     'Coolant FCB small',
+                                                     'Coolant radpad-interpad-FCB large',
+                                                     'Coolant radpad medium',
+                                                     'Coolant radpad small'],'Material Cost'].sum()
+    df_accessroads_parking = pd.DataFrame(index=['Access Roads and Parking'])
+    df_accessroads_parking['Total Cost ($)']=df_structural_bos.loc['Access Roads and Parking','Material Cost']
+    df_security_fencing = pd.DataFrame(index=['Security Fencing'])
+    df_security_fencing['Total Cost ($)'] = df_structural_bos.loc['Security Fencing','Material Cost']
+    df_const_management = pd.DataFrame(index=['Construction management'])
+    df_const_management['Total Cost ($)'] = df_structural_bos.loc[['Temporary Office','Storage Box'],'Material Cost'].sum()
+    
+    
+
+    df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_accessroads_parking,df_security_fencing,df_const_management],axis=0)
+    df_sbos_total = pd.DataFrame(index=['Total Structural BOS Cost'])
+    df_sbos_total['Total Cost ($)'] = df_structural_bos_aggregated.loc[:,'Total Cost ($)'].sum()
+    df_structural_bos_aggregated = pd.concat([df_structural_bos_aggregated,df_sbos_total],axis=0)
+
+    df_cabling_aggregated = pd.DataFrame(index=['Cabling'])
+    df_cabling_aggregated['Total Cost ($)']=df_electrical_bos.loc[['Fuel cell building DC cabling (small)',
+                                                              'Fuel cell building DC cabling (medium)',
+                                                              'Fuel cell building AC cabling (small)',
+                                                              'Fuel cell building AC cabling (medium)',
+                                                              'Fuel cell building AC cabling (large)',
+                                                              'FCB-substation bulk cabling'],'Material Cost'].sum()
+    df_grounding_aggregated = pd.DataFrame(index=['Grounding'])
+    df_grounding_aggregated['Total Cost ($)']=df_electrical_bos.loc[['Fuel cell building DC grounding (small)',
+                                                              'Fuel cell building DC grounding (medium)'],'Material Cost'].sum()#,
+                                                              #'Fuel cell building AC grounding (small)',
+                                                              #'Fuel cell building AC grounding (medium)',
+                                                              #'Fuel cell building AC grounding (large)',
+                                                              #'FCB-substation bulk grounding'],'Material Cost'].sum()
+    df_conduit_aggregated = pd.DataFrame(index=['Conduit'])
+    df_conduit_aggregated['Total Cost ($)']=df_electrical_bos.loc[['Fuel cell building DC conduit (small)',
+                                                              'Fuel cell building DC conduit (medium)',
+                                                              'Fuel cell building DC grounding conduit (small)',
+                                                              'Fuel cell building DC grounding conduit (medium)',],'Material Cost'].sum()
+
+                                
+    df_cbsg_aggregated = pd.DataFrame(index=['Combiner boxes and Switchgear'])
+    df_cbsg_aggregated['Total Cost ($)'] = df_electrical_bos.loc[['Junction/Combiner Boxes',
+                                                              'PV Combining Switchgear (PVCS)'],'Material Cost'].sum()
+    df_substation = pd.DataFrame(index = ['On-site substation'])
+    df_substation['Total Cost ($)'] = df_electrical_bos.loc['On-site transformer & Substation','Material Cost']
+
+    df_electrical_bos_aggregated = pd.concat([df_cabling_aggregated,df_grounding_aggregated,df_cbsg_aggregated,df_substation,df_conduit_aggregated],axis=0)
+    df_ebos_total = pd.DataFrame(index = ['Total Electrical BOS Cost'])
+    df_ebos_total['Total Cost ($)'] = df_electrical_bos_aggregated.loc[:,'Total Cost ($)'].sum()
+    df_electrical_bos_aggregated = pd.concat([df_electrical_bos_aggregated,df_ebos_total],axis=0)
+
+    df_transmission = pd.DataFrame(index=['Transmission Line'])
+    df_transmission['Total Cost ($)'] = df_final.loc['Transmission Line (if any)','United States']*project_size
+    df_interconnect = pd.DataFrame(index=['Interconnection Fee'])
+    df_interconnect['Total Cost ($)'] = df_final.loc['Interconnection Fee','United States']*project_size
+
+    df_install_labor_equip = pd.DataFrame(index = ['Install Labor & Equipment'])
+    df_install_labor_equip['Total Cost ($)']=df_final.loc['Install Labor & Equipment','United States']*project_size
+    df_epc_overhead = pd.DataFrame(index=['EPC Overhead'])
+    df_epc_overhead['Total Cost ($)'] = df_final.loc['Epc Overhead','United States']*project_size
+
+    df_indirect_costs = pd.concat([df_install_labor_equip,df_epc_overhead,df_indirect_costs],axis=0)
+    df_indirect_costs = df_indirect_costs.drop(index='Total')
+    df_indirect_total = pd.DataFrame(index=['Total Indirect Cost'])
+    df_indirect_total['Total Cost ($)'] = df_indirect_costs.loc[:,'Total Cost ($)'].sum()
+    df_indirect_costs = pd.concat([df_indirect_costs,df_indirect_total],axis=0)
+
+    df_equipment_costs['Total Cost ($/kW)'] = df_equipment_costs['Total Cost ($)']/project_size
+    df_structural_bos_aggregated['Total Cost ($/kW)'] = df_structural_bos_aggregated['Total Cost ($)']/project_size
+    df_electrical_bos_aggregated['Total Cost ($/kW)'] = df_electrical_bos_aggregated['Total Cost ($)']/project_size
+    df_interconnect['Total Cost ($/kW)'] = df_interconnect['Total Cost ($)']/project_size
+    df_transmission['Total Cost ($/kW)'] = df_transmission['Total Cost ($)']/project_size
+    df_indirect_costs['Total Cost ($/kW)'] = df_indirect_costs['Total Cost ($)']/project_size
+
+    df_allcosts_aggregated = pd.concat([df_equipment_costs,df_structural_bos_aggregated,df_electrical_bos_aggregated,df_interconnect,df_transmission,df_indirect_costs],axis=0)
+    df_allcosts_total = pd.DataFrame(index=['Total Plant Cost'])
+    df_allcosts_total['Total Cost ($)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($)']\
+                                        + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($)'] + df_allcosts_aggregated.loc['Interconnection Fee','Total Cost ($)']\
+                                        + df_allcosts_aggregated.loc['Transmission Line','Total Cost ($)'] + df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($)']
+    df_allcosts_total['Total Cost ($/kW)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($/kW)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($/kW)']\
+                                        + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($/kW)'] + df_allcosts_aggregated.loc['Interconnection Fee','Total Cost ($/kW)']\
+                                         + df_allcosts_aggregated.loc['Transmission Line','Total Cost ($/kW)']+ df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($/kW)']
+    df_allcosts_aggregated = pd.concat([df_allcosts_aggregated,df_allcosts_total],axis=0)
+
+    return df_structural_bos_aggregated,df_electrical_bos_aggregated,df_allcosts_aggregated

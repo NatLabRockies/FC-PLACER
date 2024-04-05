@@ -63,7 +63,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     # Piping for cooling pad
     # Pipes and cables in between buildings
 
-    df_fuelcellbuilding = lcf.fuelcellbuilding(df_plant_measurements,equipment_ratings)
+    df_fuelcellbuilding = lcf.fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params,config)
     #df_coolingpad = lcf.coolingpad(df_plant_measurements)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
     df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)

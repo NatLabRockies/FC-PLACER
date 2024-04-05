@@ -50,6 +50,10 @@ Fuel cell building AC grounding (small),Electrical,AP,,2.63,55,0
 Fuel cell building AC grounding (medium),Electrical,AQ,,2.63,55,0
 Fuel cell building AC grounding (large),Electrical,AR,,2.63,55,0
 FCB-substation bulk grounding,Electrical,AR,,2.63,55,0
+Fuel cell building DC conduit (small),Electrical,T,,0.328,4.82,0
+Fuel cell building DC conduit (medium),Electrical,T,,0.328,4.82,
+Fuel cell building DC grounding conduit (small),Electrical,T,,2.63,55,
+Fuel cell building DC grounding conduit (medium),Electrical,T,,2.63,55,
 Junction/Combiner Boxes,Electrical,V,,8,1100,0
 Inverter House,Electrical,W,,8,0,0
 On-site Transmission,Electrical,X,,8,0,0
