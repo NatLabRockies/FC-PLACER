@@ -36,15 +36,17 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                      'Site Preparation (Compaction)',
                                                      'Preconstruction Surveys'],'Material Cost'].sum()
     df_piping = pd.DataFrame(index=['Piping'])
-    df_piping['Total Cost ($)'] = df_structural_bos.loc[['Hydrogen pipe (small)',
+    df_piping['Total Cost ($)'] = df_structural_bos.loc[['Hydrogen pipe (very small)',
+                                                     'Hydrogen pipe (small)',
                                                      'Hydrogen pipe (medium)',
                                                      'Hydrogen pipe (large)',
-                                                     'Water pipe (small)',
+                                                     'Air pipe (small)',
                                                      'Water pipe (medium)',
-                                                     'Water pipe (large)',
+                                                     'Air duct',
                                                      'Coolant interpad-FCB large',
                                                      'Coolant FCB medium',
                                                      'Coolant FCB small',
+                                                     'Coolant FCB very small',
                                                      'Coolant radpad-interpad-FCB large',
                                                      'Coolant radpad medium',
                                                      'Coolant radpad small'],'Material Cost'].sum()

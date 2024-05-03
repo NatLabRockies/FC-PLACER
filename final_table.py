@@ -67,7 +67,9 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     #df_coolingpad = lcf.coolingpad(df_plant_measurements)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
     df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
-    df_piping = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state)
+    df_piping,pipe_DN = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state)
+
+    df_valves_fittings_instr = lcf.valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_params,config,pipe_DN,df_utility,df_state, hist_cost_index, state)
 
     df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
     df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
@@ -93,6 +95,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
         df_fou_inv_cooling,
         df_trenches,
         df_piping,
+        df_valves_fittings_instr,
         df_pre_sur,
         df_acc_roa,
         df_sec_fen,

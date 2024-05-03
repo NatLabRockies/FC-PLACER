@@ -20,12 +20,14 @@ T- Connection,Civil,R,,1,,0
 U-Joint & Driveline,Civil,AB,,3,280,0
 Slave Gearbox,Civil,AC,,4,950,0
 Motor & Controller Equipment,Civil,AD,,4,2600,0
+Hydrogen pipe (very small),Civil,AE,,0.1,2,0
 Hydrogen pipe (small),Civil,AE,,0.1,2,0
 Hydrogen pipe (medium),Civil,AE,,0.1,2,0
 Hydrogen pipe (large),Civil,AF,,0.1,2,0
-Water pipe (small),Civil,AV,,0.1,2,0
+Air pipe (small),Civil,AV,,0.1,2,0
 Water pipe (medium),Civil,AV,,0.1,2,0
-Water pipe (large),Civil,AW,,0.1,2,0
+Air duct,Civil,AW,,0.1,2,0
+Coolant FCB very small,Civil,AG,,0.1,2,0
 Coolant FCB small,Civil,AG,,0.1,2,0
 Coolant FCB medium,Civil,AG,,0.1,2,0
 Coolant interpad-FCB large,Civil,AH,,0.1,2,0
@@ -37,7 +39,24 @@ Fuel cell building stack racks,Civil,AK,,0.1,0,0
 Maintenance and control building,Civil,AJ,,0,0,0
 Forklift H2 storage tank,Civil,AJ,,0,0,0
 Forklift,Civil,AJ,,0,0,0
-Valves and meters,Civil,AJ,,0.25,0,0
+Hydrogen shutoff valve flange,Civil,AJ,,0,0,0
+Coolant FCB shutoff valve flange,Civil,AJ,,0,0,0
+Hydrogen shutoff valve,Civil,AJ,,0,0,0
+Coolant FCB shutoff valve,Civil,AJ,,0,0,0
+Hydrogen small reducing tee connectors,Civil,AJ,,0,0,0
+Coolant FCB small reducing tee connectors,Civil,AJ,,0,0,0
+Coolant FCB air relief valve,Civil,AJ,,0,0,0
+Hydrogen medium reducing tee connectors,Civil,AJ,,0,0,0
+Coolant FCB medium reducing tee connectors,Civil,AJ,,0,0,0
+Hydrogen large reducing tee connectors,Civil,AJ,,0,0,0
+Coolant FCB large reducing tee connectors,Civil,AJ,,0,0,0
+Coolant FCB thermocouple,Civil,AJ,,0,0,0
+Hydrogen flow meter,Civil,AJ,,0,0,0
+Coolant  radpadshutoff valve flange,Civil,AJ,,0,0,0
+Coolant radpad medium reducing tee connectors,Civil,AJ,,0,0,0
+Coolant radpad shutoff valve,Civil,AJ,,0,0,0
+Coolant radpad large reducing tee connectors,Civil,AJ,,0,0,0
+Coolant radpad thermocouple,Civil,AJ,,0,0,0
 Fuel cell building DC cabling (small),Electrical,T,,0.328,4.82,0
 Fuel cell building DC cabling (medium),Electrical,T,,0.328,4.82,0
 Fuel cell building AC cabling (small),Electrical,AL,,0.328,4.82,0
