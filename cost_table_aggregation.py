@@ -50,6 +50,28 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                      'Coolant radpad-interpad-FCB large',
                                                      'Coolant radpad medium',
                                                      'Coolant radpad small'],'Material Cost'].sum()
+
+    df_valves_fittings_instr = pd.DataFrame(index=['Valves, Fittings, and Instrumentation'])
+    df_valves_fittings_instr['Total Cost ($)'] = df_structural_bos.loc[['Hydrogen shutoff valve flange',
+                                                                        'Coolant FCB shutoff valve flange',
+                                                                        'Hydrogen shutoff valve',
+                                                                        'Coolant FCB shutoff valve',
+                                                                        'Hydrogen small reducing tee connectors',
+                                                                        'Coolant FCB small reducing tee connectors',
+                                                                        'Coolant FCB air relief valve',
+                                                                        'Hydrogen medium reducing tee connectors',
+                                                                        'Coolant FCB medium reducing tee connectors',
+                                                                        'Hydrogen large reducing tee connectors',
+                                                                        'Coolant FCB large reducing tee connectors',
+                                                                        'Coolant FCB thermocouple',
+                                                                        'Hydrogen flow meter',
+                                                                        'Coolant  radpadshutoff valve flange',
+                                                                        'Coolant radpad medium reducing tee connectors',
+                                                                        'Coolant radpad shutoff valve',
+                                                                        'Coolant radpad large reducing tee connectors',
+                                                                        'Coolant radpad thermocouple',
+                                                                        ],'Material Cost'].sum() 
+
     df_accessroads_parking = pd.DataFrame(index=['Access Roads and Parking'])
     df_accessroads_parking['Total Cost ($)']=df_structural_bos.loc['Access Roads and Parking','Material Cost']
     df_security_fencing = pd.DataFrame(index=['Security Fencing'])
@@ -59,7 +81,7 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     
     
 
-    df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_accessroads_parking,df_security_fencing,df_const_management],axis=0)
+    df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_valves_fittings_instr,df_accessroads_parking,df_security_fencing,df_const_management],axis=0)
     df_sbos_total = pd.DataFrame(index=['Total Structural BOS Cost'])
     df_sbos_total['Total Cost ($)'] = df_structural_bos_aggregated.loc[:,'Total Cost ($)'].sum()
     df_structural_bos_aggregated = pd.concat([df_structural_bos_aggregated,df_sbos_total],axis=0)

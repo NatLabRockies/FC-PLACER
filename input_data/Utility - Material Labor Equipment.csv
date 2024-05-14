@@ -39,24 +39,24 @@ Fuel cell building stack racks,Civil,AK,,0.1,0,0
 Maintenance and control building,Civil,AJ,,0,0,0
 Forklift H2 storage tank,Civil,AJ,,0,0,0
 Forklift,Civil,AJ,,0,0,0
-Hydrogen shutoff valve flange,Civil,AJ,,0,0,0
-Coolant FCB shutoff valve flange,Civil,AJ,,0,0,0
-Hydrogen shutoff valve,Civil,AJ,,0,0,0
-Coolant FCB shutoff valve,Civil,AJ,,0,0,0
-Hydrogen small reducing tee connectors,Civil,AJ,,0,0,0
-Coolant FCB small reducing tee connectors,Civil,AJ,,0,0,0
-Coolant FCB air relief valve,Civil,AJ,,0,0,0
-Hydrogen medium reducing tee connectors,Civil,AJ,,0,0,0
-Coolant FCB medium reducing tee connectors,Civil,AJ,,0,0,0
-Hydrogen large reducing tee connectors,Civil,AJ,,0,0,0
-Coolant FCB large reducing tee connectors,Civil,AJ,,0,0,0
-Coolant FCB thermocouple,Civil,AJ,,0,0,0
-Hydrogen flow meter,Civil,AJ,,0,0,0
-Coolant  radpadshutoff valve flange,Civil,AJ,,0,0,0
-Coolant radpad medium reducing tee connectors,Civil,AJ,,0,0,0
-Coolant radpad shutoff valve,Civil,AJ,,0,0,0
-Coolant radpad large reducing tee connectors,Civil,AJ,,0,0,0
-Coolant radpad thermocouple,Civil,AJ,,0,0,0
+Hydrogen shutoff valve flange,Civil,AG,,0.1,0,0
+Coolant FCB shutoff valve flange,Civil,AG,,0.1,0,0
+Hydrogen shutoff valve,Civil,AG,,0.1,0,0
+Coolant FCB shutoff valve,Civil,AG,,0.1,0,0
+Hydrogen small reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB small reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB air relief valve,Civil,AG,,0.1,0,0
+Hydrogen medium reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB medium reducing tee connectors,Civil,AG,,0.1,0,0
+Hydrogen large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB thermocouple,Civil,AG,,0.1,0,0
+Hydrogen flow meter,Civil,AG,,0.1,0,0
+Coolant  radpadshutoff valve flange,Civil,AG,,0.1,0,0
+Coolant radpad medium reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant radpad shutoff valve,Civil,AG,,0.1,0,0
+Coolant radpad large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant radpad thermocouple,Civil,AG,,0.1,0,0
 Fuel cell building DC cabling (small),Electrical,T,,0.328,4.82,0
 Fuel cell building DC cabling (medium),Electrical,T,,0.328,4.82,0
 Fuel cell building AC cabling (small),Electrical,AL,,0.328,4.82,0
