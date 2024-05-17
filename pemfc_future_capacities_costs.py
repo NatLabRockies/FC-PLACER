@@ -68,20 +68,24 @@ for tempo_year in tempo_years:
                 class_fuelcell_sales = class_fuelcell_sales + autonomie_fuelcell_capacities[vehicle]*tempo_vehicle_salesportion[vehicle]*tempo_class_sales
 
 
-            mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Total fuel cell sales (GW)'] = class_fuelcell_sales/1000
+            mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Total fuel cell sales (MW)'] = class_fuelcell_sales
             if tempo_year == 2023:
-                mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Cumulative fuel cell capacity (GW)'] =class_fuelcell_sales/1000
+                mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Cumulative fuel cell capacity (MW)'] =class_fuelcell_sales
             else:
-                mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Cumulative fuel cell capacity (GW)'] = \
-                    mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year-1) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Cumulative fuel cell capacity (GW)'].tolist()[0] + class_fuelcell_sales/1000
+                mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Cumulative fuel cell capacity (MW)'] = \
+                    mdhd_FCV_sales.loc[(mdhd_FCV_sales['Year']== tempo_year-1) & (mdhd_FCV_sales['Scenario']==scenario) & (mdhd_FCV_sales['Vehicle Class']==tempo_class),'Cumulative fuel cell capacity (MW)'].tolist()[0] + class_fuelcell_sales
 
             []
 
 mdhd_FCV_sales_grouped = mdhd_FCV_sales.groupby(['Year','Scenario'],as_index=False).sum().drop(['Vehicle Class'],axis=1)
 
-mdhd_FCV_sales_grouped_mid = mdhd_FCV_sales_grouped.loc[mdhd_FCV_sales_grouped['Scenario']=='Central - with IRA']
-mdhd_FCV_sales_grouped_low = mdhd_FCV_sales_grouped.loc[mdhd_FCV_sales_grouped['Scenario']=='Cons. ZEV Technology']
-mdhd_FCV_sales_grouped_high = mdhd_FCV_sales_grouped.loc[mdhd_FCV_sales_grouped['Scenario']=='No EV-150']
+mdhd_FCV_sales_grouped_mid = mdhd_FCV_sales_grouped.loc[(mdhd_FCV_sales_grouped['Scenario']=='Central - with IRA') & (mdhd_FCV_sales_grouped['Year']>=2025)].set_index('Year')
+mdhd_FCV_sales_grouped_low = mdhd_FCV_sales_grouped.loc[(mdhd_FCV_sales_grouped['Scenario']=='Cons. ZEV Technology') & (mdhd_FCV_sales_grouped['Year']>=2025)].set_index('Year')
+mdhd_FCV_sales_grouped_high = mdhd_FCV_sales_grouped.loc[(mdhd_FCV_sales_grouped['Scenario']=='No EV-150') & (mdhd_FCV_sales_grouped['Year']>=2025)].set_index('Year')
+
+# Correct mid case sales to high case sales
+mdhd_FCV_sales_grouped_mid.loc[2025:2033,'Cumulative fuel cell capacity (MW)'] = mdhd_FCV_sales_grouped_high.loc[2025:2033,'Cumulative fuel cell capacity (MW)']
+
 
 # Global Plot Settings
 font = 'Arial'
@@ -92,18 +96,162 @@ tick_size = 14
 tickfontsize = 14
 resolution = 150
 fig,ax = plt.subplots(1,1,dpi = resolution)
-ax.plot(mdhd_FCV_sales_grouped_mid['Year'],mdhd_FCV_sales_grouped_mid['Total fuel cell sales (GW)'])
-ax.plot(mdhd_FCV_sales_grouped_low['Year'],mdhd_FCV_sales_grouped_low['Total fuel cell sales (GW)'])
-ax.plot(mdhd_FCV_sales_grouped_high['Year'],mdhd_FCV_sales_grouped_high['Total fuel cell sales (GW)'])
+ax.plot(mdhd_FCV_sales_grouped_mid['Total fuel cell sales (MW)'])
+ax.plot(mdhd_FCV_sales_grouped_low['Total fuel cell sales (MW)'])
+ax.plot(mdhd_FCV_sales_grouped_high['Total fuel cell sales (MW)'])
 fig.legend(['Mid FC deployment','Low FC deployment','High FC deployment'])
 fig.tight_layout()
 fig.savefig(plot_dir + 'fuelcell_MDHD_sales.png',pad_inches = 0.1,bbox_inches='tight')
 
 fig,ax = plt.subplots(1,1,dpi = resolution)
-ax.plot(mdhd_FCV_sales_grouped_mid['Year'],mdhd_FCV_sales_grouped_mid['Cumulative fuel cell capacity (GW)'])
-ax.plot(mdhd_FCV_sales_grouped_low['Year'],mdhd_FCV_sales_grouped_low['Cumulative fuel cell capacity (GW)'])
-ax.plot(mdhd_FCV_sales_grouped_high['Year'],mdhd_FCV_sales_grouped_high['Cumulative fuel cell capacity (GW)'])
+ax.plot(mdhd_FCV_sales_grouped_mid['Cumulative fuel cell capacity (MW)'])
+ax.plot(mdhd_FCV_sales_grouped_low['Cumulative fuel cell capacity (MW)'])
+ax.plot(mdhd_FCV_sales_grouped_high['Cumulative fuel cell capacity (MW)'])
 fig.legend(['Mid FC deployment','Low FC deployment','High FC deployment'])
 fig.tight_layout()
 fig.savefig(plot_dir + 'fuelcell_MDHD_cumulativecapacity.png',pad_inches = 0.1,bbox_inches='tight')
+[]
+
+# Read in grid data
+grid_H2CT_mid = pd.read_csv(data_dir + 'Cambium23_Decarb100by2035_annual_gea.csv',header = 5,index_col = None,usecols = ['gea','t','h2-ct_MW'])
+grid_H2CT_mid = grid_H2CT_mid.groupby(['t'],as_index=False).sum().drop(['gea'],axis=1)
+
+grid_H2CT_mid_interpolated = {}
+grid_mid_years = grid_H2CT_mid['t'].tolist()
+grid_mid_cap = grid_H2CT_mid['h2-ct_MW'].tolist()
+for year in range(grid_mid_years[0],grid_mid_years[-1]+1):
+    grid_H2CT_mid_interpolated[year] = np.interp(year,grid_mid_years,grid_mid_cap)
+    []
+
+grid_H2CT_mid_interpolated = pd.DataFrame.from_dict(grid_H2CT_mid_interpolated,orient='index',columns = ['H2 CT capacity (MW)'])
+
+grid_H2CT_high = pd.read_csv(data_dir + '2035study_NoCDR_annual_state.csv',index_col = None,usecols = ['state','t','h2_new_cap_MW'])
+grid_H2CT_high = grid_H2CT_high.groupby(['t'],as_index = False).sum().drop(['state'],axis=1)
+
+grid_H2CT_high = grid_H2CT_high.loc[grid_H2CT_high['t'] >= 2025]
+
+# Combined PEMFC capacity projections
+current_PEMFC_cumulative_capacity_MW = 13500
+current_PEMFC_capital_cost_USDpkW = 318
+
+years = grid_H2CT_high['t'].tolist()
+
+cumulative_capacity_MW_low = {}
+cumulative_capacity_MW_mid = {}
+cumulative_capacity_MW_high = {}
+
+pem_LR = {}
+pem_LR['low']=0.14
+pem_LR['mid']=0.17
+pem_LR['high'] = 0.2
+
+pem_future_costs_low = {}
+pem_future_costs_mid = {}
+pem_future_costs_high = {}
+
+
+for year in years:
+    if year == 2025:
+        cumulative_capacity_MW_low[year] = current_PEMFC_cumulative_capacity_MW
+        cumulative_capacity_MW_mid[year] = current_PEMFC_cumulative_capacity_MW
+        cumulative_capacity_MW_high[year] = current_PEMFC_cumulative_capacity_MW
+        pem_future_costs_low[year] = current_PEMFC_capital_cost_USDpkW
+        pem_future_costs_mid[year] = current_PEMFC_capital_cost_USDpkW
+        pem_future_costs_high[year] = current_PEMFC_capital_cost_USDpkW
+    else:
+        # Future cumulative capacity
+        cumulative_capacity_MW_low[year] = current_PEMFC_cumulative_capacity_MW + mdhd_FCV_sales_grouped_low.loc[year, 'Cumulative fuel cell capacity (MW)']
+        cumulative_capacity_MW_mid[year] = current_PEMFC_cumulative_capacity_MW + mdhd_FCV_sales_grouped_mid.loc[year, 'Cumulative fuel cell capacity (MW)']\
+                                     + grid_H2CT_mid_interpolated.loc[year,'H2 CT capacity (MW)']
+        cumulative_capacity_MW_high[year] = current_PEMFC_cumulative_capacity_MW + mdhd_FCV_sales_grouped_high.loc[year, 'Cumulative fuel cell capacity (MW)']\
+                                     + grid_H2CT_high.loc[grid_H2CT_high['t']==year,'h2_new_cap_MW'].tolist()[0]
+        # Future cost ($/kW)
+        pem_future_costs_low[year] = current_PEMFC_capital_cost_USDpkW*(1-pem_LR['low'])**(math.log(cumulative_capacity_MW_low[year]/current_PEMFC_cumulative_capacity_MW)/math.log(2))
+        pem_future_costs_mid[year] = current_PEMFC_capital_cost_USDpkW*(1-pem_LR['mid'])**(math.log(cumulative_capacity_MW_mid[year]/current_PEMFC_cumulative_capacity_MW)/math.log(2))
+        pem_future_costs_high[year] = current_PEMFC_capital_cost_USDpkW*(1-pem_LR['high'])**(math.log(cumulative_capacity_MW_high[year]/current_PEMFC_cumulative_capacity_MW)/math.log(2))
+
+
+cumulative_capacity_MW_low = pd.DataFrame.from_dict(cumulative_capacity_MW_low,orient='index',columns = ['Cumulative capacity low deployment (MW)'])
+cumulative_capacity_MW_mid = pd.DataFrame.from_dict(cumulative_capacity_MW_mid,orient='index',columns = ['Cumulative capacity mid deployment (MW)'])
+cumulative_capacity_MW_high = pd.DataFrame.from_dict(cumulative_capacity_MW_high,orient='index',columns = ['Cumulative capacity high deployment (MW)'])
+
+pem_future_costs_low = pd.DataFrame.from_dict(pem_future_costs_low,orient = 'index',columns = ['Future PEMFC cost low deployment & LR ($/kW)'])
+pem_future_costs_mid = pd.DataFrame.from_dict(pem_future_costs_mid,orient = 'index',columns = ['Future PEMFC cost mid deployment & LR ($/kW)'])
+pem_future_costs_high = pd.DataFrame.from_dict(pem_future_costs_high,orient = 'index',columns = ['Future PEMFC cost high deployment & LR ($/kW)'])
+
+cumulative_capacity_MW = pd.concat([cumulative_capacity_MW_low,cumulative_capacity_MW_mid,cumulative_capacity_MW_high],axis = 1)
+pem_future_costs_USDpkW = pd.concat([pem_future_costs_low,pem_future_costs_mid,pem_future_costs_high],axis=1)
+[]
+
+pem_future_costs_USDpkW.to_csv('input_data/pemfc_future_cost_estimates.csv')
+
+fig,ax = plt.subplots(1,1,dpi = resolution)
+ax.plot(cumulative_capacity_MW['Cumulative capacity low deployment (MW)'])
+ax.plot(cumulative_capacity_MW['Cumulative capacity mid deployment (MW)'])
+ax.plot(cumulative_capacity_MW['Cumulative capacity high deployment (MW)'])
+fig.legend(['Low FC deployment','Mid FC deployment','High FC deployment'])
+fig.tight_layout()
+fig.savefig(plot_dir + 'fuelcell_total_cumulativecapacity.png',pad_inches = 0.1,bbox_inches='tight')
+[]
+
+fig,ax = plt.subplots(1,1,dpi = resolution)
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost low deployment & LR ($/kW)'])
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost mid deployment & LR ($/kW)'])
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost high deployment & LR ($/kW)'])
+fig.legend(['Low FC deployment','Mid FC deployment','High FC deployment'])
+fig.tight_layout()
+fig.savefig(plot_dir + 'fuelcell_future_costs.png',pad_inches = 0.1,bbox_inches='tight')
+[]
+
+# Inverter and transformer costs
+current_inverter_cost_USDpkW = 64.92
+current_transformer_cost_USDpkW = 38.84
+current_invtrans_global_capacity_GW = 1500
+
+invtrans_future_capacity = pd.read_csv(data_dir + 'EIA_IEO_2023_Installed_generating_capacity_Renewables_Solar.csv', header = 4,index_col=None)
+invtrans_future_capacity = invtrans_future_capacity.loc[invtrans_future_capacity['Year']>= 2025].set_index('Year').sort_index()
+invtrans_future_capacity = invtrans_future_capacity.rename(columns = {'Total World: Reference gigawatts':'Inverter/transformer capacity mid (GW)','Total World: High zero-carbon technology cost gigawatts':'Inverter/transformer capacity low (GW)','Total World: Low zero-carbon technology cost gigawatts':'Inverter/transformer capacity high (GW)'})
+
+imvt_LR = {}
+imvt_LR['low']=0.18
+imvt_LR['mid']=0.19
+imvt_LR['high'] = 0.2
+
+inverter_future_costs_low = {}
+inverter_future_costs_mid = {}
+inverter_future_costs_high = {}
+transformer_future_costs_low = {}
+transformer_future_costs_mid = {}
+transformer_future_costs_high = {}
+
+for year in years:
+    if year == 2025:
+        inverter_future_costs_low[year] = current_inverter_cost_USDpkW
+        inverter_future_costs_mid[year] = current_inverter_cost_USDpkW
+        inverter_future_costs_high[year] = current_inverter_cost_USDpkW
+        transformer_future_costs_low[year] = current_transformer_cost_USDpkW
+        transformer_future_costs_mid[year] = current_transformer_cost_USDpkW
+        transformer_future_costs_high[year] = current_transformer_cost_USDpkW
+
+    else:
+        # Future cost ($/kW)
+        inverter_future_costs_low[year] = current_inverter_cost_USDpkW*(1-imvt_LR['low'])**(math.log(invtrans_future_capacity.loc[year,'Inverter/transformer capacity low (GW)']/current_invtrans_global_capacity_GW)/math.log(2))
+        inverter_future_costs_mid[year] = current_inverter_cost_USDpkW*(1-imvt_LR['mid'])**(math.log(invtrans_future_capacity.loc[year,'Inverter/transformer capacity mid (GW)']/current_invtrans_global_capacity_GW)/math.log(2))
+        inverter_future_costs_high[year] = current_inverter_cost_USDpkW*(1-imvt_LR['high'])**(math.log(invtrans_future_capacity.loc[year,'Inverter/transformer capacity high (GW)']/current_invtrans_global_capacity_GW)/math.log(2))
+
+        transformer_future_costs_low[year] = current_transformer_cost_USDpkW*(1-imvt_LR['low'])**(math.log(invtrans_future_capacity.loc[year,'Inverter/transformer capacity low (GW)']/current_invtrans_global_capacity_GW)/math.log(2))
+        transformer_future_costs_mid[year] = current_transformer_cost_USDpkW*(1-imvt_LR['mid'])**(math.log(invtrans_future_capacity.loc[year,'Inverter/transformer capacity mid (GW)']/current_invtrans_global_capacity_GW)/math.log(2))
+        transformer_future_costs_high[year] = current_transformer_cost_USDpkW*(1-imvt_LR['high'])**(math.log(invtrans_future_capacity.loc[year,'Inverter/transformer capacity high (GW)']/current_invtrans_global_capacity_GW)/math.log(2))
+
+inverter_future_costs_low = pd.DataFrame.from_dict(inverter_future_costs_low,orient = 'index',columns = ['Future inverter cost low deployment & LR ($/kW)'])
+inverter_future_costs_mid = pd.DataFrame.from_dict(inverter_future_costs_mid,orient = 'index',columns = ['Future inverter cost mid deployment & LR ($/kW)'])
+inverter_future_costs_high = pd.DataFrame.from_dict(inverter_future_costs_high,orient = 'index',columns = ['Future inverter cost high deployment & LR ($/kW)'])
+
+transformer_future_costs_low = pd.DataFrame.from_dict(transformer_future_costs_low,orient = 'index',columns = ['Future transformer cost low deployment & LR ($/kW)'])
+transformer_future_costs_mid = pd.DataFrame.from_dict(transformer_future_costs_mid,orient = 'index',columns = ['Future transformer cost mid deployment & LR ($/kW)'])
+transformer_future_costs_high = pd.DataFrame.from_dict(transformer_future_costs_high,orient = 'index',columns = ['Future transformer cost high deployment & LR ($/kW)'])
+
+inv_trans_future_costs = pd.concat([inverter_future_costs_low,inverter_future_costs_mid,inverter_future_costs_mid,transformer_future_costs_low,transformer_future_costs_mid,transformer_future_costs_high],axis = 1)
+inv_trans_future_costs.to_csv('input_data/invtrans_future_cost_estimates.csv')
+
 []
