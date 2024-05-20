@@ -251,7 +251,7 @@ transformer_future_costs_low = pd.DataFrame.from_dict(transformer_future_costs_l
 transformer_future_costs_mid = pd.DataFrame.from_dict(transformer_future_costs_mid,orient = 'index',columns = ['Future transformer cost mid deployment & LR ($/kW)'])
 transformer_future_costs_high = pd.DataFrame.from_dict(transformer_future_costs_high,orient = 'index',columns = ['Future transformer cost high deployment & LR ($/kW)'])
 
-inv_trans_future_costs = pd.concat([inverter_future_costs_low,inverter_future_costs_mid,inverter_future_costs_mid,transformer_future_costs_low,transformer_future_costs_mid,transformer_future_costs_high],axis = 1)
+inv_trans_future_costs = pd.concat([inverter_future_costs_low,inverter_future_costs_mid,inverter_future_costs_high,transformer_future_costs_low,transformer_future_costs_mid,transformer_future_costs_high],axis = 1)
 inv_trans_future_costs.to_csv('input_data/invtrans_future_cost_estimates.csv')
 
 []
