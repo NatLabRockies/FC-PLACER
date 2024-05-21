@@ -63,30 +63,52 @@ plt.close(fig = None)
 # #costs_per_kw = costs_per_kw.rename(columns={'index':'Location'})
 # #costs_per_kw = costs_per_kw.index.rename('Location',inplace = True)
 
-# labels = costs_per_kw.index.values.tolist()
+years = results_sum_middeployment.index.values.tolist()
 
-# #['Location'].values.tolist()
+fuelcellstack = np.array(results_sum_middeployment['Fuel cell stack cost'].values.tolist())
+inverter_mvt = np.array(results_sum_middeployment['Inverter/MVT cost'].values.tolist())
+cooling = np.array(results_sum_middeployment['Cooling cost'].values.tolist())
+struct_bos = np.array(results_sum_middeployment['Structural BOS'].values.tolist())
+elec_bos = np.array(results_sum_middeployment['Electrical BOS'].values.tolist())
+install = np.array(results_sum_middeployment['Install Labor & Equipment'].values.tolist())
+epc_overhead = np.array(results_sum_middeployment['Epc Overhead'].values.tolist())
+land = np.array(results_sum_middeployment['Land Acquisition'].values.tolist())
+permitting = np.array(results_sum_middeployment['Permitting Fee (if any)'].values.tolist())
+interconnection = np.array(results_sum_middeployment['Interconnection Fee'].values.tolist())
+transmission = np.array(results_sum_middeployment['Transmission Line (if any)'].values.tolist())
+contingency = np.array(results_sum_middeployment['Contingency (3%)'].values.tolist())
+salestax = np.array(results_sum_middeployment['Sale Tax (if any)'].values.tolist())
+dev_overhead = np.array(results_sum_middeployment['Developer Overhead'].values.tolist())
+epc_profit = np.array(results_sum_middeployment['EPC/Developer Net Profit'].values.tolist())
+total = np.array(results_sum_middeployment['Total System Cost'].values.tolist())
 
-# fuelcellstack = np.array(costs_per_kw['Fuel cell stack cost'].values.tolist())
-# inverter = np.array(costs_per_kw['Inverter cost'].values.tolist())
-# cooling = np.array(costs_per_kw['Cooling cost'].values.tolist())
-# struct_bos = np.array(costs_per_kw['Structural BOS'].values.tolist())
-# elec_bos = np.array(costs_per_kw['Electrical BOS'].values.tolist())
-# install = np.array(costs_per_kw['Install Labor & Equipment'].values.tolist())
-# epc_overhead = np.array(costs_per_kw['Epc Overhead'].values.tolist())
-# land = np.array(costs_per_kw['Land Acquisition'].values.tolist())
-# permitting = np.array(costs_per_kw['Permitting Fee (if any)'].values.tolist())
-# interconnection = np.array(costs_per_kw['Interconnection Fee'].values.tolist())
-# transmission = np.array(costs_per_kw['Transmission Line (if any)'].values.tolist())
-# contingency = np.array(costs_per_kw['Contingency (3%)'].values.tolist())
-# salestax = np.array(costs_per_kw['Sale Tax (if any)'].values.tolist())
-# dev_overhead = np.array(costs_per_kw['Developer Overhead'].values.tolist())
-# epc_profit = np.array(costs_per_kw['EPC/Developer Net Profit'].values.tolist())
-# total = np.array(costs_per_kw['Total System Cost'].values.tolist())
+[]
+total_overhead_profit = epc_overhead+dev_overhead+epc_profit
+intercon_trans = interconnection+transmission
 
-# total_overhead_profit = epc_overhead+dev_overhead+epc_profit
-# intercon_trans = interconnection+transmission
+categories = np.vstack([intercon_trans,total_overhead_profit,salestax,contingency,permitting,land,install,elec_bos,struct_bos,cooling,inverter_mvt,fuelcellstack])
+plot_labels = ['Interconnect & transmission','Total overhead & profit','Sales tax','Contingency','Permitting','Land','Install Labor & Equipment','Electrical BOS','Structural BOS','Cooling','Inverter & MVT','Fuel cell stack']
 
+fig, ax = plt.subplots(1,1,dpi = resolution)
+fig.tight_layout()
+
+ax = plt.gca()
+ax.stackplot(years, categories, labels=plot_labels)
+ax.plot(years,total,color='black')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xticks(np.arange(0 , 26, 5))
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('Total system cost ($2022/kW-AC)',fontname = font,fontsize = axis_label_size)
+handles, labels = ax.get_legend_handles_labels()
+ax.legend(reversed(handles), reversed(labels), ncol = 1,prop = {'family':'Arial','size':7}, loc='upper right')
+#ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper right')
+ax.set_ylim([0,1000])
+plt.tight_layout()
+plt.savefig(plot_directory +'cost_breakdown_vs_time.png',pad_inches = 0.1)
+plt.close(fig = None)
+[]
 # # Global Plot Settings
 # font = 'Arial'
 # title_size = 20
