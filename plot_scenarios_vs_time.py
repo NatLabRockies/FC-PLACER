@@ -41,9 +41,9 @@ resolution = 150
 fig,ax=plt.subplots(1,1,sharex=True,sharey=True,dpi= resolution)
 fig.tight_layout()
 
-ax.plot(results_sum_lowdeployment['Total System Cost'],color='black',linestyle='-',label = 'Low deployment')
-ax.plot(results_sum_middeployment['Total System Cost'],color = 'blue',linestyle='-',label = 'Mid depoyment')
-ax.plot(results_sum_highdeployment['Total System Cost'],color = 'red',linestyle='-',label = 'High depoyment')
+ax.plot(results_sum_lowdeployment['Total System Cost'],label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(results_sum_middeployment['Total System Cost'],label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(results_sum_highdeployment['Total System Cost'],label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
 
 ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
 ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)

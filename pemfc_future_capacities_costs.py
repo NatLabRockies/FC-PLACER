@@ -84,7 +84,9 @@ mdhd_FCV_sales_grouped_low = mdhd_FCV_sales_grouped.loc[(mdhd_FCV_sales_grouped[
 mdhd_FCV_sales_grouped_high = mdhd_FCV_sales_grouped.loc[(mdhd_FCV_sales_grouped['Scenario']=='No EV-150') & (mdhd_FCV_sales_grouped['Year']>=2025)].set_index('Year')
 
 # Correct mid case sales to high case sales
+#mdhd_FCV_sales_grouped_high.loc[2025:2033,'Cumulative fuel cell capacity (MW)'] = mdhd_FCV_sales_grouped_mid.loc[2025:2033,'Cumulative fuel cell capacity (MW)']
 mdhd_FCV_sales_grouped_mid.loc[2025:2033,'Cumulative fuel cell capacity (MW)'] = mdhd_FCV_sales_grouped_high.loc[2025:2033,'Cumulative fuel cell capacity (MW)']
+
 
 
 # Global Plot Settings
@@ -99,17 +101,29 @@ fig,ax = plt.subplots(1,1,dpi = resolution)
 ax.plot(mdhd_FCV_sales_grouped_mid['Total fuel cell sales (MW)'])
 ax.plot(mdhd_FCV_sales_grouped_low['Total fuel cell sales (MW)'])
 ax.plot(mdhd_FCV_sales_grouped_high['Total fuel cell sales (MW)'])
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('PEM Fuel cell MDHD sales (MW)',fontname = font,fontsize = axis_label_size)
 fig.legend(['Mid FC deployment','Low FC deployment','High FC deployment'])
 fig.tight_layout()
 fig.savefig(plot_dir + 'fuelcell_MDHD_sales.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
 
 fig,ax = plt.subplots(1,1,dpi = resolution)
 ax.plot(mdhd_FCV_sales_grouped_mid['Cumulative fuel cell capacity (MW)'])
 ax.plot(mdhd_FCV_sales_grouped_low['Cumulative fuel cell capacity (MW)'])
 ax.plot(mdhd_FCV_sales_grouped_high['Cumulative fuel cell capacity (MW)'])
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('PEM fuel cell MDHD cumulative capacity (MW)',fontname = font,fontsize = axis_label_size)
 fig.legend(['Mid FC deployment','Low FC deployment','High FC deployment'])
 fig.tight_layout()
 fig.savefig(plot_dir + 'fuelcell_MDHD_cumulativecapacity.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
 []
 
 # Read in grid data
@@ -128,13 +142,19 @@ grid_H2CT_mid_interpolated = pd.DataFrame.from_dict(grid_H2CT_mid_interpolated,o
 grid_H2CT_high = pd.read_csv(data_dir + '2035study_NoCDR_annual_state.csv',index_col = None,usecols = ['state','t','h2_new_cap_MW'])
 grid_H2CT_high = grid_H2CT_high.groupby(['t'],as_index = False).sum().drop(['state'],axis=1)
 
+#mdhd_FCV_sales_grouped_mid.loc[2025:2033,'Cumulative fuel cell capacity (MW)'] = mdhd_FCV_sales_grouped_high.loc[2025:2033,'Cumulative fuel cell capacity (MW)']
+
 grid_H2CT_high = grid_H2CT_high.loc[grid_H2CT_high['t'] >= 2025]
+grid_H2CT_high = grid_H2CT_high.set_index('t')
+#grid_H2CT_high.loc[2025:2033,'h2_new_cap_MW'] = grid_H2CT_mid_interpolated.loc[2025:2033,'H2 CT capacity (MW)']
+
+
 
 # Combined PEMFC capacity projections
 current_PEMFC_cumulative_capacity_MW = 13500
 current_PEMFC_capital_cost_USDpkW = 318
 
-years = grid_H2CT_high['t'].tolist()
+years = grid_H2CT_high.index.tolist()
 
 cumulative_capacity_MW_low = {}
 cumulative_capacity_MW_mid = {}
@@ -164,7 +184,7 @@ for year in years:
         cumulative_capacity_MW_mid[year] = current_PEMFC_cumulative_capacity_MW + mdhd_FCV_sales_grouped_mid.loc[year, 'Cumulative fuel cell capacity (MW)']\
                                      + grid_H2CT_mid_interpolated.loc[year,'H2 CT capacity (MW)']
         cumulative_capacity_MW_high[year] = current_PEMFC_cumulative_capacity_MW + mdhd_FCV_sales_grouped_high.loc[year, 'Cumulative fuel cell capacity (MW)']\
-                                     + grid_H2CT_high.loc[grid_H2CT_high['t']==year,'h2_new_cap_MW'].tolist()[0]
+                                     + grid_H2CT_high.loc[year,'h2_new_cap_MW']
         # Future cost ($/kW)
         pem_future_costs_low[year] = current_PEMFC_capital_cost_USDpkW*(1-pem_LR['low'])**(math.log(cumulative_capacity_MW_low[year]/current_PEMFC_cumulative_capacity_MW)/math.log(2))
         pem_future_costs_mid[year] = current_PEMFC_capital_cost_USDpkW*(1-pem_LR['mid'])**(math.log(cumulative_capacity_MW_mid[year]/current_PEMFC_cumulative_capacity_MW)/math.log(2))
@@ -186,21 +206,34 @@ pem_future_costs_USDpkW = pd.concat([pem_future_costs_low,pem_future_costs_mid,p
 pem_future_costs_USDpkW.to_csv('input_data/pemfc_future_cost_estimates.csv')
 
 fig,ax = plt.subplots(1,1,dpi = resolution)
-ax.plot(cumulative_capacity_MW['Cumulative capacity low deployment (MW)'])
-ax.plot(cumulative_capacity_MW['Cumulative capacity mid deployment (MW)'])
-ax.plot(cumulative_capacity_MW['Cumulative capacity high deployment (MW)'])
-fig.legend(['Low FC deployment','Mid FC deployment','High FC deployment'])
+ax.plot(cumulative_capacity_MW['Cumulative capacity low deployment (MW)']*0.001,label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(cumulative_capacity_MW['Cumulative capacity mid deployment (MW)']*0.001,label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(cumulative_capacity_MW['Cumulative capacity high deployment (MW)']*0.001,label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('PEM fuel cell cumulative capacity (GW)',fontname = font,fontsize = axis_label_size)
+ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper left')
+#fig.legend(['Low FC deployment','Mid FC deployment','High FC deployment'],ncol = 1,prop = {'family':'Arial','size':7}, loc='upper left')
 fig.tight_layout()
 fig.savefig(plot_dir + 'fuelcell_total_cumulativecapacity.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
 []
 
 fig,ax = plt.subplots(1,1,dpi = resolution)
-ax.plot(pem_future_costs_USDpkW['Future PEMFC cost low deployment & LR ($/kW)'])
-ax.plot(pem_future_costs_USDpkW['Future PEMFC cost mid deployment & LR ($/kW)'])
-ax.plot(pem_future_costs_USDpkW['Future PEMFC cost high deployment & LR ($/kW)'])
-fig.legend(['Low FC deployment','Mid FC deployment','High FC deployment'])
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost low deployment & LR ($/kW)'],label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost mid deployment & LR ($/kW)'],label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost high deployment & LR ($/kW)'],label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('PEM Fuel cell system cost ($/kW)',fontname = font,fontsize = axis_label_size)
+ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper right')
 fig.tight_layout()
 fig.savefig(plot_dir + 'fuelcell_future_costs.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
 []
 
 # Inverter and transformer costs
@@ -211,6 +244,14 @@ current_invtrans_global_capacity_GW = 1500
 invtrans_future_capacity = pd.read_csv(data_dir + 'EIA_IEO_2023_Installed_generating_capacity_Renewables_Solar.csv', header = 4,index_col=None)
 invtrans_future_capacity = invtrans_future_capacity.loc[invtrans_future_capacity['Year']>= 2025].set_index('Year').sort_index()
 invtrans_future_capacity = invtrans_future_capacity.rename(columns = {'Total World: Reference gigawatts':'Inverter/transformer capacity mid (GW)','Total World: High zero-carbon technology cost gigawatts':'Inverter/transformer capacity low (GW)','Total World: Low zero-carbon technology cost gigawatts':'Inverter/transformer capacity high (GW)'})
+
+# Add PEMFC plant capacity
+for year in years:
+    if year >= 2025:
+        invtrans_future_capacity.loc[year,'Inverter/transformer capacity mid (GW)'] = invtrans_future_capacity.loc[year,'Inverter/transformer capacity mid (GW)'] + grid_H2CT_mid_interpolated.loc[year,'H2 CT capacity (MW)']*0.001
+        invtrans_future_capacity.loc[year,'Inverter/transformer capacity high (GW)'] = invtrans_future_capacity.loc[year,'Inverter/transformer capacity high (GW)'] + grid_H2CT_high.loc[year,'h2_new_cap_MW']*0.001
+
+        []
 
 imvt_LR = {}
 imvt_LR['low']=0.18
@@ -254,4 +295,52 @@ transformer_future_costs_high = pd.DataFrame.from_dict(transformer_future_costs_
 inv_trans_future_costs = pd.concat([inverter_future_costs_low,inverter_future_costs_mid,inverter_future_costs_high,transformer_future_costs_low,transformer_future_costs_mid,transformer_future_costs_high],axis = 1)
 inv_trans_future_costs.to_csv('input_data/invtrans_future_cost_estimates.csv')
 
+[]
+
+invtrans_future_capacity.loc[year,'Inverter/transformer capacity mid (GW)']
+
+fig,ax = plt.subplots(1,1,dpi = resolution)
+ax.plot(invtrans_future_capacity['Inverter/transformer capacity low (GW)'],label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(invtrans_future_capacity['Inverter/transformer capacity mid (GW)'],label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(invtrans_future_capacity['Inverter/transformer capacity high (GW)'],label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('Inverter/MVT cumulative capacity (GW)',fontname = font,fontsize = axis_label_size)
+ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper left')
+#fig.legend(['Low FC deployment','Mid FC deployment','High FC deployment'],ncol = 1,prop = {'family':'Arial','size':7}, loc='upper left')
+fig.tight_layout()
+fig.savefig(plot_dir + 'invertermvt_total_cumulativecapacity.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
+[]
+
+fig,ax = plt.subplots(1,1,dpi = resolution)
+ax.plot(inv_trans_future_costs['Future inverter cost low deployment & LR ($/kW)'],label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(inv_trans_future_costs['Future inverter cost mid deployment & LR ($/kW)'],label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(inv_trans_future_costs['Future inverter cost high deployment & LR ($/kW)'],label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('Inverter cost ($/kW)',fontname = font,fontsize = axis_label_size)
+ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper right')
+fig.tight_layout()
+fig.savefig(plot_dir + 'inverter_future_costs.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
+[]
+
+fig,ax = plt.subplots(1,1,dpi = resolution)
+ax.plot(inv_trans_future_costs['Future transformer cost low deployment & LR ($/kW)'],label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(inv_trans_future_costs['Future transformer cost mid deployment & LR ($/kW)'],label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(inv_trans_future_costs['Future transformer cost high deployment & LR ($/kW)'],label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('Transformer cost ($/kW)',fontname = font,fontsize = axis_label_size)
+ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper right')
+fig.tight_layout()
+fig.savefig(plot_dir + 'transformer_future_costs.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
 []
