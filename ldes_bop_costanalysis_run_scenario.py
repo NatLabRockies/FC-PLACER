@@ -284,10 +284,13 @@ def batch_generator_kernel(arg_list):
 	df_final.loc['Permitting Fee (if any)', state] = ft.get_permitting_cost(state, df_state, df_inputs, project_size, inflation) # Changed "other_inflation" to "inflation" - switches from 2020 to 2022 cpi
 
 	#Get Interconnection Fee Cost into final table
-	df_final.loc['Interconnection Fee', state] = ft.get_interconnection_cost(df_utility, df_state, state, inflation, project_size, poi, df_inputs) # Changed "other_inflation" to "inflation" - switches from 2020 to 2022 cpi
+	#df_final.loc['Interconnection Fee', state] = ft.get_interconnection_cost(df_utility, df_state, state, inflation, project_size, poi, df_inputs) # Changed "other_inflation" to "inflation" - switches from 2020 to 2022 cpi
 
 	#Get Transmission Line cost into final table
-	df_final.loc['Transmission Line (if any)', state], other_eng = ft.get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi)
+	#df_final.loc['Transmission Line (if any)', state], other_eng = ft.get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi)
+
+	#Get combined interconnection fee and transmission line
+	df_final.loc['Transmission and Interconnection',state], other_eng = ft.get_transmission_interconnection_cost()
 
 	#Get Contingency Cost into final table
 	df_final.loc['Contingency (3%)', state], material_cost, equipment_cost, pre_contigency_developer_oh_total = ft.get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_equipment_costs, df_final.loc['Land Acquisition',state], project_size, sales_tax, df_final.loc['Epc Overhead',state],df_final.loc['Permitting Fee (if any)', state])
@@ -316,6 +319,7 @@ def batch_generator_kernel(arg_list):
 	df_miscellaneous_costs = pd.DataFrame(columns = [state])
 	df_miscellaneous_costs.loc['Land Aquisition',state]=df_final.loc['Land Acquisition',state]*project_size
 	df_miscellaneous_costs.loc['Permitting Fee (if any)',state]=df_final.loc['Permitting Fee (if any)', state]*project_size
+	df_miscellaneous_costs.loc['Transmission and Interconnection',state]=df_final.loc['Transmission and Interconnection',state]*project_size
 	df_miscellaneous_costs.loc['Contingency (3%)',state] = df_final.loc['Contingency (3%)', state]*project_size
 	df_miscellaneous_costs.loc['Sale Tax (if any)',state]=df_final.loc['Sale Tax (if any)',state]*project_size
 	df_miscellaneous_costs.loc['Developer Overhead',state]=df_final.loc['Developer Overhead', state]*project_size

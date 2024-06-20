@@ -13,13 +13,13 @@ if __name__=='__main__':
     timeframe = 'current'
 
     # Scenario definitions
-    project_years = list(range(2025,2050,1))
-    #project_years = [2050]
+    #project_years = list(range(2025,2050,1))
+    project_years = [2025]
 
     deployment_scenarios = [
-                            'low',
+                            #'low',
                             'mid',
-                            'high'
+                            #'high'
                             ]
 
     arg_list = []

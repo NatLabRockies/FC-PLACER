@@ -870,14 +870,14 @@ def misc_assembly_dist(df_utility):
 
 def interconnection_fee(df_inputs, df_utility, df_state, state, other_inflation, project_size,poi):
     df_intercon_fee = pd.DataFrame(index=['Interconnection Fee Per MW'])
-    df_intercon_fee['Job Quantity'] = float(df_utility.loc['Interconnection Fee Per MW','Job Quantity'])
-    df_intercon_fee['Labor Hours'] = float(df_utility.loc['Interconnection Fee Per MW','Labor Hours'])
+    df_intercon_fee['Job Quantity'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Job Quantity'])
+    df_intercon_fee['Labor Hours'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Labor Hours'])
     
     # intercon_cost_factor = stat.mean([df_inputs.loc['Interconnection Fee Factor', A], df_inputs.loc['Interconnection Fee Factor', B], df_inputs.loc['Interconnection Fee Factor', C]])
     intercon_cost_factor = df_inputs.loc['Interconnection Fee Factor', D]
     
-    df_intercon_fee['Material Cost Per Unit'] = material_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation*poi*df_inputs.loc['Interconnection Fee Factor', D] \
+    df_intercon_fee['Material Cost Per Unit'] = 0#material_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation*poi*df_inputs.loc['Interconnection Fee Factor', D] \
                                             #*stat.mean([float(df_inputs.loc['Interconnection Fee Factor', A]), float(df_inputs.loc['Interconnection Fee Factor', B]), float(df_inputs.loc['Interconnection Fee Factor', C])])
     
-    df_intercon_fee['Equipment Cost Per Unit'] = equipment_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation
+    df_intercon_fee['Equipment Cost Per Unit'] = 0#equipment_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation
     return df_intercon_fee

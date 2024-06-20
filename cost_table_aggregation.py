@@ -118,10 +118,13 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_ebos_total['Total Cost ($)'] = df_electrical_bos_aggregated.loc[:,'Total Cost ($)'].sum()
     df_electrical_bos_aggregated = pd.concat([df_electrical_bos_aggregated,df_ebos_total],axis=0)
 
-    df_transmission = pd.DataFrame(index=['Transmission Line'])
-    df_transmission['Total Cost ($)'] = df_final.loc['Transmission Line (if any)','United States']*project_size
-    df_interconnect = pd.DataFrame(index=['Interconnection Fee'])
-    df_interconnect['Total Cost ($)'] = df_final.loc['Interconnection Fee','United States']*project_size
+    # df_transmission = pd.DataFrame(index=['Transmission Line'])
+    # df_transmission['Total Cost ($)'] = df_final.loc['Transmission Line (if any)','United States']*project_size
+    # df_interconnect = pd.DataFrame(index=['Interconnection Fee'])
+    # df_interconnect['Total Cost ($)'] = df_final.loc['Interconnection Fee','United States']*project_size
+
+    df_transmission_interconnection = pd.DataFrame(index = ['Transmission and Interconnection'])
+    df_transmission_interconnection['Total Cost ($)'] = df_final.loc['Transmission and Interconnection','United States']*project_size
 
     df_install_labor_equip = pd.DataFrame(index = ['Install Labor & Equipment'])
     df_install_labor_equip['Total Cost ($)']=df_final.loc['Install Labor & Equipment','United States']*project_size
@@ -137,18 +140,19 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_equipment_costs['Total Cost ($/kW)'] = df_equipment_costs['Total Cost ($)']/project_size
     df_structural_bos_aggregated['Total Cost ($/kW)'] = df_structural_bos_aggregated['Total Cost ($)']/project_size
     df_electrical_bos_aggregated['Total Cost ($/kW)'] = df_electrical_bos_aggregated['Total Cost ($)']/project_size
-    df_interconnect['Total Cost ($/kW)'] = df_interconnect['Total Cost ($)']/project_size
-    df_transmission['Total Cost ($/kW)'] = df_transmission['Total Cost ($)']/project_size
+    # df_interconnect['Total Cost ($/kW)'] = df_interconnect['Total Cost ($)']/project_size
+    # df_transmission['Total Cost ($/kW)'] = df_transmission['Total Cost ($)']/project_size
+    df_transmission_interconnection['Total Cost ($/kW)'] = df_transmission_interconnection['Total Cost ($)']/project_size
     df_indirect_costs['Total Cost ($/kW)'] = df_indirect_costs['Total Cost ($)']/project_size
 
-    df_allcosts_aggregated = pd.concat([df_equipment_costs,df_structural_bos_aggregated,df_electrical_bos_aggregated,df_interconnect,df_transmission,df_indirect_costs],axis=0)
+    df_allcosts_aggregated = pd.concat([df_equipment_costs,df_structural_bos_aggregated,df_electrical_bos_aggregated,df_indirect_costs],axis=0)
     df_allcosts_total = pd.DataFrame(index=['Total Plant Cost'])
     df_allcosts_total['Total Cost ($)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($)']\
-                                        + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($)'] + df_allcosts_aggregated.loc['Interconnection Fee','Total Cost ($)']\
-                                        + df_allcosts_aggregated.loc['Transmission Line','Total Cost ($)'] + df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($)']
+                                        + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($)']\
+                                        + df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($)']
     df_allcosts_total['Total Cost ($/kW)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($/kW)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($/kW)']\
-                                        + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($/kW)'] + df_allcosts_aggregated.loc['Interconnection Fee','Total Cost ($/kW)']\
-                                         + df_allcosts_aggregated.loc['Transmission Line','Total Cost ($/kW)']+ df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($/kW)']
+                                        + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($/kW)']\
+                                        + df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($/kW)']
     df_allcosts_aggregated = pd.concat([df_allcosts_aggregated,df_allcosts_total],axis=0)
 
     return df_structural_bos_aggregated,df_electrical_bos_aggregated,df_allcosts_aggregated

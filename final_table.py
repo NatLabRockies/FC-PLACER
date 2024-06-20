@@ -385,7 +385,14 @@ def get_transmission_cost(df_bare_cost, trans_dist_list, project_size, poi):
     
     return transmission_cost, other_eng
 
+def get_transmission_interconnection_cost():
+    # Set transmission and interconnection cost at $100/kW-AC
+    transmission_interconnection_cost = 100
 
+    other_eng = 0
+    return transmission_interconnection_cost,other_eng
+
+    
 def get_contigency_cost(df_inputs, df_bare_cost, other_eng, df_equipment_costs, land_acq_cost, project_size, sales_tax, epc_overhead, permitting_cost):
     if df_inputs.loc['Improved Logistics', A]:
         contigency_percent = 0.015
