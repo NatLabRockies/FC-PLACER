@@ -51,7 +51,7 @@ def get_sales_tax_cost(material_cost, equipment_cost, sales_tax, project_size):
     
     return tax_per_kilowatt
 
-def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_cost_index, year, steel_inflation, df_plant_measurements,equipment_ratings,plant_layout_params,config):
+def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_cost_index, year, steel_inflation, df_plant_measurements,equipment_ratings,plant_layout_params,config,stack_efficiency_LHV):
     
     # Things to include
     # Fuel cell building (including foundation)
@@ -67,7 +67,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     #df_coolingpad = lcf.coolingpad(df_plant_measurements)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
     df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
-    df_piping,pipe_DN = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state)
+    df_piping,pipe_DN = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state,stack_efficiency_LHV)
 
     df_valves_fittings_instr = lcf.valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_params,config,pipe_DN,df_utility,df_state, hist_cost_index, state)
 

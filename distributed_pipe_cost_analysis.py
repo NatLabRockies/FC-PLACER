@@ -12,7 +12,7 @@ import math
 import hydrogen_steel_pipe_cost_functions as hydrogen_steel_pipe_cost_functions
 
 
-def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config):
+def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV):
 
     #cost_method = 'HDSAM'
     cost_method = 'Per kg'
@@ -41,7 +41,10 @@ def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,pla
     area_c_verysmall = np.pi/4*((0.001*pipe_outer_diameter_verysmall)**2 - (0.001*pipe_inner_diameter_verysmall)**2)
     cost_per_meter_verysmall = density_steel*area_c_verysmall*steel_cost_per_kg
 
-    m_dot_per_stack_kgpsec = 0.001426
+    h2_flowrate_kgphr_total = -35452*stack_efficiency_LHV**3 + 79297*stack_efficiency_LHV**2 - 65629*stack_efficiency_LHV + 23678
+    m_dot_per_stack_kgpsec = h2_flowrate_kgphr_total/3600/stacks_per_large_pipe
+
+    #m_dot_per_stack_kgpsec = 0.001426
     m_dot_medium_pipe_kgpsec = m_dot_per_stack_kgpsec*stacks_per_medium_pipe
     m_dot_large_pipe_kgpsec = m_dot_per_stack_kgpsec*stacks_per_large_pipe
     m_dot_small_pipe_kgpsec = m_dot_per_stack_kgpsec*stacks_per_small_pipe
@@ -322,7 +325,7 @@ def water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_
 
     return pipe_dn,pipe_schedule,pipe_cost_per_meter
 
-def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,pipe_names):
+def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,pipe_names,stack_efficiency_LHV):
 
     # fuelcell_pipe_length_medium_m = (plant_layout_params['fuel']['dimensions_mm'][1] - 2*plant_layout_params['fuel']['rack']['spacing_mm'])*0.001
     # stacks_per_medium_pipe = plant_layout_params['fuel']['rack']['grid_per_rack'][0]*plant_layout_params['fuel']['rack']['grid_per_rack'][1]*plant_layout_params['fuel']['rack']['grid_per_rack'][2]
@@ -342,7 +345,10 @@ def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plan
     fuelcell_pipe_length_small_m = plant_layout_params['fuelCellBuilding']['stack_rack_dimensions_mm'][2]*0.001
     stacks_per_small_pipe = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][2]
 
-    m_dot_coolant_per_stack_kgpsec = 0.7 # Based on preliminary estimate; should eventually be calculate d from process modeling or at least stack size and efficiency and coolant requirements
+    coolant_flowrate_kgphr_total = -211802135*stack_efficiency_LHV**3 + 433960111*stack_efficiency_LHV**2 - 305307997*stack_efficiency_LHV + 75249240
+    m_dot_coolant_per_stack_kgpsec = coolant_flowrate_kgphr_total/3600/stacks_per_large_pipe
+
+    #m_dot_coolant_per_stack_kgpsec = 0.7 # Based on preliminary estimate; should eventually be calculate d from process modeling or at least stack size and efficiency and coolant requirements
     m_dot_fcb_small_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_small_pipe
     m_dot_fcb_medium_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_medium_pipe
     m_dot_large_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_large_pipe

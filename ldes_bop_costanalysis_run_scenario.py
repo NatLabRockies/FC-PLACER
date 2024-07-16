@@ -39,7 +39,7 @@ def batch_generator_kernel(arg_list):
 	fuelcell_system_inverter_rating_kw_dc = inverter_rating_kw_ac/inverter_efficiency*(1+stack_voltagedegradation_endoflife)
 
 	# Stack efficiency
-	fuelcell_stack_efficiency_ratedpower_LHV = 0.55
+	fuelcell_stack_efficiency_ratedpower_EOL_LHV = 0.50
 
 
 
@@ -56,7 +56,10 @@ def batch_generator_kernel(arg_list):
 	# Calculate number of each item needed
 	n_fuelcellstack_units = math.ceil(fuelcell_system_inverter_rating_kw_dc/fuelcellstack_unit_rating_kw_dc)
 	n_inverter_units = math.ceil(fuelcell_system_inverter_rating_kw_dc/inverter_unit_rating_kw_dc)
-	n_cooling_units = math.ceil(fuelcell_system_inverter_rating_kw_dc/cooling_unit_rating_kw_dc)
+
+	n_cooling_units = np.round(-1333.3*fuelcell_stack_efficiency_ratedpower_EOL_LHV**3+2714.3*fuelcell_stack_efficiency_ratedpower_EOL_LHV**2-1903.8*fuelcell_stack_efficiency_ratedpower_EOL_LHV+469.97,0)
+	cooling_unit_rating_kw_dc = fuelcell_system_inverter_rating_kw_dc/n_cooling_units
+	#n_cooling_units = math.ceil(fuelcell_system_inverter_rating_kw_dc/cooling_unit_rating_kw_dc)
 	n_transformer_units = 1
 
 	# Create dataframe of component unit ratings
@@ -93,6 +96,7 @@ def batch_generator_kernel(arg_list):
 
 	df_equipment_costs.loc['Fuel cell stack','Cost ($/kWnet)']=pemfc_cost_USDpkW
 	df_equipment_costs.loc['Inverter/MVT','Cost ($/kWnet)']=inverter_cost_USDpkW + transformer_cost_USDpkW
+	df_equipment_costs.loc['Cooling','Cost ($/kWnet)'] = n_cooling_units*185000/fuelcell_system_inverter_rating_kw_dc
 
 	# Read in plant layout parameters
 	plant_layout_params= json.load(open('parameters_pod.json'))
@@ -264,7 +268,7 @@ def batch_generator_kernel(arg_list):
 	df_final.loc['Cooling cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')
 
 	# Structural BOS
-	df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params,config)
+	df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params,config,fuelcell_stack_efficiency_ratedpower_EOL_LHV)
 
 	#Get Electrical BOS into final table
 	df_final.loc['Electrical BOS',state], df_electrical_bos = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements,plant_layout_params)

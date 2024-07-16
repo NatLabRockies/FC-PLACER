@@ -310,12 +310,12 @@ def trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state
     
     return df_trenches
 
-def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params, config,df_state, hist_cost_index, state):
+def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params, config,df_state, hist_cost_index, state,stack_efficiency_LHV):
 
     # Hydrogen piping costs
     hydrogen_pipe_names = ['Hydrogen pipe (very small)','Hydrogen pipe (small)','Hydrogen pipe (medium)','Hydrogen pipe (large)']
 
-    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = distributed_pipe_cost_analysis.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config)
+    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = distributed_pipe_cost_analysis.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV)
 
     small_pipe_length_m = 0.5
 
@@ -356,7 +356,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe length per type (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe length per type (m)','Value'].values.tolist()[0]
 
-    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,coolant_pipe_names)
+    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,coolant_pipe_names,stack_efficiency_LHV)
 
     # Aggregate all pipe types
     pipe_dn = hydrogen_pipe_dn.copy()

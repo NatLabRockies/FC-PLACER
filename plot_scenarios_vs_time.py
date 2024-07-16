@@ -74,8 +74,9 @@ install = np.array(results_sum_middeployment['Install Labor & Equipment'].values
 epc_overhead = np.array(results_sum_middeployment['Epc Overhead'].values.tolist())
 land = np.array(results_sum_middeployment['Land Acquisition'].values.tolist())
 permitting = np.array(results_sum_middeployment['Permitting Fee (if any)'].values.tolist())
-interconnection = np.array(results_sum_middeployment['Interconnection Fee'].values.tolist())
-transmission = np.array(results_sum_middeployment['Transmission Line (if any)'].values.tolist())
+intercon_trans = np.array(results_sum_middeployment['Transmission and Interconnection'].values.tolist())
+#interconnection = np.array(results_sum_middeployment['Interconnection Fee'].values.tolist())
+#transmission = np.array(results_sum_middeployment['Transmission Line (if any)'].values.tolist())
 contingency = np.array(results_sum_middeployment['Contingency (3%)'].values.tolist())
 salestax = np.array(results_sum_middeployment['Sale Tax (if any)'].values.tolist())
 dev_overhead = np.array(results_sum_middeployment['Developer Overhead'].values.tolist())
@@ -84,7 +85,7 @@ total = np.array(results_sum_middeployment['Total System Cost'].values.tolist())
 
 []
 total_overhead_profit = epc_overhead+dev_overhead+epc_profit
-intercon_trans = interconnection+transmission
+#intercon_trans = interconnection+transmission
 
 categories = np.vstack([intercon_trans,total_overhead_profit,salestax,contingency,permitting,land,install,elec_bos,struct_bos,cooling,inverter_mvt,fuelcellstack])
 plot_labels = ['Interconnect & transmission','Total overhead & profit','Sales tax','Contingency','Permitting','Land','Install Labor & Equipment','Electrical BOS','Structural BOS','Cooling','Inverter & MVT','Fuel cell stack']
