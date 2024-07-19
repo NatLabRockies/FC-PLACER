@@ -97,7 +97,12 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     else:
         min_cable_gauge_medium = max_gauge_price_lowvoltage
         num_conductors_dc_medium = math.ceil(current_dc_medium_cable_ADC/ampacity_amps_lv.loc[min_cable_gauge_medium])
-        
+
+    # Cable gauge for reporting out
+    cable_gauge = {}
+    cable_gauge['DC Small'] = min_cable_gauge_small
+    cable_gauge['DC Medium'] = min_cable_gauge_medium
+    
     # Calculate total conductor cost per meter for small and medium DC cables
     cost_conductor_DC_small_per_meter = cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' price']*3.28084
     cost_conductor_DC_medium_per_meter = cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV + ' price']*3.28084
@@ -130,6 +135,11 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     if num_conductors_dc_medium >=3:
         diameter_conduit_medium_min_in = (4/3*math.sin(60/180*math.pi)+1)*diameter_conductor_DC_medium_in
 
+    # Number of cables to report out
+    number_of_cables = {}
+    number_of_cables['DC Small'] = num_conductors_dc_small
+    number_of_cables['DC Medium'] = num_conductors_dc_medium
+
     conduit_sizes_prices = pd.read_csv(cable_info_dir+'grainger_conduit_sizes_prices.csv',index_col = None,header = 0)
     conduit_sizes_prices = conduit_sizes_prices.set_index('Trade Size')
     for trade_size in conduit_sizes_prices.index.tolist():
@@ -147,8 +157,26 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     num_conduit_dc_small = math.ceil(num_conductors_dc_small/3)
     num_conduit_dc_medium = math.ceil(num_conductors_dc_medium/3)
 
+    conduit_trade_size = {}
+    conduit_trade_size['DC Small'] = conduit_small_trade_size
+    conduit_trade_size['DC Medium'] = conduit_medium_trade_size
+
+    # Number of conduit to report out
+    number_of_conduit = {}
+    number_of_conduit['DC Small'] = num_conduit_dc_small
+    number_of_conduit['DC Medium'] = num_conduit_dc_medium
+
     cost_conduit_allconductors_dc_small_per_m = num_conduit_dc_small*conduit_small_cost_per_m
     cost_conduit_allconductors_dc_medium_per_m = num_conduit_dc_medium*conduit_medium_cost_per_m
+
+    #Cost conductors to report out
+    cost_conductors_per_m = {}
+    cost_conductors_per_m['DC Small'] = cost_allconductors_DC_small_per_meter
+    cost_conductors_per_m['DC Medium'] = cost_allconductors_DC_medium_per_meter
+
+    cost_conduit_per_m = {}
+    cost_conduit_per_m['DC Small'] = conduit_small_cost_per_m
+    cost_conduit_per_m['DC Medium'] = conduit_medium_cost_per_m
 
     # Calculate medium and large AC cable current
     current_ac_medium_cable_AAC = 2*plant_layout_params['fuelCellBuilding']['pod_grid'][1] * mvt_current_AAC
@@ -185,6 +213,14 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
         min_cable_gauge_ac_large = max_gauge_price_medvoltage
         num_conductors_ac_large = math.ceil(current_ac_large_cable_AAC/ampacity_amps_mv.loc[min_cable_gauge_ac_large])
 
+    cable_gauge['AC Small'] = min_cable_gauge_ac_small
+    cable_gauge['AC Medium'] = min_cable_gauge_ac_med
+    cable_gauge['AC Large'] = min_cable_gauge_ac_large
+
+    number_of_cables['AC Small'] = num_conductors_ac_small
+    number_of_cables['AC Medium'] = num_conductors_ac_med
+    number_of_cables['AC Large'] = num_conductors_ac_large
+
     # Costs for AC cables
     cost_conductor_AC_small_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper']*3.28084
     cost_conductor_AC_medium_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper']*3.28084
@@ -194,8 +230,17 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     cost_allconductors_AC_medium_per_meter = num_conductors_ac_med*cost_conductor_AC_medium_per_meter
     cost_allconductors_AC_large_per_meter = num_conductors_ac_large*cost_conductor_AC_large_per_meter
 
+    cost_conductors_per_m['AC Small'] = cost_allconductors_AC_small_per_meter
+    cost_conductors_per_m['AC Medium'] = cost_allconductors_AC_medium_per_meter
+    cost_conductors_per_m['AC Large'] = cost_allconductors_AC_large_per_meter
+
+    #df_cable_design = pd.DataFrame.from_dict([cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m]).T.rename(columns = {0:'Cable gauge',1:'Number of cables',2:'Conduit trade size (inch)',3:'Number of conduit runs',4:'Total conductor cost ($/m)',5:'Total conduit cost ($/m)'})
+    #df_pipe_design = pd.DataFrame.from_dict([pipe_DN,pipe_schedule,pipe_lengths_m]).T.rename(columns = {0:'Pipe DN',1:'Pipe schedule',2:'Pipe length (m)'})
+
     []
 
-    return cost_allconductors_DC_small_per_meter,cost_allconductors_DC_medium_per_meter,cost_allconductors_AC_small_per_meter,cost_allconductors_AC_medium_per_meter,cost_allconductors_AC_large_per_meter,cost_conduit_allconductors_dc_small_per_m,cost_conduit_allconductors_dc_medium_per_m
+    return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
+
+    #return cost_allconductors_DC_small_per_meter,cost_allconductors_DC_medium_per_meter,cost_allconductors_AC_small_per_meter,cost_allconductors_AC_medium_per_meter,cost_allconductors_AC_large_per_meter,cost_conduit_allconductors_dc_small_per_m,cost_conduit_allconductors_dc_medium_per_m,df_cable_design
 
     #return cost_allconductors_fcb_small_per_meter,cost_allconductors_fcb_medium_per_meter, cost_allconductors_system_DC_per_meter,cost_allconductors_perinverter_DC_per_meter,cost_allconductors_perinverter_AC_per_meter,cost_allconductors_inverterpad_medium_DC_per_meter,cost_allconductors_inverterpad_medium_AC_per_meter,cost_allconductors_inverterpad_large_AC_per_meter

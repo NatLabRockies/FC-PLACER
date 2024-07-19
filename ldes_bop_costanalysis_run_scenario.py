@@ -268,10 +268,10 @@ def batch_generator_kernel(arg_list):
 	df_final.loc['Cooling cost',state] = ft.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')
 
 	# Structural BOS
-	df_final.loc['Structural BOS',state], df_structural_bos = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params,config,fuelcell_stack_efficiency_ratedpower_EOL_LHV)
+	df_final.loc['Structural BOS',state], df_structural_bos,df_pipe_design,df_valves_fittings_instr = ft.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params,config,fuelcell_stack_efficiency_ratedpower_EOL_LHV)
 
 	#Get Electrical BOS into final table
-	df_final.loc['Electrical BOS',state], df_electrical_bos = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements,plant_layout_params)
+	df_final.loc['Electrical BOS',state], df_electrical_bos,df_cable_design,df_ground_cable_design = ft.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements,plant_layout_params)
 
 	#Get Install Labor & Equipment into final table
 	df_final.loc['Install Labor & Equipment',state], df_install, df_wage = ft.get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table)
@@ -386,7 +386,35 @@ def batch_generator_kernel(arg_list):
 
 	plant_total_overnight_cost.to_excel(writer,sheet_name='Detailed Cost Results',startrow=startrow,startcol=0,index=True)
 
+	# Write design details
+	worksheet = workbook.add_worksheet('Plant design details')
+	writer.sheets['Plant design details'] = worksheet
+	startrow = 0
+
+	worksheet.write_string(startrow,0,'Plant-wide measurements',header_format)
+	startrow+=1
+	df_plant_measurements.to_excel(writer,sheet_name = 'Plant design details',startrow=startrow,startcol=0,index=True)
+	startrow += df_plant_measurements.shape[0]+2
+	worksheet.write_string(startrow,0,'Pipe design details',header_format)
+	df_pipe_design.to_excel(writer,sheet_name = 'Plant design details',startrow = startrow,startcol = 0,index=True)
+	startrow += df_pipe_design.shape[0]+2
+	worksheet.write_string(startrow,0,'Valve, fitting, and instr design details',header_format)
+	startrow+=1
+	df_valves_fittings_instr.to_excel(writer,sheet_name = 'Plant design details',startrow = startrow,startcol = 0,index=True)
+	startrow += df_valves_fittings_instr.shape[0]+2
+	worksheet.write_string(startrow,0,'Electric cable design details',header_format)
+	startrow+=1
+	df_cable_design.to_excel(writer,sheet_name = 'Plant design details',startrow = startrow,startcol = 0,index=True)
+	startrow += df_cable_design.shape[0]+2
+	worksheet.write_string(startrow,0,'Electrical grounding design details',header_format)
+	startrow+=1
+	df_ground_cable_design.to_excel(writer,sheet_name = 'Plant design details',startrow = startrow,startcol = 0,index=True)
+	
+
+
 	writer._save()
+
+	
 
 	# Write cost per kW to csv for plotting
 	df_final.to_csv('results/Results for plotting/costs_per_kw_'+deployment_scenario + 'deployment_'+str(project_year)+'.csv', index=True)

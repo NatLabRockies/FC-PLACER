@@ -401,7 +401,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     #     df_piping_water_large,coolant_pipe_dfs_dict['Coolant interpad-FCB large'],coolant_pipe_dfs_dict['Coolant FCB medium'],\
     #         coolant_pipe_dfs_dict['Coolant FCB small'],coolant_pipe_dfs_dict['Coolant radpad-interpad-FCB large'],coolant_pipe_dfs_dict['Coolant radpad medium'],coolant_pipe_dfs_dict['Coolant radpad small']],axis=0)
     
-    return df_piping,pipe_dn
+    return df_piping,pipe_dn,pipe_schedule,pipe_lengths_m,pipe_cost_per_m
 
 def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_params,config,pipe_DN,df_utility,df_state, hist_cost_index, state):
 
@@ -425,8 +425,10 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
     job_quantity_valve_fitting_instr = {}
     material_costs_valve_fitting_instr = {}
     labor_hours_valve_fitting_instr = {}
+    pipe_size_dict = {}
     df_valves_fittings_instr = cost_category_df_entry([],[],[],[],[])
     for cost_category in bos_cost_categories_pipe_sizes_FCB.index.tolist():
+        pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
         pipe_size = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
 
         job_quantity_valve_fitting_instr[cost_category] = bos_quantities_FCB.loc[cost_category,'Number per stack']*number_of_stacks+bos_quantities_FCB.loc[cost_category,'Number per pod']*number_of_pods + bos_quantities_FCB.loc[cost_category,'Number per row']*number_of_rows
@@ -436,6 +438,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
     for cost_category in bos_cost_categories_pipe_sizes_coolingpad.index.tolist():
+        pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Pipe size']
         pipe_size = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Pipe size']
         job_quantity_valve_fitting_instr[cost_category] = bos_quantities_coolingpad.loc[cost_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad.loc[cost_category,'Number per row']*number_of_cooler_rows
         material_costs_valve_fitting_instr[cost_category] = costs_valve_fitting_instr.loc[pipe_DN[pipe_size],cost_category]
@@ -443,7 +446,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
         df_vfi = cost_category_df_entry(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
-    return df_valves_fittings_instr
+    return df_valves_fittings_instr,pipe_size_dict
 
 ############ ELECTRICAL ############
 
@@ -461,134 +464,166 @@ def conduit_wiring(df_plant_measurements, plant_layout_params, project_size,equi
     #invertersub_bulk_cabling_m =  df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable length (big) between inverter pad and substation (m)','Value'].values.tolist()[0]
     #FCBinvertersub_bulk_cabling_m = FCBinverter_bulk_cabling_m+invertersub_bulk_cabling_m
         
-    cable_cost__DC_small_per_meter,cable_cost_DC_medium_per_meter,cable_cost_AC_small_per_meter,cable_cost_AC_medium_per_meter,cable_cost_AC_large_per_meter,conduit_cost_DC_small_per_meter,conduit_cost_DC_medium_per_meter = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
 
+    cabling_lengths = {}
+    cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
+    cabling_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0]
+    cabling_lengths['AC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (small) total length (m)','Value'].values.tolist()[0] 
+    cabling_lengths['AC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (medium) total length (m)','Value'].values.tolist()[0]
+    cabling_lengths['AC Large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (big) total length (m)','Value'].values.tolist()[0] + 8
+
+    conduit_lengths = {}
+    conduit_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
+    conduit_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0]
+
+    df_cable_design = pd.DataFrame.from_dict([cable_gauge,number_of_cables,cost_conductors_per_m,cabling_lengths,conduit_trade_size,number_of_conduit,cost_conduit_per_m,conduit_lengths]).T.rename(columns = {0:'Cable gauge',1:'Number of cables',2:'Total cable cost ($/m)',3:'Total cable length (m)',4:'Conduit trade size (inch)',5:'Number of conduit runs',6:'Total conduit cost ($/m)',7:'Total conduit length (m)'})
+    df_cable_design['Total cable cost ($)'] = df_cable_design['Total cable cost ($/m)']*df_cable_design['Total cable length (m)']
+    df_cable_design['Total conduit cost ($)'] = df_cable_design['Total conduit cost ($/m)']*df_cable_design['Total conduit length (m)']
 
     # Fuel cell building DC small cables
     df_FCB_cabling_dc_small = pd.DataFrame(index=['Fuel cell building DC cabling (small)'])
-    df_FCB_cabling_dc_small['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_cabling_dc_small['Job Quantity'] = cabling_lengths['DC Small'] # meters
     df_FCB_cabling_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC cabling (small)', 'Labor Hours']
-    df_FCB_cabling_dc_small['Material Cost Per Unit'] = cable_cost__DC_small_per_meter
+    df_FCB_cabling_dc_small['Material Cost Per Unit'] = cost_conductors_per_m['DC Small']
     df_FCB_cabling_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC cabling (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC medium cables
     df_FCB_cabling_dc_medium = pd.DataFrame(index=['Fuel cell building DC cabling (medium)'])
-    df_FCB_cabling_dc_medium['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_cabling_dc_medium['Job Quantity'] = cabling_lengths['DC Medium'] # meters
     df_FCB_cabling_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC cabling (medium)', 'Labor Hours']
-    df_FCB_cabling_dc_medium['Material Cost Per Unit'] = cable_cost_DC_medium_per_meter
+    df_FCB_cabling_dc_medium['Material Cost Per Unit'] = cost_conductors_per_m['DC Medium']
     df_FCB_cabling_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC cabling (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC small cables
     df_FCB_cabling_ac_small = pd.DataFrame(index=['Fuel cell building AC cabling (small)'])
-    df_FCB_cabling_ac_small['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (small) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_cabling_ac_small['Job Quantity'] = cabling_lengths['AC Small'] # meters
     df_FCB_cabling_ac_small['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (small)', 'Labor Hours']
-    df_FCB_cabling_ac_small['Material Cost Per Unit'] = cable_cost_AC_small_per_meter
+    df_FCB_cabling_ac_small['Material Cost Per Unit'] = cost_conductors_per_m['AC Small']
     df_FCB_cabling_ac_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC cabling (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC medium cables
     df_FCB_cabling_ac_medium = pd.DataFrame(index=['Fuel cell building AC cabling (medium)'])
-    df_FCB_cabling_ac_medium['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (medium) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_cabling_ac_medium['Job Quantity'] = cabling_lengths['AC Medium'] # meters
     df_FCB_cabling_ac_medium['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (medium)', 'Labor Hours']
-    df_FCB_cabling_ac_medium['Material Cost Per Unit'] = cable_cost_AC_medium_per_meter
+    df_FCB_cabling_ac_medium['Material Cost Per Unit'] = cost_conductors_per_m['AC Medium']
     df_FCB_cabling_ac_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC cabling (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC large cables
     df_FCB_cabling_ac_large = pd.DataFrame(index=['Fuel cell building AC cabling (large)'])
-    df_FCB_cabling_ac_large['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (big) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_cabling_ac_large['Job Quantity'] = cabling_lengths['AC Large'] # meters
     df_FCB_cabling_ac_large['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (large)', 'Labor Hours']
-    df_FCB_cabling_ac_large['Material Cost Per Unit'] = cable_cost_AC_large_per_meter
+    df_FCB_cabling_ac_large['Material Cost Per Unit'] = cost_conductors_per_m['AC Large']
     df_FCB_cabling_ac_large['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC cabling (large)', df_state, df_utility, state)*hist_cost_index
 
     # Bulk cabling between FCB and inverterpad and between inverterpad and substation. Weighted average cost
     df_AC_cabling_FCB_substation = pd.DataFrame(index=['FCB-substation bulk cabling'])
     df_AC_cabling_FCB_substation['Job Quantity'] = 8 # meters
     df_AC_cabling_FCB_substation['Labor Hours'] = df_utility.loc['FCB-substation bulk cabling', 'Labor Hours']
-    df_AC_cabling_FCB_substation['Material Cost Per Unit'] = cable_cost_AC_large_per_meter
+    df_AC_cabling_FCB_substation['Material Cost Per Unit'] = cost_conductors_per_m['AC Large']
     df_AC_cabling_FCB_substation['Equipment Cost Per Unit'] = equipment_bare_cost('FCB-substation bulk cabling', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC small conduit
     df_FCB_conduit_dc_small = pd.DataFrame(index=['Fuel cell building DC conduit (small)'])
-    df_FCB_conduit_dc_small['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_conduit_dc_small['Job Quantity'] = conduit_lengths['DC Small'] # meters
     df_FCB_conduit_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC conduit (small)', 'Labor Hours']
-    df_FCB_conduit_dc_small['Material Cost Per Unit'] = conduit_cost_DC_small_per_meter
+    df_FCB_conduit_dc_small['Material Cost Per Unit'] = cost_conduit_per_m['DC Small']
     df_FCB_conduit_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC conduit (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC small conduit
     df_FCB_conduit_dc_medium = pd.DataFrame(index=['Fuel cell building DC conduit (medium)'])
-    df_FCB_conduit_dc_medium['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_conduit_dc_medium['Job Quantity'] = conduit_lengths['DC Medium'] # meters
     df_FCB_conduit_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC conduit (medium)', 'Labor Hours']
-    df_FCB_conduit_dc_medium['Material Cost Per Unit'] = conduit_cost_DC_medium_per_meter
+    df_FCB_conduit_dc_medium['Material Cost Per Unit'] = cost_conduit_per_m['DC Medium']
     df_FCB_conduit_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC conduit (medium)', df_state, df_utility, state)*hist_cost_index
 
     df_cond_wire = pd.concat([df_FCB_cabling_dc_small,df_FCB_cabling_dc_medium,df_FCB_cabling_ac_small,df_FCB_cabling_ac_medium,df_FCB_cabling_ac_large,df_AC_cabling_FCB_substation,df_FCB_conduit_dc_small,df_FCB_conduit_dc_medium],axis=0)
     
-    return df_cond_wire
+    return df_cond_wire,df_cable_design
 
 def grounding_cable(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
     #df_ground = df_cond_wire#['Job Quantity']
 
-    groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+
+    #groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter,df_cable_design
+
+    ground_cabling_lengths = {}
+    ground_cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
+    ground_cabling_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0]
+    ground_cabling_lengths['AC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (small) total length (m)','Value'].values.tolist()[0]
+    ground_cabling_lengths['AC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (medium) total length (m)','Value'].values.tolist()[0]
+    ground_cabling_lengths['AC Large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (big) total length (m)','Value'].values.tolist()[0]
+
+    ground_conduit_lengths = {}
+    ground_conduit_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
+    ground_conduit_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0] 
+
+    df_ground_cable_design = pd.DataFrame.from_dict([ground_cable_gauge,ground_number_of_cables,ground_cost_conductors_per_m,ground_cabling_lengths,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conduit_per_m,ground_conduit_lengths]).T.rename(columns = {0:'Ground cable gauge',1:'Number of ground cables',2:'Total ground cable cost ($/m)',3:'Total ground cable length (m)',4:'Ground conduit trade size (inch)',5:'Number of ground conduit runs',6:'Total ground conduit cost ($/m)',7:'Total ground conduit length (m)'})
+    df_ground_cable_design['Total cable cost ($)'] = df_ground_cable_design['Total ground cable cost ($/m)']*df_ground_cable_design['Total ground cable length (m)']
+    df_ground_cable_design['Total conduit cost ($)'] = df_ground_cable_design['Total ground conduit cost ($/m)']*df_ground_cable_design['Total ground conduit length (m)']
 
     # Fuel cell building DC small cables
     df_FCB_grounding_dc_small = pd.DataFrame(index=['Fuel cell building DC grounding (small)'])
-    df_FCB_grounding_dc_small['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_dc_small['Job Quantity'] = ground_cabling_lengths['DC Small'] # meters
     df_FCB_grounding_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC grounding (small)', 'Labor Hours']
-    df_FCB_grounding_dc_small['Material Cost Per Unit'] = groundcable_cost__DC_small_per_meter
+    df_FCB_grounding_dc_small['Material Cost Per Unit'] = ground_cost_conductors_per_m['DC Small']
     df_FCB_grounding_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC medium cables
     df_FCB_grounding_dc_medium = pd.DataFrame(index=['Fuel cell building DC grounding (medium)'])
-    df_FCB_grounding_dc_medium['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_dc_medium['Job Quantity'] = ground_cabling_lengths['DC Medium'] # meters
     df_FCB_grounding_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC cabling (medium)', 'Labor Hours']
-    df_FCB_grounding_dc_medium['Material Cost Per Unit'] = groundcable_cost_DC_medium_per_meter
+    df_FCB_grounding_dc_medium['Material Cost Per Unit'] = ground_cost_conductors_per_m['DC Medium']
     df_FCB_grounding_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC small cables
     df_FCB_grounding_ac_small = pd.DataFrame(index=['Fuel cell building AC grounding (small)'])
-    df_FCB_grounding_ac_small['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (small) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_ac_small['Job Quantity'] = ground_cabling_lengths['AC Small']  # meters
     df_FCB_grounding_ac_small['Labor Hours'] = df_utility.loc['Fuel cell building AC grounding (small)', 'Labor Hours']
-    df_FCB_grounding_ac_small['Material Cost Per Unit'] = groundcable_cost_AC_small_per_meter
+    df_FCB_grounding_ac_small['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Small']
     df_FCB_grounding_ac_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC grounding (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC medium cables
     df_FCB_grounding_ac_medium = pd.DataFrame(index=['Fuel cell building AC grounding (medium)'])
-    df_FCB_grounding_ac_medium['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (medium) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_ac_medium['Job Quantity'] = ground_cabling_lengths['AC Medium'] # meters
     df_FCB_grounding_ac_medium['Labor Hours'] = df_utility.loc['Fuel cell building AC grounding (medium)', 'Labor Hours']
-    df_FCB_grounding_ac_medium['Material Cost Per Unit'] = groundcable_cost_AC_medium_per_meter
+    df_FCB_grounding_ac_medium['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Medium']
     df_FCB_grounding_ac_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC grounding (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC large cables
     df_FCB_grounding_ac_large = pd.DataFrame(index=['Fuel cell building AC grounding (large)'])
-    df_FCB_grounding_ac_large['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (big) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_ac_large['Job Quantity'] = ground_cabling_lengths['AC Large']  # meters
     df_FCB_grounding_ac_large['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (large)', 'Labor Hours']
-    df_FCB_grounding_ac_large['Material Cost Per Unit'] = groundcable_cost_AC_large_per_meter
+    df_FCB_grounding_ac_large['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Large']
     df_FCB_grounding_ac_large['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC grounding (large)', df_state, df_utility, state)*hist_cost_index
 
     # Bulk cabling between FCB and inverterpad and between inverterpad and substation. Weighted average cost
     df_AC_grounding_FCB_substation = pd.DataFrame(index=['FCB-substation bulk grounding'])
     df_AC_grounding_FCB_substation['Job Quantity'] = 8 # meters
     df_AC_grounding_FCB_substation['Labor Hours'] = df_utility.loc['FCB-substation bulk grounding', 'Labor Hours']
-    df_AC_grounding_FCB_substation['Material Cost Per Unit'] = groundcable_cost_AC_large_per_meter
+    df_AC_grounding_FCB_substation['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Large']
     df_AC_grounding_FCB_substation['Equipment Cost Per Unit'] = equipment_bare_cost('FCB-substation bulk grounding', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC small ground conduit
     df_FCB_grounding_conduit_dc_small = pd.DataFrame(index=['Fuel cell building DC grounding conduit (small)'])
-    df_FCB_grounding_conduit_dc_small['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_conduit_dc_small['Job Quantity'] = ground_conduit_lengths['DC Small'] # meters
     df_FCB_grounding_conduit_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC grounding conduit (small)', 'Labor Hours']
-    df_FCB_grounding_conduit_dc_small['Material Cost Per Unit'] = grounding_conduit_cost_DC_small_per_meter
+    df_FCB_grounding_conduit_dc_small['Material Cost Per Unit'] = ground_cost_conduit_per_m['DC Small']
     df_FCB_grounding_conduit_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding conduit (small)', df_state, df_utility, state)*hist_cost_index
 
-    # Fuel cell building DC small ground conduit
+    # Fuel cell building DC medium ground conduit
     df_FCB_grounding_conduit_dc_medium = pd.DataFrame(index=['Fuel cell building DC grounding conduit (medium)'])
-    df_FCB_grounding_conduit_dc_medium['Job Quantity'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0] # meters
+    df_FCB_grounding_conduit_dc_medium['Job Quantity'] =ground_conduit_lengths['DC Medium'] # meters
     df_FCB_grounding_conduit_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC grounding conduit (medium)', 'Labor Hours']
-    df_FCB_grounding_conduit_dc_medium['Material Cost Per Unit'] = grounding_conduit_cost_DC_medium_per_meter
+    df_FCB_grounding_conduit_dc_medium['Material Cost Per Unit'] = ground_cost_conduit_per_m['DC Medium']
     df_FCB_grounding_conduit_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding conduit (medium)', df_state, df_utility, state)*hist_cost_index
 
     #df_ground = pd.concat([df_FCB_grounding_dc_small,df_FCB_grounding_dc_medium,df_FCB_grounding_ac_small,df_FCB_grounding_ac_medium,df_FCB_grounding_ac_large,df_AC_grounding_FCB_substation],axis=0)
     df_ground = pd.concat([df_FCB_grounding_dc_small,df_FCB_grounding_dc_medium,df_FCB_grounding_conduit_dc_small,df_FCB_grounding_conduit_dc_medium],axis=0)
 
-    return df_ground
+    return df_ground,df_ground_cable_design
 
 def junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor):
     df_junc = pd.DataFrame(index=['Junction/Combiner Boxes'])

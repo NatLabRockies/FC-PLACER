@@ -67,9 +67,25 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     #df_coolingpad = lcf.coolingpad(df_plant_measurements)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
     df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
-    df_piping,pipe_DN = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state,stack_efficiency_LHV)
+    df_piping,pipe_DN,pipe_schedule,pipe_lengths_m,pipe_costs_per_m = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state,stack_efficiency_LHV)
 
-    df_valves_fittings_instr = lcf.valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_params,config,pipe_DN,df_utility,df_state, hist_cost_index, state)
+    df_pipe_design = pd.DataFrame.from_dict([pipe_DN,pipe_schedule,pipe_costs_per_m,pipe_lengths_m]).T.rename(columns = {0:'Pipe DN',1:'Pipe schedule',2:'Pipe cost ($/m)',3:'Total pipe length (m)'})
+    df_pipe_design['Total pipe cost ($)'] = df_pipe_design['Pipe cost ($/m)']*df_pipe_design['Total pipe length (m)']
+
+    df_valves_fittings_instr,vfi_pipe_size_dict = lcf.valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_params,config,pipe_DN,df_utility,df_state, hist_cost_index, state)
+
+    df_vfi_foroutput = df_valves_fittings_instr.rename(columns = {'Job Quantity':'Number of units'}).drop(labels = ['Labor Hours','Equipment Cost Per Unit'],axis = 1)
+    df_vfi_foroutput['Total cost ($)'] = df_vfi_foroutput['Number of units']*df_vfi_foroutput['Material Cost Per Unit']
+
+    vfi_pipe_dn_dict = {}
+    for vfi_category in vfi_pipe_size_dict:
+        pipe_size = vfi_pipe_size_dict[vfi_category]
+        vfi_pipe_dn_dict[vfi_category] = df_pipe_design.loc[pipe_size,'Pipe DN']
+
+    df_vfi_pipe_dn = pd.DataFrame.from_dict([vfi_pipe_dn_dict]).T.rename(columns = {0:'Pipe DN'})
+
+    df_vfi_foroutput = pd.concat([df_vfi_foroutput,df_vfi_pipe_dn],axis = 1)
+    
 
     df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
     df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
@@ -110,7 +126,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     df_structural_bos['Equipment Cost'] = df_structural_bos['Equipment Cost Per Unit']*df_structural_bos['Job Quantity']
     structural_bos = df_structural_bos['Material Cost'].sum()/(project_size)
     
-    return structural_bos, df_structural_bos
+    return structural_bos, df_structural_bos,df_pipe_design,df_vfi_foroutput
 
 def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
 
@@ -124,8 +140,8 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     # Transmission
     size_factor = 1
     
-    df_cond_wire = lcf.conduit_wiring(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_ground = lcf.grounding_cable(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
+    df_cond_wire,df_cable_design = lcf.conduit_wiring(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
+    df_ground,df_ground_cable_design = lcf.grounding_cable(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
     df_junc = lcf.junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
     df_inv_house = lcf.inverter_house(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
     df_onsite_trans = lcf.onsite_transmission(df_inv_house, df_utility, df_state, state, hist_cost_index)
@@ -149,7 +165,7 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     
     # print("Project Size", project_size, "\n", "Electrical Cost", df_electrical_bos['Material Cost'])
     
-    return electrical_bos, df_electrical_bos
+    return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
 
 def get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table):
     
