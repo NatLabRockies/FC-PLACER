@@ -1,14 +1,111 @@
 {
-    "coolingPad": {
-        "dimensions_mm": [
-            55424.831999999995,
-            36713.159999999996,
+    "title": "Hydrogen Fuel Stack Configuration",
+    "general": {
+        "road": {
+            "lane_width_ft": 12,
+            "lanecount": 2
+        },
+        "parking": {
+            "spots": 10
+        },
+        "pad": {
+            "spacing_mm": 7500
+        }
+    },
+    "storage": {
+        "dimensions_ft": [
+            100,
+            85,
             0
         ],
-        "rating": {
-            "rating": 5040,
-            "unit": "kWe"
+        "spacing_ft": 1
+    },
+    "control": {
+        "dimensions_ft": [
+            100,
+            85,
+            10
+        ]
+    },
+    "gate": {
+        "dimensions_ft": [
+            10,
+            10,
+            5
+        ]
+    },
+    "fuel": {
+        "rack": {
+            "spacing_mm": 3048,
+            "grid_per_rack": [
+                2,
+                24,
+                4
+            ],
+            "weight_empty_rack": {
+                "weight": 100,
+                "unit": "kg"
+            },
+            "stack": {
+                "dimensions_mm": [
+                    1430,
+                    700,
+                    400
+                ],
+                "spacing_mm": [
+                    500,
+                    200,
+                    100
+                ],
+                "weight_per_stack": {
+                    "weight": -1,
+                    "unit": "kg"
+                },
+                "power": {
+                    "current": 125,
+                    "future": 154,
+                    "unit": "kWnet"
+                },
+                "count": 928,
+                "maxCount": 960
+            },
+            "dimensions_mm": [
+                3360,
+                21800,
+                2100
+            ]
         },
+        "podrack": {
+            "spacing_mm": 3048,
+            "grid_per_pod": [
+                2,
+                3,
+                4
+            ],
+            "grid": [
+                4,
+                10
+            ]
+        },
+        "pipe": {
+            "big": {
+                "diameter_in": 4
+            },
+            "medium": {
+                "diameter_in": 2
+            },
+            "small": {
+                "diameter_in": 1
+            }
+        }
+    },
+    "cooling": {
+        "dimensions_mm": [
+            55424.831999999995,
+            38712.647999999994,
+            0
+        ],
+        "rating": {},
         "offset_mm": [
             7500,
             7500
@@ -28,6 +125,10 @@
                 3401.568,
                 12237.72,
                 -304.8
+            ],
+            "offset_mm": [
+                59523.264,
+                8499.744
             ]
         },
         "grid": [
@@ -36,62 +137,87 @@
         ],
         "maxCount": 48,
         "area": {
-            "amount": 2034.8207251891197,
+            "amount": 2145.6420116751356,
             "unit": "sqm"
         }
     },
-    "fuelCellBuilding": {
-        "dimensions_mm": [
-            79176,
-            33096,
-            0
-        ],
-        "offset_mm": [
-            70424.832,
-            7500
-        ],
-        "area": {
-            "amount": 2620.408896,
-            "unit": "sqm"
+    "inverter": {
+        "unit": {
+            "dimensions_ft": [
+                5.4,
+                9.3,
+                -1
+            ],
+            "dimensions_with_space_ft": [
+                11.2,
+                17.7,
+                -1
+            ],
+            "rating": {
+                "rating": 3000,
+                "unit": "kWe/unit"
+            }
         },
-        "pod_grid": [
-            4,
-            10
-        ],
-        "stack_rack_dimensions_mm": [
-            3360,
-            21800,
-            2100
-        ]
+        "cable": {
+            "big": {
+                "diameter_in": 2
+            },
+            "medium": {
+                "diameter_in": 1
+            },
+            "small": {
+                "diameter_in": 0.5
+            }
+        }
     },
-    "leftPod": {
-        "dimensions_mm": [
-            22508,
-            2500,
-            0
-        ],
-        "grid": [
-            2,
-            3,
-            4
-        ]
+    "transformer": {
+        "unit": {
+            "dimensions_ft": [
+                35,
+                50,
+                -1
+            ],
+            "dimensions_with_space_ft": [
+                40,
+                55,
+                -1
+            ],
+            "rating": {
+                "rating": -1,
+                "unit": "kWe/unit"
+            }
+        }
     },
-    "rightPod": {
-        "dimensions_mm": [
-            15556,
-            2500,
-            0
-        ],
-        "grid": [
-            2,
-            3,
-            4
-        ]
+    "invertertransformer": {
+        "spacing_mm": 10000,
+        "unit": {
+            "dimensions_mm": [
+                6100,
+                2400,
+                2900
+            ],
+            "rating": {
+                "rating": 3000,
+                "unit": "kWe/unit"
+            },
+            "count": 39
+        },
+        "cable": {
+            "big": {
+                "diameter_in": 2
+            },
+            "medium": {
+                "diameter_in": 1
+            },
+            "small": {
+                "diameter_in": 0.5
+            }
+        }
     },
     "land": {
         "dimensions_mm": [
             157100.832,
-            51713.159999999996,
+            53712.647999999994,
             0
         ],
         "offset_mm": [
@@ -99,23 +225,8 @@
             0
         ],
         "area": {
-            "amount": 2.0075287000902495,
+            "amount": 2.0851497455936774,
             "unit": "acre"
         }
-    },
-    "general": {
-        "road": {
-            "lane_width_ft": 12,
-            "lanecount": 2
-        },
-        "parking": {
-            "spots": 10
-        },
-        "pad": {
-            "spacing_mm": 7500
-        }
-    },
-    "tmp": {
-        "length_m": 300
     }
 }
