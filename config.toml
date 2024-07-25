@@ -94,7 +94,7 @@ title = "Hydrogen Fuel Stack Configuration"
         rating = {'rating' = -1, 'unit' = 'kWe/unit'}
 
 [invertertransformer] # for pod layout
-    spacing_mm = 10000                                      # 10m space for installation and access to invertertransformers
+    spacing_mm = 8000                                      # 8m space for installation and access to invertertransformers
 
     [invertertransformer.unit]
         dimensions_mm = [6100, 2400, 2900]

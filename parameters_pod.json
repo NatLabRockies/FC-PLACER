@@ -192,7 +192,7 @@
         }
     },
     "invertertransformer": {
-        "spacing_mm": 10000,
+        "spacing_mm": 8000,
         "unit": {
             "dimensions_mm": [
                 6100,
@@ -219,7 +219,7 @@
     },
     "land": {
         "dimensions_mm": [
-            136691.424,
+            132691.424,
             53712.647999999994,
             0
         ],
@@ -228,7 +228,7 @@
             0
         ],
         "area": {
-            "amount": 1.8142621165649682,
+            "amount": 1.7611713793855832,
             "unit": "acre"
         }
     }
