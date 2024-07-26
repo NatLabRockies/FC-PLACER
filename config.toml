@@ -2,14 +2,14 @@ title = "Hydrogen Fuel Stack Configuration"
 
 [general]
     [general.road]
-        lane_width_ft = 12
+        lane_width_m = 3.5
         lanecount = 2
 
     [general.parking]
         spots = 10
 
     [general.pad]
-        spacing_mm = 7500 # around buildings etc (enough for 2-lane road and change)
+        spacing_mm = 9000 # around buildings etc (enough for 2-lane road and change)
 
 [storage]
     dimensions_ft = [100, 85, 0]

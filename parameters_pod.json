@@ -2,14 +2,14 @@
     "title": "Hydrogen Fuel Stack Configuration",
     "general": {
         "road": {
-            "lane_width_ft": 12,
+            "lane_width_m": 3.5,
             "lanecount": 2
         },
         "parking": {
             "spots": 10
         },
         "pad": {
-            "spacing_mm": 7500
+            "spacing_mm": 9000
         }
     },
     "storage": {
@@ -110,8 +110,8 @@
             "unit": "kWe"
         },
         "offset_mm": [
-            7500,
-            7500
+            9000,
+            9000
         ],
         "unit": {
             "dimensions_mm": [
@@ -130,8 +130,8 @@
                 -304.8
             ],
             "offset_mm": [
-                39113.856,
-                32975.184
+                40613.856,
+                34475.184
             ]
         },
         "grid": [
@@ -181,8 +181,8 @@
         ],
         "rating": {},
         "offset_mm": [
-            129643.424,
-            7500
+            134143.424,
+            9000
         ],
         "unit": {
             "dimensions_mm": [
@@ -201,8 +201,8 @@
                 -304.8
             ],
             "offset_mm": [
-                131167.424,
-                9024.0
+                135667.424,
+                10524.0
             ]
         },
         "grid": [
@@ -243,8 +243,8 @@
     },
     "land": {
         "dimensions_mm": [
-            150859.424,
-            53712.647999999994,
+            156859.424,
+            56712.647999999994,
             0
         ],
         "offset_mm": [
@@ -252,7 +252,7 @@
             0
         ],
         "area": {
-            "amount": 2.00230950765435,
+            "amount": 2.1982280361457307,
             "unit": "acre"
         }
     }
