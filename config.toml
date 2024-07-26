@@ -88,7 +88,10 @@ title = "Hydrogen Fuel Stack Configuration"
 
 
 [transformer]
+    [transformer.pad]
+        area_sqft = 3500
     [transformer.unit]
+        spacing_mm = 750
         dimensions_ft = [35, 50, -1]                        # guess
         dimensions_with_space_ft = [40, 55, -1]             # guess
         rating = {'rating' = -1, 'unit' = 'kWe/unit'}
