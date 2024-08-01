@@ -59,7 +59,7 @@
                 ],
                 "spacing_mm": [
                     500,
-                    200,
+                    400,
                     100
                 ],
                 "weight_per_stack": {
@@ -70,18 +70,16 @@
                     "current": 125,
                     "future": 154,
                     "unit": "kWnet"
-                },
-                "count": 928,
-                "maxCount": 960
+                }
             },
             "dimensions_mm": [
                 3360,
-                21800,
+                26800,
                 2100
             ]
         },
         "podrack": {
-            "spacing_mm": 3048,
+            "spacing_mm": 600,
             "grid_per_pod": [
                 2,
                 3,
@@ -105,48 +103,43 @@
         }
     },
     "cooling": {
-        "dimensions_mm": [
-            35015.424,
-            38712.647999999994,
-            0
-        ],
-        "rating": {
-            "rating": 5040,
-            "unit": "kWe"
-        },
-        "offset_mm": [
-            9000,
-            9000
-        ],
         "unit": {
-            "dimensions_mm": [
-                2401.824,
-                12237.72,
-                -304.8
+            "dimensions_ft": [
+                7.88,
+                40.15,
+                -1
+            ],
+            "dimensions_with_space_ft": [
+                11.16,
+                40.15,
+                -1
             ],
             "spacing_mm": [
-                999.7440000000001,
-                0.0,
-                0.0
+                1000,
+                0,
+                0
             ],
-            "dimensions_with_space_mm": [
-                3401.568,
-                12237.72,
-                -304.8
-            ],
-            "offset_mm": [
-                40613.856,
-                34475.184
-            ]
+            "rating": {
+                "rating": 2520,
+                "unit": "kWe/unit"
+            },
+            "thermal_rating": {
+                "rating": 2494,
+                "unit": "kWth/unit"
+            },
+            "cells_per_unit": 46
         },
-        "grid": [
-            10,
-            3
-        ],
-        "maxCount": 30,
-        "area": {
-            "amount": 1355.5397838827516,
-            "unit": "sqm"
+        "pipe": {
+            "spacing_mm": 50,
+            "big": {
+                "diameter_in": 4
+            },
+            "medium": {
+                "diameter_in": 2
+            },
+            "small": {
+                "diameter_in": 1
+            }
         }
     },
     "inverter": {
@@ -179,56 +172,43 @@
         }
     },
     "transformer": {
-        "dimensions_mm": [
-            9824.77157360406,
-            33096,
-            0
-        ],
-        "offset_mm": [
-            137191.424,
-            9000,
-            0
-        ],
-        "rating": {},
-        "unit": {
-            "dimensions_mm": [
-                8324.77157360406,
-                31596,
-                0
-            ],
-            "spacing_mm": [
-                750,
-                750,
-                0
-            ],
-            "offset_mm": [
-                137941.424,
-                9750
-            ]
+        "pad": {
+            "area_sqft": 3500
         },
-        "grid": [
-            1,
-            1
-        ],
-        "maxCount": 1,
-        "area": {
-            "amount": 325.16064,
-            "unit": "sqm"
+        "unit": {
+            "spacing_mm": 750,
+            "dimensions_ft": [
+                35,
+                50,
+                -1
+            ],
+            "dimensions_with_space_ft": [
+                40,
+                55,
+                -1
+            ],
+            "rating": {
+                "rating": -1,
+                "unit": "kWe/unit"
+            }
         }
     },
     "invertertransformer": {
-        "spacing_mm": 8000,
         "unit": {
             "dimensions_mm": [
                 6100,
                 2400,
                 2900
             ],
+            "spacing_mm": [
+                8000,
+                200,
+                0
+            ],
             "rating": {
                 "rating": 3000,
                 "unit": "kWe/unit"
-            },
-            "count": 39
+            }
         },
         "cable": {
             "big": {
@@ -240,21 +220,6 @@
             "small": {
                 "diameter_in": 0.5
             }
-        }
-    },
-    "land": {
-        "dimensions_mm": [
-            156016.19557360405,
-            91620.64799999999,
-            0
-        ],
-        "offset_mm": [
-            0,
-            0
-        ],
-        "area": {
-            "amount": 3.5321996532804945,
-            "unit": "acre"
         }
     }
 }

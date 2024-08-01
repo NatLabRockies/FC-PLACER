@@ -31,12 +31,12 @@ title = "Hydrogen Fuel Stack Configuration"
 
         [fuel.rack.stack]
             dimensions_mm = [1430, 700, 400]
-            spacing_mm = [500, 200, 100] # 50cm back to back, 20cm side to side, 10cm above
+            spacing_mm = [500, 400, 100] # 50cm back to back, 20cm side to side, 10cm above                 ## TODO reset!
             weight_per_stack = {'weight' = -1, 'unit' = 'kg'}
             power = {'current' = 125, 'future' = 154, 'unit' = 'kWnet'}
 
     [fuel.podrack]
-        spacing_mm = 3048 # 10 ft space between racks
+        spacing_mm = 600 # 60cm between pods
         grid_per_pod= [2, 3, 4] # 2 cells/stacks back to back
 
     [fuel.pipe]
@@ -99,11 +99,11 @@ title = "Hydrogen Fuel Stack Configuration"
         dimensions_with_space_ft = [40, 55, -1]             # guess
         rating = {'rating' = -1, 'unit' = 'kWe/unit'}
 
-[invertertransformer] # for pod layout
-    spacing_mm = 8000                                      # 8m space for installation and access to invertertransformers
+[invertertransformer] # for pod layout                             # 8m space for installation and access to invertertransformers
 
     [invertertransformer.unit]
         dimensions_mm = [6100, 2400, 2900]
+        spacing_mm = [8000, 200, 0]
         rating = {'rating' = 3000, 'unit' = 'kWe/unit'}
 
     [invertertransformer.cable]
