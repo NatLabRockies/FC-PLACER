@@ -70,7 +70,9 @@
                     "current": 125,
                     "future": 154,
                     "unit": "kWnet"
-                }
+                },
+                "count": 928,
+                "maxCount": 960
             },
             "dimensions_mm": [
                 3360,
@@ -103,43 +105,48 @@
         }
     },
     "cooling": {
+        "dimensions_mm": [
+            28212.287999999997,
+            50950.367999999995,
+            0
+        ],
+        "rating": {
+            "rating": 7560,
+            "unit": "kWe"
+        },
+        "offset_mm": [
+            9000,
+            9000
+        ],
         "unit": {
-            "dimensions_ft": [
-                7.88,
-                40.15,
-                -1
-            ],
-            "dimensions_with_space_ft": [
-                11.16,
-                40.15,
-                -1
+            "dimensions_mm": [
+                2401.824,
+                12237.72,
+                -304.8
             ],
             "spacing_mm": [
-                1000,
-                0,
-                0
+                999.7440000000001,
+                0.0,
+                0.0
             ],
-            "rating": {
-                "rating": 2520,
-                "unit": "kWe/unit"
-            },
-            "thermal_rating": {
-                "rating": 2494,
-                "unit": "kWth/unit"
-            },
-            "cells_per_unit": 46
+            "dimensions_with_space_mm": [
+                3401.568,
+                12237.72,
+                -304.8
+            ],
+            "offset_mm": [
+                33810.72,
+                22237.464
+            ]
         },
-        "pipe": {
-            "spacing_mm": 50,
-            "big": {
-                "diameter_in": 4
-            },
-            "medium": {
-                "diameter_in": 2
-            },
-            "small": {
-                "diameter_in": 1
-            }
+        "grid": [
+            8,
+            4
+        ],
+        "maxCount": 32,
+        "area": {
+            "amount": 1437.4264557219838,
+            "unit": "sqm"
         }
     },
     "inverter": {
@@ -172,25 +179,41 @@
         }
     },
     "transformer": {
-        "pad": {
-            "area_sqft": 3500
-        },
+        "dimensions_mm": [
+            7912.221140743624,
+            41096,
+            0
+        ],
+        "offset_mm": [
+            130388.288,
+            9000,
+            0
+        ],
+        "rating": {},
         "unit": {
-            "spacing_mm": 750,
-            "dimensions_ft": [
-                35,
-                50,
-                -1
+            "dimensions_mm": [
+                6412.221140743624,
+                39596,
+                0
             ],
-            "dimensions_with_space_ft": [
-                40,
-                55,
-                -1
+            "spacing_mm": [
+                750,
+                750,
+                0
             ],
-            "rating": {
-                "rating": -1,
-                "unit": "kWe/unit"
-            }
+            "offset_mm": [
+                131138.288,
+                9750
+            ]
+        },
+        "grid": [
+            1,
+            1
+        ],
+        "maxCount": 1,
+        "area": {
+            "amount": 325.16064,
+            "unit": "sqm"
         }
     },
     "invertertransformer": {
@@ -208,7 +231,8 @@
             "rating": {
                 "rating": 3000,
                 "unit": "kWe/unit"
-            }
+            },
+            "count": 39
         },
         "cable": {
             "big": {
@@ -220,6 +244,21 @@
             "small": {
                 "diameter_in": 0.5
             }
+        }
+    },
+    "land": {
+        "dimensions_mm": [
+            147300.50914074364,
+            103858.36799999999,
+            0
+        ],
+        "offset_mm": [
+            0,
+            0
+        ],
+        "area": {
+            "amount": 3.780314594166201,
+            "unit": "acre"
         }
     }
 }
