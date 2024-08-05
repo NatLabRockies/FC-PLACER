@@ -1,16 +1,16 @@
 Property,Value
-Fuel cell building area (m2),2489
-Cooling pad area (m2),1356
-Total plant area (m2),14295
+Fuel cell building area (m2),3090
+Cooling pad area (m2),1438
+Total plant area (m2),15299
 AC cable (big) total length (m),76
-AC cable (medium) total length (m),54
+AC cable (medium) total length (m),70
 AC cable (small) total length (m),156
 DC cable (medium) total length (m),185
 DC cable (small) total length (m),849
-Big pipe for hydrogen supply to system total length (m),54
-Cooling pad big pipe length per type (m),44
+Big pipe for hydrogen supply to system total length (m),47
+Cooling pad big pipe length per type (m),37
 FCB big pipe length per type (m),73
-Cooling pad medium pipe length per type (m),117
-FCB medium pipe length per type (m),241
+Cooling pad medium pipe length per type (m),204
+FCB medium pipe length per type (m),305
 Cooling pad small pipe length per type (m),15
 FCB small pipe length per type (m),504
