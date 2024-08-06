@@ -26,7 +26,7 @@ title = "Hydrogen Fuel Stack Configuration"
 [fuel]
     [fuel.rack]
         spacing_mm = 3048 # 10 ft space between racks
-        grid_per_rack = [2, 24, 4] # 2 cells/stacks back to back
+        grid_per_rack = [2, 30, 4] # 2 cells/stacks back to back
         weight_empty_rack = {'weight' = 100, 'unit' = 'kg'}     # guess
 
         [fuel.rack.stack]
