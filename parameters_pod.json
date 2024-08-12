@@ -176,7 +176,13 @@
             "spacing_mm": 9000
         }
     },
-    "tmp": {
-        "length_m": 300
+    "pipes": {
+        "h2_supply_pipe_length_m": 47,
+        "fcb_smallpipe_length_onerun_m": 504,
+        "fcb_medpipe_length_onerun_m": 305,
+        "fcb_largepipe_length_onerun_m": 73,
+        "radpad_smallpipe_length_onerun_m": 15,
+        "radpad_medpipe_length_onerun_m": 204,
+        "radpad_largepipe_length_onerun_m": 37
     }
 }
