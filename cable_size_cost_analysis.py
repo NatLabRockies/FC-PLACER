@@ -71,7 +71,8 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
 
     # Calculate current per small and medium DC cables
     current_dc_small_cable_ADC = num_stacks_in_series*fuelcell_stack_power_kW*1000/voltage_system_DC
-    current_dc_medium_cable_ADC = current_dc_small_cable_ADC*plant_layout_params['leftPod']['grid'][1]*plant_layout_params['leftPod']['grid'][2]
+    #current_dc_medium_cable_ADC = current_dc_small_cable_ADC*plant_layout_params['fuel']['podrack']['grid_per_pod'][1]*plant_layout_params['fuel']['podrack']['grid_per_pod'][2]
+    current_dc_medium_cable_ADC = stacks_per_inverter*fuelcell_stack_power_kW*1000/voltage_system_DC #Seems to give same value but it might be a more accurate definition
     if current_dc_medium_cable_ADC > inverter_max_current_ADC:
         print('WARNING: total DC current exceeds inverter limit')
 

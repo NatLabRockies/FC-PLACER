@@ -22,10 +22,13 @@ def cost_category_df_entry(cost_category_name,job_quantity,labor_hours,material_
 
 def fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params,config):
 
-    #fuelcellbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building area (m2)','Value'].values.tolist()[0]*10.7639
+    fuelcellbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building area (m2)','Value'].values.tolist()[0]*10.7639
+    controlbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Control building area (m2)','Value'].values.tolist()[0]*10.7639
 
-    fuelcellbuilding_area_sqft = config['fuel']['rack']['spacing_mm']*2 + config['fuel']['rack']['stack']['dimensions_mm'][0]*2 + config['fuel']['rack']['stack']['spacing_mm'][0]*\
-                                 plant_layout_params['fuelCellBuilding']['dimensions_mm'][1]*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*0.0032808**2
+    #fuelcellbuilding_area_sqft = config['fuel']['rack']['spacing_mm']*2 + config['fuel']['rack']['stack']['dimensions_mm'][0]*2 + config['fuel']['rack']['stack']['spacing_mm'][0]*\
+                                 #plant_layout_params['fuelCellBuilding']['dimensions_mm'][1]*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*0.0032808**2
+    #fuelcellbuilding_area_sqft = config['fuel']['rack']['spacing_mm']*2 + config['fuel']['rack']['stack']['dimensions_mm'][0]*2 + config['fuel']['rack']['stack']['spacing_mm'][0]*\
+                                 #plant_layout_params['fuel']['rack']['dimensions_mm'][1]*plant_layout_params['fuel']['podrack']['grid'][0]*0.0032808**2
 
 
     num_stacks = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Number of units'].values.tolist()[0]
@@ -34,51 +37,13 @@ def fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params
 
     df_fuelcellbuilding_foundstruc = cost_category_df_entry('Fuel cell building foundation and structure',fuelcellbuilding_area_sqft,0,200,0)
     df_fuelcellbuilding_racks = cost_category_df_entry('Fuel cell building stack racks',n_racks,0.25,300,0)
-    df_maintenance_control_building = cost_category_df_entry('Maintenance and control building',1,0,1,0)
+    df_maintenance_control_building = cost_category_df_entry('Maintenance and control building',controlbuilding_area_sqft,0,200,0)
     df_h2_storage_tank = cost_category_df_entry('Forklift H2 storage tank',1,0,1,0)
     df_forklift = cost_category_df_entry('Forklift',1,0,55000,0)
 
-
-    # df_fuelcellbuilding_foundstruc = pd.DataFrame(index=['Fuel cell building foundation and structure'])
-    # df_fuelcellbuilding_foundstruc['Job Quantity']=fuelcellbuilding_area_sqft
-    # df_fuelcellbuilding_foundstruc['Labor Hours']=0
-    # df_fuelcellbuilding_foundstruc['Material Cost Per Unit'] = 200 # Should eventually read in warehouse cost OR add more detail to calculation
-    # df_fuelcellbuilding_foundstruc['Equipment Cost Per Unit'] = 0
-
-    # df_fuelcellbuilding_racks =pd.DataFrame(index=['Fuel cell building stack racks'])
-    # df_fuelcellbuilding_racks['Job Quantity']=n_racks
-    # df_fuelcellbuilding_racks['Labor Hours']=0.25
-    # df_fuelcellbuilding_racks['Material Cost Per Unit']=300
-    # df_fuelcellbuilding_racks['Equipment Cost Per Unit']=0
-
-    # df_maintenance_control_building = pd.DataFrame(index=['Maintenance and control building'])
-    # df_maintenance_control_building['Job Quantity'] =1
-    # df_maintenance_control_building['Material Cost Per Unit']= 1
-    # df_maintenance_control_building['Equipment Cost Per Unit'] = 0
-
-    # df_h2_storage_tank = pd.DataFrame(index=['Forklift H2 storage tank'])
-    # df_h2_storage_tank['Job Quantity'] = 1
-    # df_h2_storage_tank['Material Cost Per Unit'] = 1
-    # df_h2_storage_tank['Equipment Cost Per Unit'] = 0
-
-    # df_forklift = pd.DataFrame(index=['Forklift'])
-    # df_forklift['Job Quantity'] = 1
-    # df_forklift['Material Cost Per Unit'] = 55000
-    # df_forklift['Equipment Cost Per Unit'] = 0
-
     df_fuelcellbuilding = pd.concat([df_fuelcellbuilding_foundstruc,df_fuelcellbuilding_racks,df_maintenance_control_building,df_h2_storage_tank,df_forklift],axis=0)
 
-
     return df_fuelcellbuilding
-
-# def fuelcell_cabling(df_plant_measurements):
-#     fuelcell_cabling_length = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable total length (m)','Value'].values.tolist()[0]
-
-#     df_fuelcell_cabling = pd.DataFrame(index=['Fuel Cell cabling'])
-#     df_fuelcell_cabling['Job Quantity']=-1
-#     df_fuelcell_cabling['Labor Hours']=-1
-#     df_fuelcell_cabling['Material Cost Per Unit']=5*fuelcell_cabling_length
-#     df_fuelcell_cabling['Equipment Cost Per Unit']=-1
 
 def material_bare_cost(description, df_state, df_utility, state):
     material_location_factor = float(df_state.loc[state, ('Location Factor', 'Material')])/100
@@ -257,7 +222,7 @@ def foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_me
     
     return df_fou_inv
 
-def trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
+def trenches(df_utility,project_size, df_inputs, df_plant_measurements, plant_layout_params, df_state, hist_cost_index, state):
     # string_1000 = df_inv_calc.loc[('Strings', 'String #'),'720CP-US']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
     # string_1500 = df_inv_calc.loc[('Strings', 'String #'),'SC 2500']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
     df_trenches = pd.DataFrame(index=['Trenches'])
@@ -284,22 +249,19 @@ def trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state
     #     else:
     #         df_trenches['Job Quantity'] = average*num_modules/3426.43*(1+string_1500)
     
-    # Assume that DC and AC cables are laid in the same trenches and that cooling pad hot and cold pipe are laid in the same trenches
+    # Only AC cables are buried
     cable_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (big) total length (m)','Value'].values.tolist()[0]*3.28084\
                                  + df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (medium) total length (m)','Value'].values.tolist()[0]*3.28084\
                                  + df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable (small) total length (m)','Value'].values.tolist()[0]*3.28084\
                                  #+ df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable length (big) between inverter pad and substation (m)','Value'].values.tolist()[0]*3.28084
     
-    cooling_pad_pipe_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe length per type (m)','Value'].values.tolist()[0]*3.28084\
-                               +  df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad big pipe length per type (m)','Value'].values.tolist()[0]*3.28084\
-                                #+  df_plant_measurements.loc[df_plant_measurements['Property']=='Coolant pipe length (big) between FCB and cooling pad (m)','Value'].values.tolist()[0]*3.28084# Convert meters to feet
+    cooling_pad_pipe_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]*3.28084\
+                               +  2*df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad large pipe length (one side) (m)','Value'].values.tolist()[0]*3.28084\
+                               +  2*plant_layout_params['general']['pad']['spacing_mm']/1000*3.28084
 
-    # Fuel cell building trenching
-    # fcb_cable_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable (medium) total length (m)','Value'].values.tolist()[0]*3.28084\
-    #                              + df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable (big) total length (m)','Value'].values.tolist()[0]*3.28084\
 
     # Hydrogen delivery pipe
-    h2_delivery_pipe_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Big pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]*3.28084\
+    h2_delivery_pipe_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]*3.28084\
 
     # Probably need to add other trenches as well
 
@@ -320,25 +282,20 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     small_pipe_length_m = 0.5
 
     hydrogen_pipe_lengths_by_size_m = {}
+    #hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
-    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small pipe length per type (m)','Value'].values.tolist()[0]
-    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (medium)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium pipe length per type (m)','Value'].values.tolist()[0]
-    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (large)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB big pipe length per type (m)','Value'].values.tolist()[0]
+    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]
+    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (medium)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]
+    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (large)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB large pipe length (one side) (m)','Value'].values.tolist()[0]
 
     # Water extraction piping
-    #water_pipe_names = ['Water pipe (small)','Water pipe (medium)','Water pipe (large)']
     water_air_pipe_names = ['Water pipe (medium)','Air pipe (small)','Air duct']
    
     water_air_pipe_dn,water_air_pipe_schedule,water_air_pipe_cost_per_m = distributed_pipe_cost_analysis.water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config)
 
-    # water_pipe_lengths_by_size_m = {}
-    # water_pipe_lengths_by_size_m['Water pipe (small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small pipe length per type (m)','Value'].values.tolist()[0]
-    # water_pipe_lengths_by_size_m['Water pipe (medium)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium pipe length per type (m)','Value'].values.tolist()[0]
-    # water_pipe_lengths_by_size_m['Water pipe (large)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB big pipe length per type (m)','Value'].values.tolist()[0]
-
     water_air_pipe_lengths_by_size_m = {}
     water_air_pipe_lengths_by_size_m['Air pipe (small)'] = hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)']
-    water_air_pipe_lengths_by_size_m['Air duct'] = (plant_layout_params['fuelCellBuilding']['stack_rack_dimensions_mm'][2]*0.001+2)*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*3
+    water_air_pipe_lengths_by_size_m['Air duct'] = (plant_layout_params['pipes']['fcb_smallpipe_length_onerun_m']+2)*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*3
     water_air_pipe_lengths_by_size_m['Water pipe (medium)'] = hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (medium)']
 
 
@@ -346,15 +303,15 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     coolant_pipe_names = ['Coolant interpad-FCB large','Coolant FCB medium','Coolant FCB small','Coolant FCB very small','Coolant radpad-interpad-FCB large','Coolant radpad medium','Coolant radpad small']
     coolant_pipe_lengths = {}
 
-    coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB big pipe length per type (m)','Value'].values.tolist()[0]\
-                                + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad big pipe length per type (m)','Value'].values.tolist()[0]\
-                                # + df_plant_measurements.loc[df_plant_measurements['Property']=='Coolant pipe length (big) between FCB and cooling pad (m)','Value'].values.tolist()[0]\
-    coolant_pipe_lengths['Coolant FCB medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium pipe length per type (m)','Value'].values.tolist()[0]
-    coolant_pipe_lengths['Coolant FCB small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small pipe length per type (m)','Value'].values.tolist()[0]
-    coolant_pipe_lengths['Coolant FCB very small'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB large pipe length (one side) (m)','Value'].values.tolist()[0]\
+                                + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad large pipe length (one side) (m)','Value'].values.tolist()[0]\
+                                #+ plant_layout_params['general']['pad']['spacing_mm']/1000 # Not needed because cooling pad pipe includes this spacing
+    coolant_pipe_lengths['Coolant FCB medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium coolant pipe total length (m)','Value'].values.tolist()[0]
+    coolant_pipe_lengths['Coolant FCB small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small coolant pipe total length (m)','Value'].values.tolist()[0] # x 2 to account for both hot and cold
+    coolant_pipe_lengths['Coolant FCB very small'] = 2*small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2] # x 2 to account for both hot and cold
     coolant_pipe_lengths['Coolant interpad-FCB large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large']
-    coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe length per type (m)','Value'].values.tolist()[0]
-    coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe length per type (m)','Value'].values.tolist()[0]
+    coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
+    coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
 
     coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,coolant_pipe_names,stack_efficiency_LHV)
 
@@ -385,8 +342,6 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     pipe_labor_hours_per_m = {}
     df_piping = cost_category_df_entry([],[],[],[],[])
     for pipe_name in pipe_names:
-        []
-        #pipe_name = pipe_names[0]
         bos_quantities_FCB_pipe = bos_quantities_FCB.loc[bos_quantities_FCB['Cost category']==pipe_name]
         bos_quantities_coolingpad_pipe = bos_quantities_coolingpad.loc[bos_quantities_coolingpad['Cost category']==pipe_name]
 
@@ -395,11 +350,6 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
 
         pipe_df_pipe = cost_category_df_entry(pipe_name,pipe_lengths_m[pipe_name],pipe_labor_hours_per_m[pipe_name],pipe_cost_per_m[pipe_name],equipment_bare_cost(pipe_name, df_state, df_utility, state)*hist_cost_index)
         df_piping = pd.concat([df_piping,pipe_df_pipe])
-    
-
-    # df_piping = pd.concat([df_piping_H2_small,df_piping_H2_medium,df_piping_H2_large,df_piping_water_small,df_piping_water_medium,\
-    #     df_piping_water_large,coolant_pipe_dfs_dict['Coolant interpad-FCB large'],coolant_pipe_dfs_dict['Coolant FCB medium'],\
-    #         coolant_pipe_dfs_dict['Coolant FCB small'],coolant_pipe_dfs_dict['Coolant radpad-interpad-FCB large'],coolant_pipe_dfs_dict['Coolant radpad medium'],coolant_pipe_dfs_dict['Coolant radpad small']],axis=0)
     
     return df_piping,pipe_dn,pipe_schedule,pipe_lengths_m,pipe_cost_per_m
 
@@ -451,18 +401,6 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
 ############ ELECTRICAL ############
 
 def conduit_wiring(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
-    
-    # # Calculate lengths of different cables
-    # fuelcell_cabling_small_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable (small) total length (m)','Value'].values.tolist()[0]*3.28084
-    # fuelcell_cabling_big_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building cable (big) total length (m)','Value'].values.tolist()[0]*3.28084
-    # inverter_cabling_small_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad DC cable (small) total length (m)','Value'].values.tolist()[0]*3.28084\
-    #                                  + df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad AC cable (small) total length (m)','Value'].values.tolist()[0]*3.28084
-    # inverter_cabling_big_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad DC cable (big) total length (m)','Value'].values.tolist()[0]*3.28084\
-    #                                  + df_plant_measurements.loc[df_plant_measurements['Property']=='Inverter pad AC cable (big) total length (m)','Value'].values.tolist()[0]*3.28084
-                            
-    #FCBinverter_bulk_cabling_m = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable length (big) between FCB and inverter pad (m)','Value'].values.tolist()[0]
-    #invertersub_bulk_cabling_m =  df_plant_measurements.loc[df_plant_measurements['Property']=='AC cable length (big) between inverter pad and substation (m)','Value'].values.tolist()[0]
-    #FCBinvertersub_bulk_cabling_m = FCBinverter_bulk_cabling_m+invertersub_bulk_cabling_m
         
     cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
 
@@ -480,6 +418,8 @@ def conduit_wiring(df_plant_measurements, plant_layout_params, project_size,equi
     df_cable_design = pd.DataFrame.from_dict([cable_gauge,number_of_cables,cost_conductors_per_m,cabling_lengths,conduit_trade_size,number_of_conduit,cost_conduit_per_m,conduit_lengths]).T.rename(columns = {0:'Cable gauge',1:'Number of cables',2:'Total cable cost ($/m)',3:'Total cable length (m)',4:'Conduit trade size (inch)',5:'Number of conduit runs',6:'Total conduit cost ($/m)',7:'Total conduit length (m)'})
     df_cable_design['Total cable cost ($)'] = df_cable_design['Total cable cost ($/m)']*df_cable_design['Total cable length (m)']
     df_cable_design['Total conduit cost ($)'] = df_cable_design['Total conduit cost ($/m)']*df_cable_design['Total conduit length (m)']
+
+    ### TO DO!!!! Clean up formatting of the est of this function
 
     # Fuel cell building DC small cables
     df_FCB_cabling_dc_small = pd.DataFrame(index=['Fuel cell building DC cabling (small)'])

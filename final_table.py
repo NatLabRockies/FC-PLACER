@@ -66,7 +66,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     df_fuelcellbuilding = lcf.fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params,config)
     #df_coolingpad = lcf.coolingpad(df_plant_measurements)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
-    df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
+    df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params, df_state, hist_cost_index, state)
     df_piping,pipe_DN,pipe_schedule,pipe_lengths_m,pipe_costs_per_m = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state,stack_efficiency_LHV)
 
     df_pipe_design = pd.DataFrame.from_dict([pipe_DN,pipe_schedule,pipe_costs_per_m,pipe_lengths_m]).T.rename(columns = {0:'Pipe DN',1:'Pipe schedule',2:'Pipe cost ($/m)',3:'Total pipe length (m)'})

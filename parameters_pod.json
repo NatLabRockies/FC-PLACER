@@ -51,7 +51,7 @@
             9000
         ],
         "area": {
-            "amount": 3089.432896,
+            "amount": 881.0982399999999,
             "unit": "sqm"
         },
         "pod_grid": [
@@ -178,7 +178,7 @@
     },
     "pipes": {
         "h2_supply_pipe_length_m": 47,
-        "fcb_smallpipe_length_onerun_m": 3,
+        "fcb_smallpipe_length_onerun_m": 2.1,
         "fcb_medpipe_length_onerun_m": 39,
         "fcb_largepipe_length_onerun_m": 73,
         "radpad_smallpipe_length_onerun_m": 1,
