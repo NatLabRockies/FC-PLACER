@@ -1,0 +1,89 @@
+[land]
+  color = "#bee894"
+  edgecolor = "black"
+  linewidth = 4
+  linestyle = "-"
+  hatch = ""
+
+[pad]
+  color = "#bbbbbb"
+  edgecolor = "black"
+  linewidth = 2
+  linestyle = "-"
+  hatch = ""
+
+[building]
+  color = "#eeeeee"
+  edgecolor = "black"
+  linewidth = 4
+  linestyle = "-"
+  hatch = ""
+
+[road]
+  color = "#888888"
+  edgecolor = "#888888"
+  linewidth = 2
+  linestyle = "-"
+  whiteline = "#ffffff"
+  yellowline = "#eedd33"
+  hatch = ""
+
+[water]
+  color = "#88ddee"
+  edgecolor = "#4dadc1"
+  linewidth = 2
+  linestyle = "-"
+  hatch = ""
+
+[coolingunit]
+  color = "#197fe5"
+  edgecolor = "#4f9ce8"
+  linewidth = 2
+  linestyle = "-"
+  hatch = ""
+
+[stack]
+  color = "#ed9420"
+  edgecolor = "#ba7d2d"
+  linewidth = 2
+  linestyle = "-"
+  hatch = ""
+
+[invertertransformer]
+  color = "#d5d14a"
+  edgecolor = "#828b5b"
+  linewidth = 2
+  linestyle = "-"
+  hatch = ""
+
+[transformer]
+  color = "#24b552"
+  edgecolor = "#527a31"
+  linewidth = 2
+  linestyle = "-"
+  hatch = ""
+
+[h2supply]
+  color = "#d78e2f"
+  linewidth = 15
+  linestyle = "-"
+
+[coolpipe]
+  colormixed = "#b71dba"
+  colorcold = "#0066cc"
+  colorwarm = "#b71e1e"
+  largewidth = 15
+  mediumwidth = 8
+  linestylemixed = "-"
+  linestylecold = "-"
+  linestylewarm = "-"
+
+[cable]
+  color = "#000000"
+  aclargewidth = 12
+  acmediumwidth = 8
+  acsmallwidth = 6
+  dcmediumwidth = 4
+  dcsmallwidth = 2
+  linestyle = "-"
+
