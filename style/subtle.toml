@@ -44,7 +44,7 @@
 
 [stack]
   color = "#0ca3a3"
-  edgecolor = "#f0af59"
+  edgecolor = "#099090"
   linewidth = 2
   linestyle = "-"
   hatch = ""
