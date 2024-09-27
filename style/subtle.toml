@@ -49,7 +49,7 @@
   hatch = ""
 
 [stack]
-  fontcolor = "#000000"
+  fontcolor = "#0ca3a3"
   color = "#0ca3a3"
   edgecolor = "#099090"
   linewidth = 2
@@ -57,7 +57,7 @@
   hatch = ""
 
 [invertertransformer]
-  fontcolor = "#000000"
+  fontcolor = "#869342"
   color = "#869342"
   edgecolor = "#aca82f"
   linewidth = 2
@@ -73,13 +73,13 @@
   hatch = ""
 
 [h2supply]
-  fontcolor = "#000000"
+  fontcolor = "#22c0c0"
   color = "#22c0c0"
   linewidth = 15
   linestyle = "-"
 
 [coolpipe]
-  fontcolor = "#000000"
+  fontcolor = "#b71dba"
   colormixed = "#b71dba"
   colorcold = "#0066cc"
   colorwarm = "#b71e1e"
