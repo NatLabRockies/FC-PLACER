@@ -236,6 +236,29 @@ fig.savefig(plot_dir + 'fuelcell_future_costs.png',pad_inches = 0.1,bbox_inches=
 plt.close(fig = None)
 []
 
+
+atb_2024_fuelcellcosts = pd.read_csv(data_dir + 'transportation_ATB_2024_fuelcellcosts.csv', index_col='Year')
+
+fig,ax = plt.subplots(1,1,dpi = resolution)
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost low deployment & LR ($/kW)'],label = 'Low deployment',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost mid deployment & LR ($/kW)'],label = 'Mid deployment',marker = '.',markersize = 4,linestyle = '-', color='orange')
+ax.plot(pem_future_costs_USDpkW['Future PEMFC cost high deployment & LR ($/kW)'],label = 'High deployment',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.plot(atb_2024_fuelcellcosts['Low'],label = 'Transportation ATB low cost',marker = '^',markersize = 6,linestyle = 'none',color = 'darkslategrey')
+ax.plot(atb_2024_fuelcellcosts['Mid'],label = 'Transportation ATB mid cost',marker = 'p',markersize = 6,linestyle = 'none',color = 'orange')
+ax.plot(atb_2024_fuelcellcosts['High'],label = 'Transportation ATB high cost',marker = 'P',markersize = 6,linestyle = 'none',color = 'darkblue')
+ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
+ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
+ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
+ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('PEM Fuel cell system cost ($/kW)',fontname = font,fontsize = axis_label_size)
+ax.legend(fontsize = legend_size, ncol = 1, prop = {'family':'Arial','size':7},loc='upper right')
+fig.tight_layout()
+fig.savefig(plot_dir + 'fuelcell_future_costs_vsATB.png',pad_inches = 0.1,bbox_inches='tight')
+plt.close(fig = None)
+[]
+
+[]
+
 # Inverter and transformer costs
 current_inverter_cost_USDpkW = 64.92
 current_transformer_cost_USDpkW = 38.84
@@ -344,3 +367,6 @@ fig.tight_layout()
 fig.savefig(plot_dir + 'transformer_future_costs.png',pad_inches = 0.1,bbox_inches='tight')
 plt.close(fig = None)
 []
+
+
+
