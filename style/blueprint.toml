@@ -1,4 +1,5 @@
 [land]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "black"
   linewidth = 4
@@ -6,6 +7,7 @@
   hatch = "."
 
 [pad]
+  fontcolor = "#000000"
   color = "#bbbbbb"
   edgecolor = "black"
   linewidth = 2
@@ -13,6 +15,7 @@
   hatch = "X"
 
 [building]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "black"
   linewidth = 4
@@ -20,15 +23,17 @@
   hatch = "."
 
 [road]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "#888888"
   linewidth = 2
   linestyle = "-"
   whiteline = "#ffffff"
-  yellowline = "#eedd33"
+  yellowline = "#ba8e23"
   hatch = "++"
 
 [water]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "#4dadc1"
   linewidth = 2
@@ -36,6 +41,7 @@
   hatch = "O."
 
 [invertertransformer]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "#828b5b"
   linewidth = 2
@@ -43,6 +49,7 @@
   hatch = "/"
   
 [stack]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "#207e7e"
   linewidth = 2
@@ -50,6 +57,7 @@
   hatch = "//"
 
 [coolingunit]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "#639ed8"
   linewidth = 2
@@ -57,6 +65,7 @@
   hatch = "/"
 
 [transformer]
+  fontcolor = "#000000"
   color = "#ffffff"
   edgecolor = "#527a31"
   linewidth = 2
@@ -64,11 +73,13 @@
   hatch = "OO"
 
 [h2supply]
+  fontcolor = "#000000"
   color = "#d78e2f"
   linewidth = 15
   linestyle = "-"
 
 [coolpipe]
+  fontcolor = "#000000"
   colormixed = "#b71dba"
   colorcold = "#0066cc"
   colorwarm = "#b71e1e"
@@ -79,6 +90,7 @@
   linestylewarm = "-"
 
 [cable]
+  fontcolor = "#000000"
   color = "#000000"
   aclargewidth = 12
   acmediumwidth = 8
