@@ -31,8 +31,8 @@ def get_datasets():
 
     #df_main_inputs = pd.read_excel(import_path + 'inputs.xlsx', index_col=0 )
     #year = '%d' % df_main_inputs.loc['Year', 'Value A']
-    # year = '%d' % 2018 #testing
-    # print("labor data year", year) #testing
+    year = '%d' % 2022 #testing
+    print("labor data year", year) #testing
 
     while True:
         try:

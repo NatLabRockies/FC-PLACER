@@ -2,9 +2,9 @@ Task,Number per cooler,Number per row,Cost category,Pipe size
 CP small coolant pipe machine cutting plain ends,4,0,Coolant radpad small,Coolant radpad small
 CP small coolant pipe machine beveling pipe for welding,4,0,Coolant radpad small,Coolant radpad small
 CP coolant shutoff valve flange threaded shop fab,4,0,Coolant  radpadshutoff valve flange,Coolant radpad small
-CP small coolant pipe reducing tee connectors threaded field fab,2,0,Coolant radpad medium reducing tee connectors,Coolant radpad medium
-CP coolant shutoff valve field handling,4,0,Coolant radpad shutoff valve,Coolant radpad small
+CP small coolant pipe reducing tee connectors threaded field fab,6,0,Coolant radpad medium reducing tee connectors,Coolant radpad medium
+CP coolant shutoff valve field handling,2,0,Coolant radpad shutoff valve,Coolant radpad small
 CP medium coolant pipe machine cutting plain ends,0,2,Coolant radpad medium,Coolant radpad medium
 CP medium coolant pipe machine beveling pipe for welding,2,2,Coolant radpad medium,Coolant radpad medium
-CP large coolant pipe reducing tee connector threaded field fab,0,4,Coolant radpad large reducing tee connectors,Coolant radpad-interpad-FCB large
+CP large coolant pipe reducing tee connector threaded field fab,0,6,Coolant radpad large reducing tee connectors,Coolant radpad-interpad-FCB large
 Cooling bay coolant thermowell/thermocouple,1,0,Coolant radpad thermocouple,Coolant radpad thermocouple

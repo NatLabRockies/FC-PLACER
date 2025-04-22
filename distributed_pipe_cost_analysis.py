@@ -27,7 +27,7 @@ def hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,pla
     stacks_per_small_pipe = plant_layout_params['leftPod']['grid'][2]
 
     pipe_info_dir = 'input_data/'
-    steel_cost_per_kg = 9.5
+    steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
     density_steel = 7840
 
     dn_verysmall = 8
@@ -216,7 +216,7 @@ def water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_
     pipe_info_dir = 'input_data/'
 
     density_steel = 7840
-    steel_cost_per_kg = 9.5 # SS 316, https://www.savoypipinginc.com/blog/live-stock-and-current-price.html
+    steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
 
 
     # Air ducting sizing  based on https://www.cedengineering.com/userfiles/M06-032%20-%20HVAC%20-%20How%20to%20Size%20and%20Design%20Ducts%20-%20US.pdf
@@ -265,6 +265,7 @@ def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plan
     stacks_per_small_pipe = plant_layout_params['leftPod']['grid'][2]
 
     coolant_flowrate_kgphr_total = -211802135*stack_efficiency_LHV**3 + 433960111*stack_efficiency_LHV**2 - 305307997*stack_efficiency_LHV + 75249240
+   
     m_dot_coolant_per_stack_kgpsec = coolant_flowrate_kgphr_total/3600/stacks_per_large_pipe
 
     #m_dot_coolant_per_stack_kgpsec = 0.7 # Based on preliminary estimate; should eventually be calculate d from process modeling or at least stack size and efficiency and coolant requirements
@@ -288,7 +289,8 @@ def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plan
 
     pump_inlet_pressure_bar = 1.25
 
-    deltaP_segment_bar = 0.05
+    #deltaP_segment_bar = 0.05 # Used for efficiency 50% or greater
+    deltaP_segment_bar = 0.1    # Used for lower efficiency
     #deltaP_segment_bar = 0.2
 
     # System pressures
@@ -307,7 +309,8 @@ def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plan
     pipe_info_dir = 'input_data/'
 
     density_steel = 7840
-    steel_cost_per_kg = 9.5 # SS 316, https://www.savoypipinginc.com/blog/live-stock-and-current-price.html
+    #steel_cost_per_kg = 9.5 # SS 316, https://www.savoypipinginc.com/blog/live-stock-and-current-price.html
+    steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
 
     pipe_lengths = [fuelcell_pipe_length_large_m+interpad_pipe_length_large_m,fuelcell_pipe_length_medium_m,fuelcell_pipe_length_small_m,0.5,fuelcell_pipe_length_large_m+coolingpad_pipe_length_large_m,coolingpad_pipe_length_medium_m,coolingpad_pipe_length_small_m]
     pipe_flowrates = [m_dot_large_pipe_kgpsec,m_dot_fcb_medium_pipe_kgpsec,m_dot_fcb_small_pipe_kgpsec,m_dot_coolant_per_stack_kgpsec,m_dot_large_pipe_kgpsec,m_dot_coolingpad_per_row_kgpsec,m_dot_coolingpad_per_cooler_kgpsec]
@@ -381,3 +384,6 @@ def pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,confi
     pipe_total_labor_hours_per_meter = shop_field_handling_hours_per_meter + fcb_bos_total_labor_hours_pipe_per_meter + coolingpad_bos_total_labor_hours_per_meter
 
     return pipe_total_labor_hours_per_meter
+
+def valve_fitting_instr_labor_cost():
+    []

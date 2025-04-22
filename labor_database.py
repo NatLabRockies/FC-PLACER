@@ -36,9 +36,10 @@ def average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_si
     
     df_wage = pd.DataFrame(index=['Common Laborers', 'Electricians', 'Equipment Operators'])
     
-    df_wage.loc['Common Laborers','BLS Survey']= df_labor_table.loc[state, 'Construction Laborers - 50']
-    df_wage.loc['Electricians','BLS Survey']= df_labor_table.loc[state, 'Electricians - 50']
-    df_wage.loc['Equipment Operators','BLS Survey']= df_labor_table.loc[state, 'Operating Engineers and Other Construction Equipment Operators - 50']
+    # Hard  coding labor base hours for now until we can update BLS data
+    df_wage.loc['Common Laborers','BLS Survey']= 24#df_labor_table.loc[state, 'Construction Laborers - 50']
+    df_wage.loc['Electricians','BLS Survey']= 33#df_labor_table.loc[state, 'Electricians - 50']
+    df_wage.loc['Equipment Operators','BLS Survey']= 24#df_labor_table.loc[state, 'Operating Engineers and Other Construction Equipment Operators - 50']
     
     if df_inputs.loc['Improved Logistics', 'Value A']:
         save = 0.2

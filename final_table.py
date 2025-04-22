@@ -86,25 +86,19 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
 
     df_vfi_foroutput = pd.concat([df_vfi_foroutput,df_vfi_pipe_dn],axis = 1)
     
-
+    # Site prep costs - commenting out for now while we use high-level estimate
     df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
-    df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
+    # df_acc_roa = lcf.access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur)
     df_sec_fen = lcf.security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state)
-    df_tem_off = lcf.temp_office(df_utility, df_state, hist_cost_index, state)
-    df_sto_box = lcf.storage_box(df_utility, df_state, hist_cost_index, state, project_size)
-    df_om_build = lcf.om_building(df_utility, df_state, hist_cost_index, state)
-    df_site_prep = lcf.site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur)
+    #df_tem_off = lcf.temp_office(df_utility, df_state, hist_cost_index, state)
+    #df_sto_box = lcf.storage_box(df_utility, df_state, hist_cost_index, state, project_size)
+    df_om_build = lcf.om_building(df_utility, df_state, hist_cost_index, state,project_size)
+    # df_site_prep = lcf.site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur)
 
-    # Below are all PV module related and thus excluded from this code
-    #df_bom = bom.bom_table_fixed(df_module_db, df_inputs, num_modules, year, df_state, state, project_size, df_torque_tube, df_pipe, df_rail_clamp, steel_inflation, df_loading_combo)
-    # df_found_vert_supp, size_factor = lcf.foundation_vertical_support(df_utility, df_inputs, df_bom, project_size, hist_cost_index, df_state, steel_inflation, df_pipe, state)
-    # df_hor_supp = lcf.horizontal_support(df_utility, df_inputs, df_bom, hist_cost_index, df_state, steel_inflation, df_torque_tube, state, size_factor)
-    # df_weld_bolt = lcf.welding_or_bolting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, state)
-    # df_mod_mount = lcf.modules_mounting(df_utility, df_inputs, df_bom, hist_cost_index, df_state, num_modules, state, df_rail_clamp, steel_inflation, size_factor)
-    # df_t_conn = lcf.t_connection(df_utility, df_bom, hist_cost_index, df_state, state, size_factor)
-    # df_ujoint = lcf.ujoint_driveline(df_inputs,df_utility,df_state, num_modules, hist_cost_index, state, size_factor)
-    # df_slav_gear = lcf.slave_gearbox(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor)
-    # df_mc_equip = lcf.motor_controller_equip(df_utility, df_inputs,hist_cost_index, df_state, state, num_modules, size_factor)
+    df_site_prep = lcf.site_prep_NETL(project_size)
+
+
+
         
     df_list= [
         df_fuelcellbuilding,
@@ -112,11 +106,11 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
         df_trenches,
         df_piping,
         df_valves_fittings_instr,
-        df_pre_sur,
-        df_acc_roa,
+        #df_pre_sur,
+        #df_acc_roa,
         df_sec_fen,
-        df_tem_off,
-        df_sto_box,
+        #df_tem_off,
+        #df_sto_box,
         df_om_build,
         df_site_prep
     ]
@@ -147,6 +141,7 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     df_onsite_trans = lcf.onsite_transmission(df_inv_house, df_utility, df_state, state, hist_cost_index)
     df_pvcs = lcf.pv_combining_switchgear(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
     df_onsite_subs = lcf.onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor)
+    df_instr_control = lcf.instrumentation_and_control(project_size)
     
     df_list = [
             df_cond_wire,
@@ -155,7 +150,8 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
             df_inv_house,
             df_onsite_trans,
             df_pvcs,
-            df_onsite_subs
+            df_onsite_subs,
+            df_instr_control
               ]
     
     df_electrical_bos = pd.concat(df_list, sort=False) 
@@ -198,7 +194,8 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
 
     epc_min = df_epc.index[0]
     epc_max = df_epc.index[1]
-    overhead_profit_markup = (project_size/1000-epc_min)*(df_epc.loc[epc_max,'Percent']-df_epc.loc[epc_min,'Percent'])/(epc_max-epc_min)+df_epc.loc[epc_min,'Percent']
+    # Setting to zero while total EPC is overridden in main script
+    overhead_profit_markup = 0#(project_size/1000-epc_min)*(df_epc.loc[epc_max,'Percent']-df_epc.loc[epc_min,'Percent'])/(epc_max-epc_min)+df_epc.loc[epc_min,'Percent']
     
     df_site_prep_trans, transmission_len, transmission_line_factor = lcf.site_prep_transmission(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, poi, df_trans)
     df_site_prep_trans['Material Cost'] = df_site_prep_trans['Material Cost Per Unit']*df_site_prep_trans['Job Quantity']
@@ -363,6 +360,21 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
     
     return epc_overhead, df_total_installed_cost, df_bare_cost, trans_dist_list
 
+def EPC_costs(bare_erected_cost_perkW):
+    EPC_cost_per_kW = 0.2*bare_erected_cost_perkW
+    return EPC_cost_per_kW
+
+def process_contingency(fuelcell_cost_perkW,inverterMVT_cost_perkW,cooling_cost_perkW):
+    process_contingency_perkW = 0.2*fuelcell_cost_perkW + 0.05*inverterMVT_cost_perkW + 0.0*cooling_cost_perkW
+    return process_contingency_perkW
+
+def project_contingency(bare_erected_cost_perkW,EPC_cost_perkW,process_contingency_cost_perkW):
+    project_contingency_cost_perkW = 0.1*(bare_erected_cost_perkW+EPC_cost_perkW+process_contingency_cost_perkW)
+    return project_contingency_cost_perkW
+
+def total_contingency(bare_erected_cost_perkW,EPC_cost_perkW):
+    contingency_cost_perkW = 0.2*(bare_erected_cost_perkW+EPC_cost_perkW)
+    return contingency_cost_perkW
 
 def get_permitting_cost(state, df_state, df_inputs, project_size, other_inflation):
     interconnection = df_state.loc[state, ('Building & Electrical PE/Interconnection ($)', 'Utility')]

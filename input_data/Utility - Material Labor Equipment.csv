@@ -5,6 +5,7 @@ Security Fencing,Civil,C,,0.096,24.5,1.56
 Temporary Office,Civil,D,2,32,26200,0
 Storage Box,Civil,E,,8.889,5300,0
 O & M Building,Civil,F,2000,0.06,30,0
+Site preparation,Civil,G,,0,0,0
 Site Preparation (Geotechnical Investigation),Civil,G,,16,,1600
 Site Preparation (Clearing and Grubbing),Civil,H,,48,,1800
 Site Preparation (Soil Stripping and stockpiling),Civil,I,,0.005,,0.84
@@ -46,12 +47,16 @@ Coolant FCB shutoff valve,Civil,AG,,0.1,0,0
 Hydrogen small reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB small reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB air relief valve,Civil,AG,,0.1,0,0
+Hydrogen FCB pressure relief valve,Civil,AG,,0.1,0,0
 Hydrogen medium reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB medium reducing tee connectors,Civil,AG,,0.1,0,0
 Hydrogen large reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB large reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB thermocouple,Civil,AG,,0.1,0,0
 Hydrogen flow meter,Civil,AG,,0.1,0,0
+FCB IR-UV camera,Electrical,T,,0.1,0,0
+Hydrogen sensors,Electrical,T,,0.1,0,0
+Ultrasonic gas leak detectors,Electrical,T,,0.1,0,0
 Coolant  radpadshutoff valve flange,Civil,AG,,0.1,0,0
 Coolant radpad medium reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant radpad shutoff valve,Civil,AG,,0.1,0,0
@@ -78,6 +83,7 @@ Inverter House,Electrical,W,,8,0,0
 On-site Transmission,Electrical,X,,8,0,0
 PV Combining Switchgear (PVCS),Electrical,Y,,16,10000,0
 On-site transformer & Substation,Electrical,Z,,80,0,0
+Instrumentation and Control,Electrical,T,,0.1,0,0
 Site Preparation (Clearing and Grubbing) Transmission,Electrical,H,,48,0,1800
 Tower: Foundation Installation,Electrical,T2,,,,
 Tower: Structure Costs,Electrical,T3,,0,,

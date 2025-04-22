@@ -37,11 +37,11 @@ def fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params
 
     df_fuelcellbuilding_foundstruc = cost_category_df_entry('Fuel cell building foundation and structure',fuelcellbuilding_area_sqft,0,200,0)
     df_fuelcellbuilding_racks = cost_category_df_entry('Fuel cell building stack racks',n_racks,0.25,300,0)
-    df_maintenance_control_building = cost_category_df_entry('Maintenance and control building',controlbuilding_area_sqft,0,200,0)
-    df_h2_storage_tank = cost_category_df_entry('Forklift H2 storage tank',1,0,1,0)
+    #df_maintenance_control_building = cost_category_df_entry('Maintenance and control building',controlbuilding_area_sqft,0,200,0)
+    df_h2_storage_tank = cost_category_df_entry('Forklift H2 storage tank',0,0,0,0)
     df_forklift = cost_category_df_entry('Forklift',1,0,55000,0)
 
-    df_fuelcellbuilding = pd.concat([df_fuelcellbuilding_foundstruc,df_fuelcellbuilding_racks,df_maintenance_control_building,df_h2_storage_tank,df_forklift],axis=0)
+    df_fuelcellbuilding = pd.concat([df_fuelcellbuilding_foundstruc,df_fuelcellbuilding_racks,df_h2_storage_tank,df_forklift],axis=0)
 
     return df_fuelcellbuilding
 
@@ -146,13 +146,21 @@ def storage_box(df_utility, df_state, hist_cost_index, state, project_size):
     df_sto_box['Equipment Cost Per Unit'] = equipment_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
     return df_sto_box
 
-def om_building(df_utility, df_state, hist_cost_index, state):
+def om_building(df_utility, df_state, hist_cost_index, state,project_size):
+    om_building_cost_per_kw = 3.7
     df_om_build = pd.DataFrame(index=['O & M Building'])
-    df_om_build['Job Quantity'] = float(df_utility.loc['O & M Building','Job Quantity'])
-    df_om_build['Labor Hours'] = float(df_utility.loc['O & M Building','Labor Hours'])
-    df_om_build['Material Cost Per Unit'] = material_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
-    df_om_build['Equipment Cost Per Unit'] = equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
+    df_om_build['Job Quantity'] = 1#float(df_utility.loc['O & M Building','Job Quantity'])
+    df_om_build['Labor Hours'] = 0#loat(df_utility.loc['O & M Building','Labor Hours'])
+    df_om_build['Material Cost Per Unit'] = om_building_cost_per_kw*project_size#material_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
+    df_om_build['Equipment Cost Per Unit'] = 0#equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
     return df_om_build
+
+def instrumentation_and_control(project_size):
+    instr_control_cost_per_kw = 20.3
+    instr_control_total_cost = instr_control_cost_per_kw*project_size
+    df_instr_control = cost_category_df_entry('Instrumentation and Control',1,0,instr_control_total_cost,0)
+
+    return df_instr_control
 
 def site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur):
     #### STILL NEEDS WORK WITH THE 600,1500 V thing
@@ -198,6 +206,13 @@ def site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_su
     df_site_prep['Material Cost Per Unit'] = df_site_prep.apply(lambda x:material_bare_cost(x.name, df_state, df_utility, state)*hist_cost_index, axis=1)
     df_site_prep['Equipment Cost Per Unit'] = df_site_prep.apply(lambda x:equipment_bare_cost(x.name, df_state, df_utility, state)*hist_cost_index, axis=1)
     
+    return df_site_prep
+
+def site_prep_NETL(project_size):
+    cost_site_prep_per_kW = 31 # Same as NGCC+CCS from NETL https://www.netl.doe.gov/projects/files/CostandPerformanceProjectionsforCoalandNaturalGasFiredPowerPlants_053123.pdf
+    cost_site_prep_total = cost_site_prep_per_kW*project_size
+    df_site_prep = cost_category_df_entry('Site preparation',1,0,cost_site_prep_total,0)
+
     return df_site_prep
 
 def foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state):
@@ -260,12 +275,15 @@ def trenches(df_utility,project_size, df_inputs, df_plant_measurements, plant_la
                                +  2*plant_layout_params['general']['pad']['spacing_mm']/1000*3.28084
 
 
+    FCB_pipe_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]*3.28084\
+                              + 2*df_plant_measurements.loc[df_plant_measurements['Property']=='FCB large pipe length (one side) (m)','Value'].values.tolist()[0]*3.28084\
+
     # Hydrogen delivery pipe
     h2_delivery_pipe_trench_length_ft = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]*3.28084\
 
     # Probably need to add other trenches as well
 
-    df_trenches['Job Quantity']=cable_trench_length_ft + cooling_pad_pipe_trench_length_ft + h2_delivery_pipe_trench_length_ft#+ fcb_cable_trench_length_ft
+    df_trenches['Job Quantity']=cable_trench_length_ft + cooling_pad_pipe_trench_length_ft + h2_delivery_pipe_trench_length_ft+ FCB_pipe_trench_length_ft
     df_trenches['Labor Hours'] = df_utility.loc['Trenches','Labor Hours']
     df_trenches['Material Cost Per Unit'] = material_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
     df_trenches['Equipment Cost Per Unit'] = equipment_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
@@ -368,8 +386,8 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
     bos_cost_categories_pipe_sizes_coolingpad = pd.read_csv('input_data/labor_hours/bos_cost_categories_pipe_size_coolingpad.csv',index_col=0)
     labor_hours = pd.read_csv('input_data/labor_hours/labor_hours.csv',index_col=1)
     labor_hours_material_additives = pd.read_csv('input_data/labor_hours/labor_hours_material_additives.csv',index_col=1)
-    bos_quantities_FCB = pd.read_csv('input_data/labor_hours/bos_quantities_FCB.csv',index_col=4)
-    bos_quantities_coolingpad = pd.read_csv('input_data/labor_hours/bos_quantities_coolingpad.csv',index_col=3)
+    bos_quantities_FCB = pd.read_csv('input_data/labor_hours/bos_quantities_FCB.csv',index_col=0)
+    bos_quantities_coolingpad = pd.read_csv('input_data/labor_hours/bos_quantities_coolingpad.csv',index_col=0)
     costs_valve_fitting_instr = pd.read_csv('input_data/valve_fitting_instr_costs_bypipesize.csv',index_col = 1)
 
     job_quantity_valve_fitting_instr = {}
@@ -378,21 +396,42 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
     pipe_size_dict = {}
     df_valves_fittings_instr = cost_category_df_entry([],[],[],[],[])
     for cost_category in bos_cost_categories_pipe_sizes_FCB.index.tolist():
+        []
         pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
         pipe_size = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
 
-        job_quantity_valve_fitting_instr[cost_category] = bos_quantities_FCB.loc[cost_category,'Number per stack']*number_of_stacks+bos_quantities_FCB.loc[cost_category,'Number per pod']*number_of_pods + bos_quantities_FCB.loc[cost_category,'Number per row']*number_of_rows
+        #job_quantity_valve_fitting_instr[cost_category] = bos_quantities_FCB.loc[cost_category,'Number per stack']*number_of_stacks+bos_quantities_FCB.loc[cost_category,'Number per pod']*number_of_pods + bos_quantities_FCB.loc[cost_category,'Number per row']*number_of_rows
+        job_quantity_valve_fitting_instr[cost_category] = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Number per stack']*number_of_stacks+bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Number per pod']*number_of_pods + bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Number per row']*number_of_rows
         material_costs_valve_fitting_instr[cost_category] = costs_valve_fitting_instr.loc[pipe_DN[pipe_size],cost_category]
-        labor_hours_valve_fitting_instr[cost_category] = labor_hours.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']])
+
+        bos_quantities_FCB_component = bos_quantities_FCB.loc[bos_quantities_FCB['Cost category']==cost_category]
+
+        fcb_labor_hours_task_category = 0
+        for fcb_task_category in bos_quantities_FCB_component.index.tolist():
+            fcb_labor_hours_task_category = fcb_labor_hours_task_category + \
+            (bos_quantities_FCB_component.loc[fcb_task_category,'Number per stack']*number_of_stacks + bos_quantities_FCB_component.loc[fcb_task_category,'Number per pod']*number_of_pods + bos_quantities_FCB_component.loc[fcb_task_category,'Number per row']*number_of_rows)\
+            *labor_hours.loc[pipe_DN[pipe_size],fcb_task_category]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],fcb_task_category])
+
+        labor_hours_valve_fitting_instr[cost_category] = fcb_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)#labor_hours.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']])
         df_vfi = cost_category_df_entry(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
     for cost_category in bos_cost_categories_pipe_sizes_coolingpad.index.tolist():
         pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Pipe size']
         pipe_size = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Pipe size']
-        job_quantity_valve_fitting_instr[cost_category] = bos_quantities_coolingpad.loc[cost_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad.loc[cost_category,'Number per row']*number_of_cooler_rows
+        #job_quantity_valve_fitting_instr[cost_category] = bos_quantities_coolingpad.loc[cost_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad.loc[cost_category,'Number per row']*number_of_cooler_rows
+        job_quantity_valve_fitting_instr[cost_category] = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Number per cooler']*number_of_coolers + bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Number per row']*number_of_cooler_rows
         material_costs_valve_fitting_instr[cost_category] = costs_valve_fitting_instr.loc[pipe_DN[pipe_size],cost_category]
-        labor_hours_valve_fitting_instr[cost_category] = labor_hours.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']])
+
+        bos_quantities_coolingpad_component = bos_quantities_coolingpad.loc[bos_quantities_coolingpad['Cost category']==cost_category]
+        coolingpad_labor_hours_task_category = 0
+        for coolingpad_task_category in bos_quantities_coolingpad_component.index.tolist():
+            []
+            coolingpad_labor_hours_task_category = coolingpad_labor_hours_task_category + \
+            (bos_quantities_coolingpad_component.loc[coolingpad_task_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad_component.loc[coolingpad_task_category,'Number per row']*number_of_rows)\
+            *labor_hours.loc[pipe_DN[pipe_size],coolingpad_task_category]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],coolingpad_task_category])
+
+        labor_hours_valve_fitting_instr[cost_category] = coolingpad_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)#labor_hours.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']])
         df_vfi = cost_category_df_entry(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 

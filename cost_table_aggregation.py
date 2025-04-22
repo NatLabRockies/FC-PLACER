@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import math
 
-def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_electrical_bos,df_total_installed_cost_forreport,df_indirect_costs,df_plant_total_overnight_cost,df_final):
+def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_electrical_bos,df_indirect_costs,df_final):
     df_equipment_costs = df_equipment_costs.rename(columns = {'United States':'Total Cost ($)'})
     df_equipment_costs_total = pd.DataFrame(index=['Total Primary Equipment Cost'])
     df_equipment_costs_total['Total Cost ($)'] = df_equipment_costs.loc['Total','Total Cost ($)']
@@ -14,7 +14,7 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
 
     df_indirect_costs = df_indirect_costs.rename(columns={'United States':'Total Cost ($)'})
 
-    df_plant_total_overnight_cost = df_plant_total_overnight_cost.rename(columns = {'United States':'Total Cost ($)'})
+    #df_plant_total_overnight_cost = df_plant_total_overnight_cost.rename(columns = {'United States':'Total Cost ($)'})
 
     df_fcb_aggregated= pd.DataFrame(index=['Fuel cell building'])
     df_fcb_aggregated['Total Cost ($)']= df_structural_bos.loc[['Fuel cell building foundation and structure',
@@ -27,14 +27,16 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                                     'Forklift'],
                                                                     'Material Cost'].sum()
     df_maintenance_building = pd.DataFrame(index=['Maintenance and control building'])
-    df_maintenance_building['Total Cost ($)'] = df_structural_bos.loc[['Maintenance and control building','O & M Building'],'Material Cost'].sum()
-    df_siteprep_aggregated = pd.DataFrame(index=['Site Prep and Surveying'])
-    df_siteprep_aggregated['Total Cost ($)'] = df_structural_bos.loc[['Site Preparation (Geotechnical Investigation)',
-                                                     'Site Preparation (Clearing and Grubbing)',
-                                                     'Site Preparation (Soil Stripping and stockpiling)',
-                                                     'Site Preparation (Grading)',
-                                                     'Site Preparation (Compaction)',
-                                                     'Preconstruction Surveys'],'Material Cost'].sum()
+    df_maintenance_building['Total Cost ($)'] = df_structural_bos.loc[['O & M Building'],'Material Cost'].sum()
+    df_siteprep_aggregated = pd.DataFrame(index=['Site Preparation'])
+    # df_siteprep_aggregated['Total Cost ($)'] = df_structural_bos.loc[['Site Preparation (Geotechnical Investigation)',
+    #                                                  'Site Preparation (Clearing and Grubbing)',
+    #                                                  'Site Preparation (Soil Stripping and stockpiling)',
+    #                                                  'Site Preparation (Grading)',
+    #                                                  'Site Preparation (Compaction)',
+    #                                                  'Preconstruction Surveys'],'Material Cost'].sum()
+    
+    df_siteprep_aggregated['Total Cost ($)'] = df_structural_bos.loc['Site preparation','Material Cost']
     df_piping = pd.DataFrame(index=['Piping'])
     df_piping['Total Cost ($)'] = df_structural_bos.loc[['Hydrogen pipe (very small)',
                                                      'Hydrogen pipe (small)',
@@ -59,12 +61,16 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                                         'Hydrogen small reducing tee connectors',
                                                                         'Coolant FCB small reducing tee connectors',
                                                                         'Coolant FCB air relief valve',
+                                                                        'Hydrogen FCB pressure relief valve',
                                                                         'Hydrogen medium reducing tee connectors',
                                                                         'Coolant FCB medium reducing tee connectors',
                                                                         'Hydrogen large reducing tee connectors',
                                                                         'Coolant FCB large reducing tee connectors',
                                                                         'Coolant FCB thermocouple',
                                                                         'Hydrogen flow meter',
+                                                                        'FCB IR-UV camera',
+                                                                        'Hydrogen sensors',
+                                                                        'Ultrasonic gas leak detectors',
                                                                         'Coolant  radpadshutoff valve flange',
                                                                         'Coolant radpad medium reducing tee connectors',
                                                                         'Coolant radpad shutoff valve',
@@ -72,16 +78,18 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                                         'Coolant radpad thermocouple',
                                                                         ],'Material Cost'].sum() 
 
-    df_accessroads_parking = pd.DataFrame(index=['Access Roads and Parking'])
-    df_accessroads_parking['Total Cost ($)']=df_structural_bos.loc['Access Roads and Parking','Material Cost']
+    # df_accessroads_parking = pd.DataFrame(index=['Access Roads and Parking'])
+    # df_accessroads_parking['Total Cost ($)']=df_structural_bos.loc['Access Roads and Parking','Material Cost']
     df_security_fencing = pd.DataFrame(index=['Security Fencing'])
     df_security_fencing['Total Cost ($)'] = df_structural_bos.loc['Security Fencing','Material Cost']
-    df_const_management = pd.DataFrame(index=['Construction management'])
-    df_const_management['Total Cost ($)'] = df_structural_bos.loc[['Temporary Office','Storage Box'],'Material Cost'].sum()
+    #df_const_management = pd.DataFrame(index=['Construction management'])
+    #df_const_management['Total Cost ($)'] = df_structural_bos.loc[['Temporary Office','Storage Box'],'Material Cost'].sum()
     
     
 
-    df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_valves_fittings_instr,df_accessroads_parking,df_security_fencing,df_const_management],axis=0)
+    #df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_valves_fittings_instr,df_accessroads_parking,df_security_fencing,df_const_management],axis=0)
+    df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_valves_fittings_instr,df_security_fencing],axis=0)
+    
     df_sbos_total = pd.DataFrame(index=['Total Structural BOS Cost'])
     df_sbos_total['Total Cost ($)'] = df_structural_bos_aggregated.loc[:,'Total Cost ($)'].sum()
     df_structural_bos_aggregated = pd.concat([df_structural_bos_aggregated,df_sbos_total],axis=0)
@@ -113,7 +121,10 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_substation = pd.DataFrame(index = ['On-site substation'])
     df_substation['Total Cost ($)'] = df_electrical_bos.loc['On-site transformer & Substation','Material Cost']
 
-    df_electrical_bos_aggregated = pd.concat([df_cabling_aggregated,df_grounding_aggregated,df_cbsg_aggregated,df_substation,df_conduit_aggregated],axis=0)
+    df_instr_control = pd.DataFrame(index = ['Instrumentation and Control'])
+    df_instr_control['Total Cost ($)'] = df_electrical_bos.loc['Instrumentation and Control','Material Cost']
+
+    df_electrical_bos_aggregated = pd.concat([df_cabling_aggregated,df_grounding_aggregated,df_cbsg_aggregated,df_substation,df_conduit_aggregated,df_instr_control],axis=0)
     df_ebos_total = pd.DataFrame(index = ['Total Electrical BOS Cost'])
     df_ebos_total['Total Cost ($)'] = df_electrical_bos_aggregated.loc[:,'Total Cost ($)'].sum()
     df_electrical_bos_aggregated = pd.concat([df_electrical_bos_aggregated,df_ebos_total],axis=0)
@@ -128,10 +139,11 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
 
     df_install_labor_equip = pd.DataFrame(index = ['Install Labor & Equipment'])
     df_install_labor_equip['Total Cost ($)']=df_final.loc['Install Labor & Equipment','United States']*project_size
-    df_epc_overhead = pd.DataFrame(index=['EPC Overhead'])
-    df_epc_overhead['Total Cost ($)'] = df_final.loc['Epc Overhead','United States']*project_size
+    # df_epc_overhead = pd.DataFrame(index=['EPC Overhead'])
+    # df_epc_overhead['Total Cost ($)'] = df_final.loc['Epc Overhead','United States']*project_size
 
-    df_indirect_costs = pd.concat([df_install_labor_equip,df_epc_overhead,df_indirect_costs],axis=0)
+    #df_indirect_costs = pd.concat([df_install_labor_equip,df_epc_overhead,df_indirect_costs],axis=0)
+    df_indirect_costs = pd.concat([df_install_labor_equip,df_indirect_costs],axis = 0)
     df_indirect_costs = df_indirect_costs.drop(index='Total')
     df_indirect_total = pd.DataFrame(index=['Total Indirect Cost'])
     df_indirect_total['Total Cost ($)'] = df_indirect_costs.loc[:,'Total Cost ($)'].sum()

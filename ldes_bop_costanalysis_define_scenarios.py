@@ -13,8 +13,8 @@ if __name__=='__main__':
     timeframe = 'current'
 
     # Scenario definitions
-    #project_years = list(range(2025,2050,1))
-    project_years = [2050]
+    project_years = list(range(2025,2051,1))
+    #project_years = [2025]
 
     deployment_scenarios = [
                             'low',
@@ -28,12 +28,12 @@ if __name__=='__main__':
             arg_list.append([system_rating_kw_ac,timeframe,year,scenario])
 
 
-    # for runs in range(len(arg_list)):
-    #     batch_generator_kernel(arg_list[runs])
-    # []
+    for runs in range(len(arg_list)):
+        batch_generator_kernel(arg_list[runs])
+    []
 
     with Pool(processes=4,maxtasksperchild=1) as pool:
         pool.map(batch_generator_kernel, arg_list)
 
-    []
+    # []
 

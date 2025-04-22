@@ -1,6 +1,6 @@
-Cost category,Pipe size
-Coolant  radpadshutoff valve flange,Coolant radpad small
-Coolant radpad medium reducing tee connectors,Coolant radpad medium
-Coolant radpad shutoff valve,Coolant radpad small
-Coolant radpad large reducing tee connectors,Coolant radpad-interpad-FCB large
-Coolant radpad thermocouple,Coolant radpad small
+Cost category,Number per cooler,Number per row,Pipe size
+Coolant  radpadshutoff valve flange,2,0,Coolant radpad small
+Coolant radpad medium reducing tee connectors,2,0,Coolant radpad medium
+Coolant radpad shutoff valve,2,0,Coolant radpad small
+Coolant radpad large reducing tee connectors,0,2,Coolant radpad-interpad-FCB large
+Coolant radpad thermocouple,1,0,Coolant radpad small

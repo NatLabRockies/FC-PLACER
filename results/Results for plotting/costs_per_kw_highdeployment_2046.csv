@@ -1,16 +1,14 @@
 ,United States
 Fuel cell stack cost,84.51620733682614
 Inverter/MVT cost,79.20794613227862
-Cooling cost,55.49999999999999
-Structural BOS,108.82210563466944
-Electrical BOS,45.89155652723706
-Install Labor & Equipment,13.622274275248518
-Epc Overhead,20.585335676277094
-Land Acquisition,0.15121847555882834
+Cooling cost,77.7
+Structural BOS,149.81281655736888
+Electrical BOS,66.19155652723705
+Install Labor & Equipment,19.113513697838314
+EPC Costs,95.3084080503098
+Land Acquisition,0.161695734470676
 Permitting Fee (if any),2.004105
 Transmission and Interconnection,100
-Contingency (3%),11.983641204561755
-Sale Tax (if any),19.928132897060284
-Developer Overhead,8.47868280973598
-EPC/Developer Net Profit,27.53456029847269
-Total System Cost,578.2257662679265
+Contingency,114.37008966037175
+Sale Tax (if any),24.581012187344747
+Total System Cost,812.9673508840458
