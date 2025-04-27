@@ -11,7 +11,7 @@ import matplotlib.colors as mcolorsg
 import matplotlib.ticker as ticker
 import matplotlib.axes as axes
 
-data_dir = '../Future fuel cell cost data/'
+data_dir = 'Future fuel cell cost data/'
 plot_dir = data_dir + 'Capacity plots/'
 
 mdhd_FCV_sales = pd.read_csv(data_dir + 'ledna_muratori_2024_vehiclesales.csv', index_col=None)
