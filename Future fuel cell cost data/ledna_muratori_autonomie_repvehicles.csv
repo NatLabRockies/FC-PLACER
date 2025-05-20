@@ -1,7 +1,0 @@
-Representative Vehicle,Purpose,RegCode,Class,TEMPO Class,Portion of TEMPO Class
-Class 3 Van,Van,Medium,3,Light-Medium (Class 3),1
-Class 4 Parcel & Delivery,PnD,Medium,4,Medium (Classes 4-6),0.41
-Class 6 Box,Box,Medium,6,Medium (Classes 4-6),0.59
-Class 7 Tractor,Tractor,Daycab,7,Heavy (Classes 7-8),0.04
-Class 8 Tractor,Tractor,Daycab,8,Heavy (Classes 7-8),0.27
-Class 8 Sleeper,Longhaul,Sleeper,8,Heavy (Classes 7-8),0.69

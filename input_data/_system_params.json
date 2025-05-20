@@ -1,0 +1,23 @@
+{
+    "title": "Hydrogen Cost Analysis Inputs",
+    "system_rating_kw_ac": {
+      "value": 100000,
+      "note": "100MW system rating in kW AC"
+    },
+    "transformer_efficiency": {
+      "value": 0.995,
+      "note": "Guess value for now"
+    },
+    "inverter_efficiency": {
+      "value": 0.98,
+      "note": "Guess value for now"
+    },
+    "stack_voltagedegradation_endoflife": {
+      "value": 0.13
+    },
+    "fuelcell_stack_efficiency_ratedpower_EOL_LHV":
+    {
+      "value": 0.447
+    }
+    
+  }

@@ -1,15 +1,281 @@
 import pandas as pd
-import numpy as np
-import matplotlib as plt
-#import inverter as inv
-import statistics as stat
-import distributed_pipe_cost_analysis
-import cable_size_cost_analysis
+import os
+import bop_costs as bop
 #Create variables for column header strings
 A = 'Value A'
 B = 'Value B'
 C = 'Value C'
 D = 'Value D'
+
+def get_local_datasets():
+
+    labor_data_year = 2021
+
+
+    current_path = os.path.abspath( __file__ )
+    #adjusted_path = '/'.join( os.path.abspath( __file__ ).split( '/' )[0:-2] )
+    adjusted_path = os.path.join( os.path.dirname ( __file__), os.path.pardir)
+    import_path = 'input_data/'
+    dataset_path = import_path + 'datasets/'
+
+    #df_main_inputs = pd.read_excel(import_path + 'inputs.xlsx', index_col=0 )
+
+    labor_data = pd.read_excel(dataset_path + 'bls_labor_database.xlsx' )
+    labor_data_nat = pd.read_excel(dataset_path + 'bls_labor_database_national.xlsx' )
+
+    labor_data.set_index(['STATE'],inplace=True)
+
+    spi_data = pd.read_excel(dataset_path + 'WPU101704.xls')
+
+    spi_data = spi_data[9:]
+    spi_data.columns = spi_data.iloc[0]
+    spi_data.rename(columns={'WPU101704':'spi'}, inplace=True)
+    spi_data = spi_data[1:]
+    spi_data['year'] = pd.to_datetime(spi_data['observation_date']).dt.year
+    spi_data = spi_data[['year','spi']].astype(int)
+    spi_data = spi_data.groupby('year').mean()
+
+    cpi_data = pd.read_excel(dataset_path + 'CPIAUCSL.xls')
+    cpi_data = cpi_data[9:]
+    cpi_data.columns = cpi_data.iloc[0]
+    cpi_data.rename(columns={'CPIAUCSL': 'cpi'}, inplace=True )
+    cpi_data = cpi_data[1:]
+    cpi_data['year'] = pd.to_datetime( cpi_data['observation_date'] ).dt.year
+    cpi_data['month'] = pd.to_datetime( cpi_data['observation_date'] ).dt.month
+    cpi_data = cpi_data[['year', 'cpi']].astype(int)
+    cpi_annual_avg = cpi_data.groupby('year').mean()
+  
+    return cpi_annual_avg, spi_data, labor_data, labor_data_year, labor_data_nat
+
+def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation, hist_cost_index, project_size, poi, df_labor_weight, df_wage, df_epc, df_trans):
+
+    epc_min = df_epc.index[0]
+    epc_max = df_epc.index[1]
+    # Setting to zero while total EPC is overridden in main script
+    overhead_profit_markup = 0#(project_size/1000-epc_min)*(df_epc.loc[epc_max,'Percent']-df_epc.loc[epc_min,'Percent'])/(epc_max-epc_min)+df_epc.loc[epc_min,'Percent']
+    
+    df_site_prep_trans, transmission_len, transmission_line_factor = site_prep_transmission(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, poi, df_trans)
+    df_site_prep_trans['Material Cost'] = df_site_prep_trans['Material Cost Per Unit']*df_site_prep_trans['Job Quantity']
+    df_site_prep_trans['Equipment Cost'] = df_site_prep_trans['Equipment Cost Per Unit']*df_site_prep_trans['Job Quantity']
+    df_tower_found = tower_foundation_installation(transmission_len, df_inputs, transmission_line_factor)
+    df_tower_struct = tower_structure_costs(transmission_len, df_inputs, df_utility, transmission_line_factor)
+    df_tower_top = tower_top_assembly(transmission_len, df_inputs, df_utility, transmission_line_factor)
+    df_cond_trans = conductor_cable_transmission(transmission_len, df_inputs, df_utility, transmission_line_factor, df_state, state, hist_cost_index)
+    df_misc_trans = misc_assembly_transmission(df_utility)
+    df_site_prep_dist = site_prep_distribution(transmission_len, df_inputs, df_utility, transmission_line_factor, df_state, state, hist_cost_index)
+    df_wood_found = wood_pole_foundation_installation(df_tower_found, transmission_len)
+    df_wood_struct = wood_pole_structure_costs(transmission_len, df_inputs, df_utility, transmission_line_factor)
+    df_wood_top = wood_pole_top_assembly(transmission_len, df_inputs, df_utility, transmission_line_factor)
+    df_cond_dist = conductor_cable_distribution(transmission_len, df_inputs, df_utility, transmission_line_factor, df_state, state, hist_cost_index)
+    df_misc_dist = misc_assembly_dist(df_utility)
+    df_intercon_fee = interconnection_fee(df_inputs,df_utility, df_state, state, inflation, project_size, poi)
+    
+    df_list = [
+        df_site_prep_trans,
+        df_tower_found, 
+        df_tower_struct, 
+        df_tower_top, 
+        df_cond_trans, 
+        df_misc_trans, 
+        df_site_prep_dist, 
+        df_wood_found, 
+        df_wood_struct,
+        df_wood_top,
+        df_cond_dist,
+        df_misc_dist,
+        df_intercon_fee
+    ]
+    
+    df_temp = pd.concat(df_list, sort=False)
+
+    df_temp['ID'] = df_temp.apply(lambda x:df_utility.loc[x.name,'ID'], axis=1)
+    df_temp['Labor Cost per Unit per Hour'] = df_temp['ID'].apply(lambda x:(df_labor_weight.loc['Common Laborers', x]*df_wage.loc['Common Laborers','Base Hourly'] +\
+        df_labor_weight.loc['Electricians', x]*df_wage.loc['Electricians','Base Hourly']+ \
+        df_labor_weight.loc['Equipment Operators', x]*df_wage.loc['Equipment Operators','Base Hourly'])/df_labor_weight[x].sum())  
+    
+    df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Labor Cost']= df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission','Labor Cost per Unit per Hour']*df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission','Job Quantity']*df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission','Labor Hours']
+    df_temp.loc['Tower: Foundation Installation', 'Labor Cost'] = 2*df_temp.loc['Tower: Foundation Installation','Labor Cost per Unit per Hour']*df_temp.loc['Tower: Foundation Installation','Job Quantity']
+    df_temp.loc['Tower: Top Assembly', 'Labor Cost'] = df_temp.loc['Tower: Top Assembly','Labor Cost per Unit per Hour']*df_temp.loc['Tower: Top Assembly','Job Quantity']
+    df_temp.loc['Conductor and Cable Transmission', 'Labor Cost'] = df_temp.loc['Conductor and Cable Transmission','Labor Cost per Unit per Hour']*df_temp.loc['Conductor and Cable Transmission','Job Quantity']*df_temp.loc['Conductor and Cable Transmission','Labor Hours']                                                                 
+    df_temp.loc['Misc. Assembly Units Transmission', 'Labor Cost'] = df_temp.loc['Misc. Assembly Units Transmission','Job Quantity']*\
+                                                                    (df_temp.loc['Conductor and Cable Transmission', 'Labor Cost']\
+                                                                     +df_temp.loc['Tower: Top Assembly', 'Labor Cost']\
+                                                                     +df_temp.loc['Tower: Foundation Installation', 'Labor Cost']\
+                                                                     +df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Labor Cost'])                                                                  
+    df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Labor Cost']= df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution','Labor Cost per Unit per Hour']*df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution','Job Quantity']*df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution','Labor Hours']
+    df_temp.loc['Wood Pole: Foundation Installation', 'Labor Cost'] = 2*df_temp.loc['Wood Pole: Foundation Installation','Labor Cost per Unit per Hour']*df_temp.loc['Wood Pole: Foundation Installation','Job Quantity']
+    df_temp.loc['Wood Pole: Top Assembly', 'Labor Cost'] = df_temp.loc['Wood Pole: Top Assembly','Labor Cost per Unit per Hour']*df_temp.loc['Wood Pole: Top Assembly','Job Quantity']
+    df_temp.loc['Conductor and Cable Distribution', 'Labor Cost'] = df_temp.loc['Conductor and Cable Distribution','Labor Cost per Unit per Hour']*df_temp.loc['Conductor and Cable Distribution','Job Quantity']*df_temp.loc['Conductor and Cable Distribution','Labor Hours']                                                                 
+    df_temp.loc['Misc. Assembly Units Distribution', 'Labor Cost'] = df_temp.loc['Misc. Assembly Units Distribution','Job Quantity']*\
+                                                                    (df_temp.loc['Conductor and Cable Distribution', 'Labor Cost']\
+                                                                     +df_temp.loc['Wood Pole: Top Assembly', 'Labor Cost']\
+                                                                     +df_temp.loc['Wood Pole: Foundation Installation', 'Labor Cost']\
+                                                                     +df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Labor Cost'])                                                                  
+    
+    
+    
+    df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Material Cost'] = df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Material Cost Per Unit']*df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Job Quantity']
+    df_temp.loc['Tower: Structure Costs', 'Material Cost']= df_temp.loc['Tower: Structure Costs', 'Job Quantity']*20000
+    df_temp.loc['Tower: Foundation Installation', 'Material Cost'] = df_temp.loc['Tower: Foundation Installation', 'Labor Cost']*(0.5/0.11)
+    df_temp.loc['Tower: Top Assembly', 'Material Cost'] = df_temp.loc['Tower: Top Assembly', 'Labor Cost']*(0.5/0.11)
+    df_temp.loc['Conductor and Cable Transmission', 'Material Cost'] = df_temp.loc['Conductor and Cable Transmission', 'Material Cost Per Unit']*df_temp.loc['Conductor and Cable Transmission', 'Job Quantity']
+    df_temp.loc['Misc. Assembly Units Transmission', 'Material Cost'] = df_temp.loc['Misc. Assembly Units Transmission','Job Quantity']*\
+                                                                    (df_temp.loc['Conductor and Cable Transmission', 'Material Cost']\
+                                                                     +df_temp.loc['Tower: Top Assembly', 'Material Cost']\
+                                                                     +df_temp.loc['Tower: Structure Costs', 'Material Cost']\
+                                                                     +df_temp.loc['Tower: Foundation Installation', 'Material Cost']\
+                                                                     +df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Material Cost'])                                                                  
+    
+    df_temp.loc['Wood Pole: Structure Costs', 'Material Cost']= df_temp.loc['Wood Pole: Structure Costs', 'Job Quantity']*20000 
+    df_temp.loc['Wood Pole: Foundation Installation', 'Material Cost'] = df_temp.loc['Wood Pole: Foundation Installation', 'Labor Cost']*(0.5/0.11)
+    df_temp.loc['Wood Pole: Top Assembly', 'Material Cost'] = df_temp.loc['Wood Pole: Top Assembly', 'Labor Cost']*(0.5/0.11)
+    df_temp.loc['Conductor and Cable Distribution', 'Material Cost'] =  df_temp.loc['Conductor and Cable Distribution', 'Material Cost Per Unit']*df_temp.loc['Conductor and Cable Distribution', 'Job Quantity']
+    df_temp.loc['Misc. Assembly Units Distribution', 'Material Cost'] = df_temp.loc['Misc. Assembly Units Distribution','Job Quantity']*\
+                                                                    (df_temp.loc['Conductor and Cable Distribution', 'Material Cost']\
+                                                                     +df_temp.loc['Wood Pole: Top Assembly', 'Material Cost']\
+                                                                     +df_temp.loc['Wood Pole: Structure Costs', 'Material Cost']\
+                                                                     +df_temp.loc['Wood Pole: Foundation Installation', 'Material Cost']\
+                                                                     +df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Material Cost'])                                                                  
+    
+    df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Equipment Cost'] = df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Equipment Cost Per Unit']*df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Job Quantity']
+    df_temp.loc['Tower: Foundation Installation', 'Equipment Cost'] = df_temp.loc['Tower: Foundation Installation', 'Labor Cost']*(0.28/0.11)
+    df_temp.loc['Tower: Top Assembly', 'Equipment Cost'] = df_temp.loc['Tower: Top Assembly', 'Labor Cost']*(0.28/0.11)
+    df_temp.loc['Conductor and Cable Transmission', 'Equipment Cost'] = df_temp.loc['Conductor and Cable Transmission', 'Equipment Cost Per Unit']*df_temp.loc['Conductor and Cable Transmission', 'Job Quantity']
+    df_temp.loc['Misc. Assembly Units Transmission', 'Equipment Cost'] = df_temp.loc['Misc. Assembly Units Transmission','Job Quantity']*\
+                                                                    (df_temp.loc['Conductor and Cable Transmission', 'Equipment Cost']\
+                                                                     +df_temp.loc['Tower: Top Assembly', 'Equipment Cost']\
+                                                                     +df_temp.loc['Tower: Foundation Installation', 'Equipment Cost']\
+                                                                     +df_temp.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Equipment Cost'])                                                                  
+    
+    df_temp.loc['Wood Pole: Foundation Installation', 'Equipment Cost'] = df_temp.loc['Wood Pole: Foundation Installation', 'Labor Cost']*(0.28/0.11)
+    df_temp.loc['Wood Pole: Top Assembly', 'Equipment Cost'] = df_temp.loc['Wood Pole: Top Assembly', 'Labor Cost']*(0.28/0.11)
+    df_temp.loc['Conductor and Cable Distribution', 'Equipment Cost'] =  df_temp.loc['Conductor and Cable Distribution', 'Equipment Cost Per Unit']*df_temp.loc['Conductor and Cable Distribution', 'Job Quantity']
+    df_temp.loc['Misc. Assembly Units Distribution', 'Equipment Cost'] = df_temp.loc['Misc. Assembly Units Distribution','Job Quantity']*\
+                                                                    (df_temp.loc['Conductor and Cable Distribution', 'Equipment Cost']\
+                                                                     +df_temp.loc['Wood Pole: Top Assembly', 'Equipment Cost']\
+                                                                     +df_temp.loc['Wood Pole: Foundation Installation', 'Equipment Cost']\
+                                                                     +df_temp.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Equipment Cost'])                                                                     
+    df_temp['Material Cost Incl OH&P'] = df_temp['Material Cost']
+    df_temp['Equipment Cost Incl OH&P'] = df_temp['Equipment Cost']
+    
+    df_temp.loc['Interconnection Fee Per MW', 'Material Cost'] = df_temp.loc['Interconnection Fee Per MW', 'Material Cost Per Unit']*df_temp.loc['Interconnection Fee Per MW', 'Job Quantity']
+    df_temp.loc['Interconnection Fee Per MW', 'Material Cost Incl OH&P'] = (1+overhead_profit_markup)*df_temp.loc['Interconnection Fee Per MW', 'Material Cost']
+    
+    df_install['Material Cost Incl OH&P'] = (1+overhead_profit_markup)*df_install['Material Cost']
+    df_install['Equipment Cost Incl OH&P'] = (1+overhead_profit_markup)*df_install['Equipment Cost']
+    df_total_installed_cost=pd.concat([df_temp, df_install], axis=0, sort = False)
+    
+    df_total_installed_cost['Labor Cost Incl OH&P'] = df_total_installed_cost['ID'].apply(lambda x:(df_labor_weight.loc['Common Laborers', x]*df_wage.loc['Common Laborers','Total Hourly'] +\
+        df_labor_weight.loc['Electricians', x]*df_wage.loc['Electricians','Total Hourly']+ \
+        df_labor_weight.loc['Equipment Operators', x]*df_wage.loc['Equipment Operators','Total Hourly'])/df_labor_weight[x].sum())  
+
+    df_total_installed_cost=df_total_installed_cost.fillna(0)
+    df_total_installed_cost['Labor Cost Incl OH&P'] = df_total_installed_cost['Labor Cost Incl OH&P']*df_total_installed_cost['Job Quantity']*df_total_installed_cost['Labor Hours']
+    
+    df_total_installed_cost.loc['Tower: Structure Costs','Labor Cost Incl OH&P'] = (1+.33)*df_total_installed_cost.loc['Tower: Structure Costs','Labor Cost']
+    df_total_installed_cost.loc['Tower: Foundation Installation','Labor Cost Incl OH&P'] =(1+.33)*df_total_installed_cost.loc['Tower: Foundation Installation','Labor Cost']
+    df_total_installed_cost.loc['Tower: Top Assembly','Labor Cost Incl OH&P'] =(1+.33)*df_total_installed_cost.loc['Tower: Top Assembly','Labor Cost']
+    df_total_installed_cost.loc['Wood Pole: Structure Costs','Labor Cost Incl OH&P'] =(1+.33)*df_total_installed_cost.loc['Wood Pole: Structure Costs','Labor Cost']
+    df_total_installed_cost.loc['Wood Pole: Foundation Installation','Labor Cost Incl OH&P'] =(1+.33)*df_total_installed_cost.loc['Wood Pole: Foundation Installation','Labor Cost']
+    df_total_installed_cost.loc['Wood Pole: Top Assembly','Labor Cost Incl OH&P'] = (1+.33)*df_total_installed_cost.loc['Wood Pole: Top Assembly','Labor Cost']
+    df_total_installed_cost.loc['Misc. Assembly Units Transmission', 'Labor Cost Incl OH&P'] = df_total_installed_cost.loc['Misc. Assembly Units Transmission','Job Quantity']*\
+                                                                    (df_total_installed_cost.loc['Conductor and Cable Transmission', 'Labor Cost Incl OH&P']\
+                                                                     +df_total_installed_cost.loc['Tower: Top Assembly', 'Labor Cost Incl OH&P']\
+                                                                     +df_total_installed_cost.loc['Tower: Foundation Installation', 'Labor Cost Incl OH&P']\
+                                                                     +df_total_installed_cost.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Labor Cost Incl OH&P'])                                                                  
+    df_total_installed_cost.loc['Misc. Assembly Units Distribution', 'Labor Cost Incl OH&P'] = df_total_installed_cost.loc['Misc. Assembly Units Distribution','Job Quantity']*\
+                                                                    (df_total_installed_cost.loc['Conductor and Cable Distribution', 'Labor Cost Incl OH&P']\
+                                                                     +df_total_installed_cost.loc['Wood Pole: Top Assembly', 'Labor Cost Incl OH&P']\
+                                                                     +df_total_installed_cost.loc['Wood Pole: Foundation Installation', 'Labor Cost Incl OH&P']\
+                                                                     +df_total_installed_cost.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Labor Cost Incl OH&P'])                                                                  
+    df_bare_cost = pd.concat([df_total_installed_cost['Material Cost'],df_total_installed_cost['Equipment Cost'],df_total_installed_cost['Labor Cost']],axis=1, sort = False)
+    
+    trans_dist_list = ['Site Preparation (Clearing and Grubbing) Transmission',
+                       'Tower: Foundation Installation',
+                       'Tower: Structure Costs',
+                       'Tower: Top Assembly',
+                       'Conductor and Cable Transmission',
+                       'Misc. Assembly Units Transmission',
+                       'Site Preparation (Clearing and Grubbing) Distribution',
+                       'Wood Pole: Foundation Installation',
+                       'Wood Pole: Structure Costs',
+                       'Wood Pole: Top Assembly',
+                       'Conductor and Cable Distribution',
+                       'Misc. Assembly Units Distribution'
+                      ]
+    
+    df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost'] = sum([df_bare_cost.loc[x].sum() for x in trans_dist_list])*(.1/.9)
+      
+    df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost Incl OH&P'] = (1+0.33)*df_total_installed_cost.loc['Others: engineering and commissioning', 'Labor Cost']
+    df_total_installed_cost.loc['Others: engineering and commissioning', 'Material Cost Incl OH&P']=0
+    df_total_installed_cost.loc['Others: engineering and commissioning', 'Equipment Cost Incl OH&P']=0
+    epc_overhead = ((df_total_installed_cost['Equipment Cost Incl OH&P'].sum()+df_total_installed_cost['Labor Cost Incl OH&P'].sum()+df_total_installed_cost['Material Cost Incl OH&P'].sum())-\
+                (df_total_installed_cost['Equipment Cost'].sum()+df_total_installed_cost['Labor Cost'].sum()+df_total_installed_cost['Material Cost'].sum()))/(project_size)
+
+    df_total_installed_cost['Total Cost (Without OH&P)'] = df_total_installed_cost['Labor Cost'] + df_total_installed_cost['Material Cost'] + df_total_installed_cost['Equipment Cost']
+    df_total_installed_cost['Total Cost Incl OH&P'] = df_total_installed_cost['Labor Cost Incl OH&P'] + df_total_installed_cost['Material Cost Incl OH&P'] + df_total_installed_cost['Equipment Cost Incl OH&P']
+    
+    return epc_overhead, df_total_installed_cost, df_bare_cost, trans_dist_list
+
+def get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table):
+    
+    df_wage = average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_size, df_state)
+    df_install = pd.concat([df_electrical_bos, df_structural_bos], axis=0, sort=False)
+    
+    df_install['ID'] = df_install.apply(lambda x:df_utility.loc[x.name,'ID'], axis=1)
+    df_install['Labor Cost per Unit per Hour'] = df_install['ID'].apply(lambda x:(df_labor_weight.loc['Common Laborers', x]*df_wage.loc['Common Laborers','Base Hourly'] +\
+        df_labor_weight.loc['Electricians', x]*df_wage.loc['Electricians','Base Hourly']+ \
+        df_labor_weight.loc['Equipment Operators', x]*df_wage.loc['Equipment Operators','Base Hourly'])/df_labor_weight[x].sum())
+        
+    df_install['Labor Cost per Unit'] = df_install['Labor Cost per Unit per Hour']*df_install['Labor Hours']
+    df_install['Labor Cost'] = df_install['Labor Cost per Unit']*df_install['Job Quantity']    
+    
+    install_cost= (df_install['Labor Cost'].sum() + df_install['Equipment Cost'].sum())/(project_size)
+
+    df_install.to_csv('Results/ldes_bop_labor_costs.csv')
+   
+
+    # print("Project Size", project_size)
+    # print("Labor Only Cost", df_install['Labor Cost'].sum()/(project_size*1000000))
+    # print ("Equipment Only Cost", df_install['Equipment Cost'].sum()/(project_size*1000000))
+    # print("Install Labor & Equipment", install_cost,'\n')
+    print("Equipment Cost", df_install['Equipment Cost'].sum(), "Labor Cost", df_install['Labor Cost'].sum())
+    return install_cost, df_install, df_wage
+
+
+def average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_size, df_state):
+    
+    df_wage = pd.DataFrame(index=['Common Laborers', 'Electricians', 'Equipment Operators'])
+    
+    # Hard  coding labor base hours for now until we can update BLS data
+    df_wage.loc['Common Laborers','BLS Survey']= 24#df_labor_table.loc[state, 'Construction Laborers - 50']
+    df_wage.loc['Electricians','BLS Survey']= 33#df_labor_table.loc[state, 'Electricians - 50']
+    df_wage.loc['Equipment Operators','BLS Survey']= 24#df_labor_table.loc[state, 'Operating Engineers and Other Construction Equipment Operators - 50']
+    
+    if df_inputs.loc['Improved Logistics', 'Value A']:
+        save = 0.2
+    else:
+        save = 0
+        
+    #if project_size/1000<5:
+    df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)
+    #elif project_size/1000>100:
+    #    df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)*0.8
+    #else:
+     #   df_wage['Base Hourly'] = df_wage['BLS Survey']*(1-save)*((100-project_size/1000)*(0.2/95)+0.8)
+    ""
+    df_wage['Overhead & Profit %'] = float(df_state.loc[state, ('Labor','Workers Compensation Insurance Rates')].strip('%'))/100 + float(df_labor.loc['Federal and State Unemployment Cost','Value']) +\
+    float(df_labor.loc['Social Security Taxes (FICA)','Value']) + float(df_labor.loc["Builder's Risk Insurance Cost",'Value']) + \
+    float(df_labor.loc['Public Liability Cost','Value']) + float(df_labor.loc['Profit','Value'])
+    
+    df_wage.loc['Common Laborers','Overhead & Profit %']= df_wage.loc['Common Laborers','Overhead & Profit %'] + float(df_labor.loc['Common Laborers Overhead','Value'])
+    df_wage.loc['Electricians','Overhead & Profit %']= df_wage.loc['Electricians','Overhead & Profit %']+float(df_labor.loc['Electricians Overhead','Value'])
+    df_wage.loc['Equipment Operators','Overhead & Profit %']= df_wage.loc['Equipment Operators','Overhead & Profit %'] + +float(df_labor.loc['Equipment Operators Overhead','Value'])
+    
+    df_wage['Total Hourly']=df_wage['Base Hourly']*(1+df_wage['Overhead & Profit %'])
+    
+    return df_wage
+
 
 def cost_category_df_entry(cost_category_name,job_quantity,labor_hours,material_cost,equipment_cost):
     df_out = pd.DataFrame(index=[cost_category_name])
@@ -25,14 +291,9 @@ def fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params
     fuelcellbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building area (m2)','Value'].values.tolist()[0]*10.7639
     controlbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Control building area (m2)','Value'].values.tolist()[0]*10.7639
 
-    #fuelcellbuilding_area_sqft = config['fuel']['rack']['spacing_mm']*2 + config['fuel']['rack']['stack']['dimensions_mm'][0]*2 + config['fuel']['rack']['stack']['spacing_mm'][0]*\
-                                 #plant_layout_params['fuelCellBuilding']['dimensions_mm'][1]*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*0.0032808**2
-    #fuelcellbuilding_area_sqft = config['fuel']['rack']['spacing_mm']*2 + config['fuel']['rack']['stack']['dimensions_mm'][0]*2 + config['fuel']['rack']['stack']['spacing_mm'][0]*\
-                                 #plant_layout_params['fuel']['rack']['dimensions_mm'][1]*plant_layout_params['fuel']['podrack']['grid'][0]*0.0032808**2
 
 
     num_stacks = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Number of units'].values.tolist()[0]
-    #n_racks = np.ceil(num_stacks/3)
     n_racks = num_stacks
 
     df_fuelcellbuilding_foundstruc = cost_category_df_entry('Fuel cell building foundation and structure',fuelcellbuilding_area_sqft,0,200,0)
@@ -236,6 +497,45 @@ def foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_me
     df_fou_inv['Equipment Cost Per Unit'] = equipment_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
     
     return df_fou_inv
+def pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,config,pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_name,pipe_DN,pipe_schedule,pipe_length):
+
+
+    feet_to_meter = 0.3048
+    shop_field_handling_hours_per_meter = (pipe_labor_hours.loc[pipe_DN,'Shop handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Shop handling SS additive']\
+                                       + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive'])/feet_to_meter
+
+
+    number_of_rows = plant_layout_params['fuelCellBuilding']['pod_grid'][0]
+    number_of_pods = plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]
+    number_of_stacks_per_pod = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    number_of_stacks = number_of_pods*number_of_stacks_per_pod
+    
+
+    fcb_bos_total_labor_hours_pipe = 0
+    for fcb_cost_category in bos_quantities_FCB_pipe.index.tolist():
+        []
+        fcb_bos_total_labor_hours_pipe = fcb_bos_total_labor_hours_pipe + \
+            (bos_quantities_FCB_pipe.loc[fcb_cost_category,'Number per stack']*number_of_stacks+bos_quantities_FCB_pipe.loc[fcb_cost_category,'Number per pod']*number_of_pods + bos_quantities_FCB_pipe.loc[fcb_cost_category,'Number per row']*number_of_rows)\
+                * pipe_labor_hours.loc[pipe_DN,fcb_cost_category]*(1+pipe_labor_hours_material_additives.loc[pipe_DN,fcb_cost_category])
+
+    fcb_bos_total_labor_hours_pipe_per_meter = fcb_bos_total_labor_hours_pipe/pipe_length
+
+
+    number_of_cooler_rows = plant_layout_params['coolingPad']['grid'][0]
+    number_of_coolers = number_of_cooler_rows*plant_layout_params['coolingPad']['grid'][1]
+    
+    coolingpad_bos_total_labor_hours_pipe = 0
+    for cp_cost_category in bos_quantities_coolingpad_pipe.index.tolist():
+        []
+        coolingpad_bos_total_labor_hours_pipe = coolingpad_bos_total_labor_hours_pipe +\
+            (bos_quantities_coolingpad_pipe.loc[cp_cost_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad_pipe.loc[cp_cost_category,'Number per row']*number_of_cooler_rows)\
+                *pipe_labor_hours.loc[pipe_DN,cp_cost_category]*(1+pipe_labor_hours_material_additives.loc[pipe_DN,cp_cost_category])
+
+    coolingpad_bos_total_labor_hours_per_meter = coolingpad_bos_total_labor_hours_pipe/pipe_length
+
+    pipe_total_labor_hours_per_meter = shop_field_handling_hours_per_meter + fcb_bos_total_labor_hours_pipe_per_meter + coolingpad_bos_total_labor_hours_per_meter
+
+    return pipe_total_labor_hours_per_meter
 
 def trenches(df_utility,project_size, df_inputs, df_plant_measurements, plant_layout_params, df_state, hist_cost_index, state):
     # string_1000 = df_inv_calc.loc[('Strings', 'String #'),'720CP-US']/df_inv_calc.loc[('Strings', 'String #'),'500CP-US 600V']-1
@@ -295,7 +595,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     # Hydrogen piping costs
     hydrogen_pipe_names = ['Hydrogen pipe (very small)','Hydrogen pipe (small)','Hydrogen pipe (medium)','Hydrogen pipe (large)']
 
-    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = distributed_pipe_cost_analysis.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV)
+    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = bop.hydrogen_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV)
 
     small_pipe_length_m = 0.5
 
@@ -309,7 +609,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     # Water extraction piping
     water_air_pipe_names = ['Water pipe (medium)','Air pipe (small)','Air duct']
    
-    water_air_pipe_dn,water_air_pipe_schedule,water_air_pipe_cost_per_m = distributed_pipe_cost_analysis.water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config)
+    water_air_pipe_dn,water_air_pipe_schedule,water_air_pipe_cost_per_m = bop.water_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config)
 
     water_air_pipe_lengths_by_size_m = {}
     water_air_pipe_lengths_by_size_m['Air pipe (small)'] = hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)']
@@ -331,7 +631,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
 
-    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = distributed_pipe_cost_analysis.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,coolant_pipe_names,stack_efficiency_LHV)
+    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = bop.coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plant_layout_params,config,coolant_pipe_names,stack_efficiency_LHV)
 
     # Aggregate all pipe types
     pipe_dn = hydrogen_pipe_dn.copy()
@@ -363,7 +663,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
         bos_quantities_FCB_pipe = bos_quantities_FCB.loc[bos_quantities_FCB['Cost category']==pipe_name]
         bos_quantities_coolingpad_pipe = bos_quantities_coolingpad.loc[bos_quantities_coolingpad['Cost category']==pipe_name]
 
-        pipe_labor_hours_per_m[pipe_name] = distributed_pipe_cost_analysis.pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,config,\
+        pipe_labor_hours_per_m[pipe_name] = bop.pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,config,\
             pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_name,pipe_dn[pipe_name],pipe_schedule[pipe_name],pipe_lengths_m[pipe_name])
 
         pipe_df_pipe = cost_category_df_entry(pipe_name,pipe_lengths_m[pipe_name],pipe_labor_hours_per_m[pipe_name],pipe_cost_per_m[pipe_name],equipment_bare_cost(pipe_name, df_state, df_utility, state)*hist_cost_index)
@@ -441,7 +741,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
 
 def conduit_wiring(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
         
-    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = bop.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
 
     cabling_lengths = {}
     cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
@@ -524,7 +824,7 @@ def grounding_cable(df_plant_measurements, plant_layout_params, project_size,equ
     #df_ground = df_cond_wire#['Job Quantity']
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
-    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = bop.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
 
     #groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter,df_cable_design
 
