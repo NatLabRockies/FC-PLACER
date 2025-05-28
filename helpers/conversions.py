@@ -1,0 +1,14 @@
+import json
+
+def feetToMillimeters(ft):
+    return ft * 304.8
+
+def inchesToMillimeters(inch):
+    return inch * 25.4
+
+def xymm2sqm(dims_mm):
+    """Converts to x,y dimensions in mm to square meters"""
+    return float(dims_mm[0] * dims_mm[1]) / 1000000
+
+def sqm2acres(sqm):
+    return sqm * 0.00024710538
