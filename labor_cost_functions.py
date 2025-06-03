@@ -7,18 +7,9 @@ B = 'Value B'
 C = 'Value C'
 D = 'Value D'
 
-def get_local_datasets():
-
-    labor_data_year = 2021
-
-
-    current_path = os.path.abspath( __file__ )
-    #adjusted_path = '/'.join( os.path.abspath( __file__ ).split( '/' )[0:-2] )
-    adjusted_path = os.path.join( os.path.dirname ( __file__), os.path.pardir)
+def get_local_datasets(labor_data_year = 2021):
     import_path = 'input_data/'
     dataset_path = import_path + 'datasets/'
-
-    #df_main_inputs = pd.read_excel(import_path + 'inputs.xlsx', index_col=0 )
 
     labor_data = pd.read_excel(dataset_path + 'bls_labor_database.xlsx' )
     labor_data_nat = pd.read_excel(dataset_path + 'bls_labor_database_national.xlsx' )
@@ -36,6 +27,7 @@ def get_local_datasets():
     spi_data = spi_data.groupby('year').mean()
 
     cpi_data = pd.read_excel(dataset_path + 'CPIAUCSL.xls')
+    
     cpi_data = cpi_data[9:]
     cpi_data.columns = cpi_data.iloc[0]
     cpi_data.rename(columns={'CPIAUCSL': 'cpi'}, inplace=True )
@@ -47,7 +39,7 @@ def get_local_datasets():
   
     return cpi_annual_avg, spi_data, labor_data, labor_data_year, labor_data_nat
 
-def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation, hist_cost_index, project_size, poi, df_labor_weight, df_wage, df_epc, df_trans):
+def calculate_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation, hist_cost_index, project_size, poi, df_labor_weight, df_wage, df_epc, df_trans):
 
     epc_min = df_epc.index[0]
     epc_max = df_epc.index[1]
@@ -217,9 +209,9 @@ def get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation,
     
     return epc_overhead, df_total_installed_cost, df_bare_cost, trans_dist_list
 
-def get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table):
+def calculate_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table):
     
-    df_wage = average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_size, df_state)
+    df_wage = calculate_average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_size, df_state)
     df_install = pd.concat([df_electrical_bos, df_structural_bos], axis=0, sort=False)
     
     df_install['ID'] = df_install.apply(lambda x:df_utility.loc[x.name,'ID'], axis=1)
@@ -243,7 +235,7 @@ def get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor,
     return install_cost, df_install, df_wage
 
 
-def average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_size, df_state):
+def calculate_average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_size, df_state):
     
     df_wage = pd.DataFrame(index=['Common Laborers', 'Electricians', 'Equipment Operators'])
     
@@ -277,7 +269,7 @@ def average_wage_by_state(df_inputs, state, df_labor_table, df_labor, project_si
     return df_wage
 
 
-def cost_category_df_entry(cost_category_name,job_quantity,labor_hours,material_cost,equipment_cost):
+def create_cost_entry_df(cost_category_name,job_quantity,labor_hours,material_cost,equipment_cost):
     df_out = pd.DataFrame(index=[cost_category_name])
     df_out['Job Quantity']=job_quantity
     df_out['Labor Hours'] = labor_hours
@@ -286,7 +278,7 @@ def cost_category_df_entry(cost_category_name,job_quantity,labor_hours,material_
 
     return df_out
 
-def fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params,config):
+def calculate_fuelcellbuilding_costs(df_plant_measurements,equipment_ratings,plant_layout_params,config):
 
     fuelcellbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Fuel cell building area (m2)','Value'].values.tolist()[0]*10.7639
     controlbuilding_area_sqft = df_plant_measurements.loc[df_plant_measurements['Property']=='Control building area (m2)','Value'].values.tolist()[0]*10.7639
@@ -296,29 +288,29 @@ def fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params
     num_stacks = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Number of units'].values.tolist()[0]
     n_racks = num_stacks
 
-    df_fuelcellbuilding_foundstruc = cost_category_df_entry('Fuel cell building foundation and structure',fuelcellbuilding_area_sqft,0,200,0)
-    df_fuelcellbuilding_racks = cost_category_df_entry('Fuel cell building stack racks',n_racks,0.25,300,0)
-    #df_maintenance_control_building = cost_category_df_entry('Maintenance and control building',controlbuilding_area_sqft,0,200,0)
-    df_h2_storage_tank = cost_category_df_entry('Forklift H2 storage tank',0,0,0,0)
-    df_forklift = cost_category_df_entry('Forklift',1,0,55000,0)
+    df_fuelcellbuilding_foundstruc = create_cost_entry_df('Fuel cell building foundation and structure',fuelcellbuilding_area_sqft,0,200,0)
+    df_fuelcellbuilding_racks = create_cost_entry_df('Fuel cell building stack racks',n_racks,0.25,300,0)
+    #df_maintenance_control_building = create_cost_entry_df('Maintenance and control building',controlbuilding_area_sqft,0,200,0)
+    df_h2_storage_tank = create_cost_entry_df('Forklift H2 storage tank',0,0,0,0)
+    df_forklift = create_cost_entry_df('Forklift',1,0,55000,0)
 
     df_fuelcellbuilding = pd.concat([df_fuelcellbuilding_foundstruc,df_fuelcellbuilding_racks,df_h2_storage_tank,df_forklift],axis=0)
 
     return df_fuelcellbuilding
 
-def material_bare_cost(description, df_state, df_utility, state):
+def calculate_material_bare_cost(description, df_state, df_utility, state):
     material_location_factor = float(df_state.loc[state, ('Location Factor', 'Material')])/100
     material_bare_no_location = df_utility.loc[description,'Material Bare Cost']
     material_bare_cost = material_location_factor*material_bare_no_location 
     return material_bare_cost
 
-def equipment_bare_cost(description, df_state, df_utility, state):
+def calculate_equipment_bare_cost(description, df_state, df_utility, state):
     equip_location_factor = float(df_state.loc[state, ('Location Factor', 'Equipment')])/100
     equip_bare_no_location = df_utility.loc[description,'Equipment Bare Cost']
     equip_bare_cost = equip_location_factor*equip_bare_no_location 
     return equip_bare_cost
 
-def preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index):
+def generate_preconstruction_survey_costs(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index):
     df_pre_sur = pd.DataFrame(index=['Preconstruction Surveys'])
     # if df_inputs.loc['Tracker?', A]:
     #     #NEED RAN INPUT ON NUMBERS
@@ -346,11 +338,11 @@ def preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measuremen
 
     df_pre_sur['Job Quantity'] = plant_acreage
     df_pre_sur['Labor Hours'] = df_utility.loc['Preconstruction Surveys','Labor Hours']
-    df_pre_sur['Material Cost Per Unit'] = material_bare_cost('Preconstruction Surveys', df_state, df_utility, state)*hist_cost_index
-    df_pre_sur['Equipment Cost Per Unit'] = equipment_bare_cost('Preconstruction Surveys', df_state, df_utility, state)*hist_cost_index
+    df_pre_sur['Material Cost Per Unit'] = calculate_material_bare_cost('Preconstruction Surveys', df_state, df_utility, state)*hist_cost_index
+    df_pre_sur['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Preconstruction Surveys', df_state, df_utility, state)*hist_cost_index
     return df_pre_sur
 
-def access_roads_and_parking(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur):
+def generate_access_roads_and_parking_costs(df_utility, df_state, project_size, state, hist_cost_index, df_pre_sur):
     df_acc_roa = pd.DataFrame(index=['Access Roads and Parking'])
     # Assumes a certain percentage dedicated to access roads and parking; could refine further in the future. Probalby would be appropriate for fuel cell system
     # becaue fuel cell system does not take up as much land
@@ -366,12 +358,12 @@ def access_roads_and_parking(df_utility, df_state, project_size, state, hist_cos
     #NEED RAN INPUT ON NUMBER
     df_acc_roa['Job Quantity'] = preconstruct_job_quant*average*4840.0 # Acres to square yards conversion
     df_acc_roa['Labor Hours'] = df_utility.loc['Access Roads and Parking','Labor Hours']
-    df_acc_roa['Material Cost Per Unit'] = material_bare_cost('Access Roads and Parking', df_state, df_utility, state)*hist_cost_index
-    df_acc_roa['Equipment Cost Per Unit'] = equipment_bare_cost('Access Roads and Parking', df_state, df_utility, state)*hist_cost_index
+    df_acc_roa['Material Cost Per Unit'] = calculate_material_bare_cost('Access Roads and Parking', df_state, df_utility, state)*hist_cost_index
+    df_acc_roa['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Access Roads and Parking', df_state, df_utility, state)*hist_cost_index
     
     return df_acc_roa
 
-def security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state):
+def generate_security_fencing_costs(df_utility, df_pre_sur, df_state, hist_cost_index, state):
     df_sec_fen = pd.DataFrame(index=['Security Fencing'])
     
     preconstruct_job_quant = df_pre_sur.loc['Preconstruction Surveys','Job Quantity']
@@ -379,19 +371,19 @@ def security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state):
     # Security fencing calculation based on total perimeter
     df_sec_fen['Job Quantity'] = (preconstruct_job_quant*43560.0)**(0.5)*4.0 #43560 is acre to sq ft conversion
     df_sec_fen['Labor Hours'] = df_utility.loc['Security Fencing','Labor Hours']
-    df_sec_fen['Material Cost Per Unit'] = material_bare_cost('Security Fencing', df_state, df_utility, state)*hist_cost_index
-    df_sec_fen['Equipment Cost Per Unit'] = equipment_bare_cost('Security Fencing', df_state, df_utility, state)*hist_cost_index
+    df_sec_fen['Material Cost Per Unit'] = calculate_material_bare_cost('Security Fencing', df_state, df_utility, state)*hist_cost_index
+    df_sec_fen['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Security Fencing', df_state, df_utility, state)*hist_cost_index
     return df_sec_fen
 
-def temp_office(df_utility, df_state, hist_cost_index, state):
+def generate_temp_office_costs(df_utility, df_state, hist_cost_index, state):
     df_tem_off = pd.DataFrame(index=['Temporary Office'])
     df_tem_off['Job Quantity'] = float(df_utility.loc['Temporary Office','Job Quantity'])
     df_tem_off['Labor Hours'] = float(df_utility.loc['Temporary Office','Labor Hours'])
-    df_tem_off['Material Cost Per Unit'] = material_bare_cost('Temporary Office', df_state, df_utility, state)*hist_cost_index
-    df_tem_off['Equipment Cost Per Unit'] = equipment_bare_cost('Temporary Office', df_state, df_utility, state)*hist_cost_index
+    df_tem_off['Material Cost Per Unit'] = calculate_material_bare_cost('Temporary Office', df_state, df_utility, state)*hist_cost_index
+    df_tem_off['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Temporary Office', df_state, df_utility, state)*hist_cost_index
     return df_tem_off
 
-def storage_box(df_utility, df_state, hist_cost_index, state, project_size):
+def generate_storage_box_costs(df_utility, df_state, hist_cost_index, state, project_size):
     df_sto_box = pd.DataFrame(index=['Storage Box'])
     #if project_size<5:
     average = 3.0
@@ -403,27 +395,27 @@ def storage_box(df_utility, df_state, hist_cost_index, state, project_size):
     #Need to revise for fuel cells   
     df_sto_box['Job Quantity'] = 100#(num_modules/3436.43)*average
     df_sto_box['Labor Hours'] = df_utility.loc['Storage Box','Labor Hours']
-    df_sto_box['Material Cost Per Unit'] = material_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
-    df_sto_box['Equipment Cost Per Unit'] = equipment_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
+    df_sto_box['Material Cost Per Unit'] = calculate_material_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
+    df_sto_box['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Storage Box', df_state, df_utility, state)*hist_cost_index
     return df_sto_box
 
-def om_building(df_utility, df_state, hist_cost_index, state,project_size):
+def calculate_om_building_costs(df_utility, df_state, hist_cost_index, state,project_size):
     om_building_cost_per_kw = 3.7
     df_om_build = pd.DataFrame(index=['O & M Building'])
     df_om_build['Job Quantity'] = 1#float(df_utility.loc['O & M Building','Job Quantity'])
     df_om_build['Labor Hours'] = 0#loat(df_utility.loc['O & M Building','Labor Hours'])
-    df_om_build['Material Cost Per Unit'] = om_building_cost_per_kw*project_size#material_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
-    df_om_build['Equipment Cost Per Unit'] = 0#equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
+    df_om_build['Material Cost Per Unit'] = om_building_cost_per_kw*project_size#calculate_material_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
+    df_om_build['Equipment Cost Per Unit'] = 0#calculate_equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
     return df_om_build
 
-def instrumentation_and_control(project_size):
+def calculate_instrumentation_and_control_cost(project_size):
     instr_control_cost_per_kw = 20.3
     instr_control_total_cost = instr_control_cost_per_kw*project_size
-    df_instr_control = cost_category_df_entry('Instrumentation and Control',1,0,instr_control_total_cost,0)
+    df_instr_control = create_cost_entry_df('Instrumentation and Control',1,0,instr_control_total_cost,0)
 
     return df_instr_control
 
-def site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur):
+def calculate_site_prep_cost(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_sur):
     #### STILL NEEDS WORK WITH THE 600,1500 V thing
     df_site_prep = pd.DataFrame(index=['Site Preparation (Geotechnical Investigation)','Site Preparation (Clearing and Grubbing)',
                                       'Site Preparation (Soil Stripping and stockpiling)', 'Site Preparation (Grading)','Site Preparation (Compaction)'])
@@ -464,15 +456,15 @@ def site_prep(df_inputs, df_utility, df_state, hist_cost_index, state, df_pre_su
             df_site_prep.loc['Site Preparation (Compaction)','Job Quantity'] = env*0.23*4840.0*(1+combiner_box)
     
     df_site_prep['Labor Hours'] = df_site_prep.apply(lambda x:df_utility.loc[x.name,'Labor Hours'], axis=1)
-    df_site_prep['Material Cost Per Unit'] = df_site_prep.apply(lambda x:material_bare_cost(x.name, df_state, df_utility, state)*hist_cost_index, axis=1)
-    df_site_prep['Equipment Cost Per Unit'] = df_site_prep.apply(lambda x:equipment_bare_cost(x.name, df_state, df_utility, state)*hist_cost_index, axis=1)
+    df_site_prep['Material Cost Per Unit'] = df_site_prep.apply(lambda x:calculate_material_bare_cost(x.name, df_state, df_utility, state)*hist_cost_index, axis=1)
+    df_site_prep['Equipment Cost Per Unit'] = df_site_prep.apply(lambda x:calculate_equipment_bare_cost(x.name, df_state, df_utility, state)*hist_cost_index, axis=1)
     
     return df_site_prep
 
-def site_prep_NETL(project_size):
+def calculate_site_prep_NETL_cost(project_size):
     cost_site_prep_per_kW = 31 # Same as NGCC+CCS from NETL https://www.netl.doe.gov/projects/files/CostandPerformanceProjectionsforCoalandNaturalGasFiredPowerPlants_053123.pdf
     cost_site_prep_total = cost_site_prep_per_kW*project_size
-    df_site_prep = cost_category_df_entry('Site preparation',1,0,cost_site_prep_total,0)
+    df_site_prep = create_cost_entry_df('Site preparation',1,0,cost_site_prep_total,0)
 
     return df_site_prep
 
@@ -493,14 +485,14 @@ def foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_me
 
     df_fou_inv['Job Quantity'] = cooling_pad_area_sqft
     df_fou_inv['Labor Hours'] = df_utility.loc['Foundation for inverters and coolers','Labor Hours']
-    df_fou_inv['Material Cost Per Unit'] = material_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
-    df_fou_inv['Equipment Cost Per Unit'] = equipment_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
+    df_fou_inv['Material Cost Per Unit'] = calculate_material_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
+    df_fou_inv['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
     
     return df_fou_inv
 def pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,config,pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_name,pipe_DN,pipe_schedule,pipe_length):
 
 
-    feet_to_meter = 0.3048
+    q
     shop_field_handling_hours_per_meter = (pipe_labor_hours.loc[pipe_DN,'Shop handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Shop handling SS additive']\
                                        + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive'])/feet_to_meter
 
@@ -585,8 +577,8 @@ def trenches(df_utility,project_size, df_inputs, df_plant_measurements, plant_la
 
     df_trenches['Job Quantity']=cable_trench_length_ft + cooling_pad_pipe_trench_length_ft + h2_delivery_pipe_trench_length_ft+ FCB_pipe_trench_length_ft
     df_trenches['Labor Hours'] = df_utility.loc['Trenches','Labor Hours']
-    df_trenches['Material Cost Per Unit'] = material_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
-    df_trenches['Equipment Cost Per Unit'] = equipment_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
+    df_trenches['Material Cost Per Unit'] = calculate_material_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
+    df_trenches['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Trenches', df_state, df_utility, state)*hist_cost_index
     
     return df_trenches
 
@@ -658,7 +650,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
     bos_quantities_coolingpad = pd.read_csv('input_data/labor_hours/bos_quantities_coolingpad.csv',index_col=0)
 
     pipe_labor_hours_per_m = {}
-    df_piping = cost_category_df_entry([],[],[],[],[])
+    df_piping = create_cost_entry_df([],[],[],[],[])
     for pipe_name in pipe_names:
         bos_quantities_FCB_pipe = bos_quantities_FCB.loc[bos_quantities_FCB['Cost category']==pipe_name]
         bos_quantities_coolingpad_pipe = bos_quantities_coolingpad.loc[bos_quantities_coolingpad['Cost category']==pipe_name]
@@ -666,7 +658,7 @@ def piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layou
         pipe_labor_hours_per_m[pipe_name] = bop.pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,config,\
             pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_name,pipe_dn[pipe_name],pipe_schedule[pipe_name],pipe_lengths_m[pipe_name])
 
-        pipe_df_pipe = cost_category_df_entry(pipe_name,pipe_lengths_m[pipe_name],pipe_labor_hours_per_m[pipe_name],pipe_cost_per_m[pipe_name],equipment_bare_cost(pipe_name, df_state, df_utility, state)*hist_cost_index)
+        pipe_df_pipe = create_cost_entry_df(pipe_name,pipe_lengths_m[pipe_name],pipe_labor_hours_per_m[pipe_name],pipe_cost_per_m[pipe_name],calculate_equipment_bare_cost(pipe_name, df_state, df_utility, state)*hist_cost_index)
         df_piping = pd.concat([df_piping,pipe_df_pipe])
     
     return df_piping,pipe_dn,pipe_schedule,pipe_lengths_m,pipe_cost_per_m
@@ -694,7 +686,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
     material_costs_valve_fitting_instr = {}
     labor_hours_valve_fitting_instr = {}
     pipe_size_dict = {}
-    df_valves_fittings_instr = cost_category_df_entry([],[],[],[],[])
+    df_valves_fittings_instr = create_cost_entry_df([],[],[],[],[])
     for cost_category in bos_cost_categories_pipe_sizes_FCB.index.tolist():
         []
         pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
@@ -713,7 +705,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
             *labor_hours.loc[pipe_DN[pipe_size],fcb_task_category]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],fcb_task_category])
 
         labor_hours_valve_fitting_instr[cost_category] = fcb_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)#labor_hours.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']])
-        df_vfi = cost_category_df_entry(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
+        df_vfi = create_cost_entry_df(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
     for cost_category in bos_cost_categories_pipe_sizes_coolingpad.index.tolist():
@@ -732,7 +724,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
             *labor_hours.loc[pipe_DN[pipe_size],coolingpad_task_category]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],coolingpad_task_category])
 
         labor_hours_valve_fitting_instr[cost_category] = coolingpad_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)#labor_hours.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']])
-        df_vfi = cost_category_df_entry(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
+        df_vfi = create_cost_entry_df(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
     return df_valves_fittings_instr,pipe_size_dict
@@ -741,7 +733,7 @@ def valves_fittings_instr(df_plant_measurements,equipment_ratings,plant_layout_p
 
 def conduit_wiring(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
         
-    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = bop.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = bop.compute_cable_sizing_and_costs(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
 
     cabling_lengths = {}
     cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
@@ -765,56 +757,56 @@ def conduit_wiring(df_plant_measurements, plant_layout_params, project_size,equi
     df_FCB_cabling_dc_small['Job Quantity'] = cabling_lengths['DC Small'] # meters
     df_FCB_cabling_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC cabling (small)', 'Labor Hours']
     df_FCB_cabling_dc_small['Material Cost Per Unit'] = cost_conductors_per_m['DC Small']
-    df_FCB_cabling_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC cabling (small)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_cabling_dc_small['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC cabling (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC medium cables
     df_FCB_cabling_dc_medium = pd.DataFrame(index=['Fuel cell building DC cabling (medium)'])
     df_FCB_cabling_dc_medium['Job Quantity'] = cabling_lengths['DC Medium'] # meters
     df_FCB_cabling_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC cabling (medium)', 'Labor Hours']
     df_FCB_cabling_dc_medium['Material Cost Per Unit'] = cost_conductors_per_m['DC Medium']
-    df_FCB_cabling_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC cabling (medium)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_cabling_dc_medium['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC cabling (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC small cables
     df_FCB_cabling_ac_small = pd.DataFrame(index=['Fuel cell building AC cabling (small)'])
     df_FCB_cabling_ac_small['Job Quantity'] = cabling_lengths['AC Small'] # meters
     df_FCB_cabling_ac_small['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (small)', 'Labor Hours']
     df_FCB_cabling_ac_small['Material Cost Per Unit'] = cost_conductors_per_m['AC Small']
-    df_FCB_cabling_ac_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC cabling (small)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_cabling_ac_small['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building AC cabling (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC medium cables
     df_FCB_cabling_ac_medium = pd.DataFrame(index=['Fuel cell building AC cabling (medium)'])
     df_FCB_cabling_ac_medium['Job Quantity'] = cabling_lengths['AC Medium'] # meters
     df_FCB_cabling_ac_medium['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (medium)', 'Labor Hours']
     df_FCB_cabling_ac_medium['Material Cost Per Unit'] = cost_conductors_per_m['AC Medium']
-    df_FCB_cabling_ac_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC cabling (medium)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_cabling_ac_medium['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building AC cabling (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC large cables
     df_FCB_cabling_ac_large = pd.DataFrame(index=['Fuel cell building AC cabling (large)'])
     df_FCB_cabling_ac_large['Job Quantity'] = cabling_lengths['AC Large'] # meters
     df_FCB_cabling_ac_large['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (large)', 'Labor Hours']
     df_FCB_cabling_ac_large['Material Cost Per Unit'] = cost_conductors_per_m['AC Large']
-    df_FCB_cabling_ac_large['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC cabling (large)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_cabling_ac_large['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building AC cabling (large)', df_state, df_utility, state)*hist_cost_index
 
     # Bulk cabling between FCB and inverterpad and between inverterpad and substation. Weighted average cost
     df_AC_cabling_FCB_substation = pd.DataFrame(index=['FCB-substation bulk cabling'])
     df_AC_cabling_FCB_substation['Job Quantity'] = 8 # meters
     df_AC_cabling_FCB_substation['Labor Hours'] = df_utility.loc['FCB-substation bulk cabling', 'Labor Hours']
     df_AC_cabling_FCB_substation['Material Cost Per Unit'] = cost_conductors_per_m['AC Large']
-    df_AC_cabling_FCB_substation['Equipment Cost Per Unit'] = equipment_bare_cost('FCB-substation bulk cabling', df_state, df_utility, state)*hist_cost_index
+    df_AC_cabling_FCB_substation['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('FCB-substation bulk cabling', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC small conduit
     df_FCB_conduit_dc_small = pd.DataFrame(index=['Fuel cell building DC conduit (small)'])
     df_FCB_conduit_dc_small['Job Quantity'] = conduit_lengths['DC Small'] # meters
     df_FCB_conduit_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC conduit (small)', 'Labor Hours']
     df_FCB_conduit_dc_small['Material Cost Per Unit'] = cost_conduit_per_m['DC Small']
-    df_FCB_conduit_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC conduit (small)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_conduit_dc_small['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC conduit (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC small conduit
     df_FCB_conduit_dc_medium = pd.DataFrame(index=['Fuel cell building DC conduit (medium)'])
     df_FCB_conduit_dc_medium['Job Quantity'] = conduit_lengths['DC Medium'] # meters
     df_FCB_conduit_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC conduit (medium)', 'Labor Hours']
     df_FCB_conduit_dc_medium['Material Cost Per Unit'] = cost_conduit_per_m['DC Medium']
-    df_FCB_conduit_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC conduit (medium)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_conduit_dc_medium['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC conduit (medium)', df_state, df_utility, state)*hist_cost_index
 
     df_cond_wire = pd.concat([df_FCB_cabling_dc_small,df_FCB_cabling_dc_medium,df_FCB_cabling_ac_small,df_FCB_cabling_ac_medium,df_FCB_cabling_ac_large,df_AC_cabling_FCB_substation,df_FCB_conduit_dc_small,df_FCB_conduit_dc_medium],axis=0)
     
@@ -824,7 +816,7 @@ def grounding_cable(df_plant_measurements, plant_layout_params, project_size,equ
     #df_ground = df_cond_wire#['Job Quantity']
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
-    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = bop.cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = bop.compute_cable_sizing_and_costs(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
 
     #groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter,df_cable_design
 
@@ -848,56 +840,56 @@ def grounding_cable(df_plant_measurements, plant_layout_params, project_size,equ
     df_FCB_grounding_dc_small['Job Quantity'] = ground_cabling_lengths['DC Small'] # meters
     df_FCB_grounding_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC grounding (small)', 'Labor Hours']
     df_FCB_grounding_dc_small['Material Cost Per Unit'] = ground_cost_conductors_per_m['DC Small']
-    df_FCB_grounding_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding (small)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_dc_small['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC grounding (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC medium cables
     df_FCB_grounding_dc_medium = pd.DataFrame(index=['Fuel cell building DC grounding (medium)'])
     df_FCB_grounding_dc_medium['Job Quantity'] = ground_cabling_lengths['DC Medium'] # meters
     df_FCB_grounding_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC cabling (medium)', 'Labor Hours']
     df_FCB_grounding_dc_medium['Material Cost Per Unit'] = ground_cost_conductors_per_m['DC Medium']
-    df_FCB_grounding_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding (medium)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_dc_medium['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC grounding (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC small cables
     df_FCB_grounding_ac_small = pd.DataFrame(index=['Fuel cell building AC grounding (small)'])
     df_FCB_grounding_ac_small['Job Quantity'] = ground_cabling_lengths['AC Small']  # meters
     df_FCB_grounding_ac_small['Labor Hours'] = df_utility.loc['Fuel cell building AC grounding (small)', 'Labor Hours']
     df_FCB_grounding_ac_small['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Small']
-    df_FCB_grounding_ac_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC grounding (small)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_ac_small['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building AC grounding (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC medium cables
     df_FCB_grounding_ac_medium = pd.DataFrame(index=['Fuel cell building AC grounding (medium)'])
     df_FCB_grounding_ac_medium['Job Quantity'] = ground_cabling_lengths['AC Medium'] # meters
     df_FCB_grounding_ac_medium['Labor Hours'] = df_utility.loc['Fuel cell building AC grounding (medium)', 'Labor Hours']
     df_FCB_grounding_ac_medium['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Medium']
-    df_FCB_grounding_ac_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC grounding (medium)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_ac_medium['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building AC grounding (medium)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building AC large cables
     df_FCB_grounding_ac_large = pd.DataFrame(index=['Fuel cell building AC grounding (large)'])
     df_FCB_grounding_ac_large['Job Quantity'] = ground_cabling_lengths['AC Large']  # meters
     df_FCB_grounding_ac_large['Labor Hours'] = df_utility.loc['Fuel cell building AC cabling (large)', 'Labor Hours']
     df_FCB_grounding_ac_large['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Large']
-    df_FCB_grounding_ac_large['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building AC grounding (large)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_ac_large['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building AC grounding (large)', df_state, df_utility, state)*hist_cost_index
 
     # Bulk cabling between FCB and inverterpad and between inverterpad and substation. Weighted average cost
     df_AC_grounding_FCB_substation = pd.DataFrame(index=['FCB-substation bulk grounding'])
     df_AC_grounding_FCB_substation['Job Quantity'] = 8 # meters
     df_AC_grounding_FCB_substation['Labor Hours'] = df_utility.loc['FCB-substation bulk grounding', 'Labor Hours']
     df_AC_grounding_FCB_substation['Material Cost Per Unit'] = ground_cost_conductors_per_m['AC Large']
-    df_AC_grounding_FCB_substation['Equipment Cost Per Unit'] = equipment_bare_cost('FCB-substation bulk grounding', df_state, df_utility, state)*hist_cost_index
+    df_AC_grounding_FCB_substation['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('FCB-substation bulk grounding', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC small ground conduit
     df_FCB_grounding_conduit_dc_small = pd.DataFrame(index=['Fuel cell building DC grounding conduit (small)'])
     df_FCB_grounding_conduit_dc_small['Job Quantity'] = ground_conduit_lengths['DC Small'] # meters
     df_FCB_grounding_conduit_dc_small['Labor Hours'] = df_utility.loc['Fuel cell building DC grounding conduit (small)', 'Labor Hours']
     df_FCB_grounding_conduit_dc_small['Material Cost Per Unit'] = ground_cost_conduit_per_m['DC Small']
-    df_FCB_grounding_conduit_dc_small['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding conduit (small)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_conduit_dc_small['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC grounding conduit (small)', df_state, df_utility, state)*hist_cost_index
 
     # Fuel cell building DC medium ground conduit
     df_FCB_grounding_conduit_dc_medium = pd.DataFrame(index=['Fuel cell building DC grounding conduit (medium)'])
     df_FCB_grounding_conduit_dc_medium['Job Quantity'] =ground_conduit_lengths['DC Medium'] # meters
     df_FCB_grounding_conduit_dc_medium['Labor Hours'] = df_utility.loc['Fuel cell building DC grounding conduit (medium)', 'Labor Hours']
     df_FCB_grounding_conduit_dc_medium['Material Cost Per Unit'] = ground_cost_conduit_per_m['DC Medium']
-    df_FCB_grounding_conduit_dc_medium['Equipment Cost Per Unit'] = equipment_bare_cost('Fuel cell building DC grounding conduit (medium)', df_state, df_utility, state)*hist_cost_index
+    df_FCB_grounding_conduit_dc_medium['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Fuel cell building DC grounding conduit (medium)', df_state, df_utility, state)*hist_cost_index
 
     #df_ground = pd.concat([df_FCB_grounding_dc_small,df_FCB_grounding_dc_medium,df_FCB_grounding_ac_small,df_FCB_grounding_ac_medium,df_FCB_grounding_ac_large,df_AC_grounding_FCB_substation],axis=0)
     df_ground = pd.concat([df_FCB_grounding_dc_small,df_FCB_grounding_dc_medium,df_FCB_grounding_conduit_dc_small,df_FCB_grounding_conduit_dc_medium],axis=0)
@@ -921,8 +913,8 @@ def junction_box(equipment_ratings, df_inputs, df_utility, df_state, state, hist
     # Need to make this calculation more intelligent
     df_junc['Job Quantity'] = num_stacks/12/12
     df_junc['Labor Hours'] = df_utility.loc['Junction/Combiner Boxes', 'Labor Hours']
-    df_junc['Material Cost Per Unit'] = material_bare_cost('Junction/Combiner Boxes', df_state, df_utility, state)*hist_cost_index*size_factor
-    df_junc['Equipment Cost Per Unit'] = equipment_bare_cost('Junction/Combiner Boxes', df_state, df_utility, state)*hist_cost_index
+    df_junc['Material Cost Per Unit'] = calculate_material_bare_cost('Junction/Combiner Boxes', df_state, df_utility, state)*hist_cost_index*size_factor
+    df_junc['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Junction/Combiner Boxes', df_state, df_utility, state)*hist_cost_index
     
     return df_junc
 
@@ -947,8 +939,8 @@ def inverter_house(equipment_ratings, df_inputs, df_utility, df_state, state, hi
     # Need to check this calculation in the future
     df_inv_house['Job Quantity'] = num_inverters
     df_inv_house['Labor Hours'] = df_utility.loc['Inverter House', 'Labor Hours']
-    df_inv_house['Material Cost Per Unit'] = material_bare_cost('Inverter House', df_state, df_utility, state)*hist_cost_index
-    df_inv_house['Equipment Cost Per Unit'] = equipment_bare_cost('Inverter House', df_state, df_utility, state)*hist_cost_index
+    df_inv_house['Material Cost Per Unit'] = calculate_material_bare_cost('Inverter House', df_state, df_utility, state)*hist_cost_index
+    df_inv_house['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Inverter House', df_state, df_utility, state)*hist_cost_index
     
     return df_inv_house
 
@@ -956,8 +948,8 @@ def onsite_transmission(df_inv_house, df_utility, df_state, state, hist_cost_ind
     df_onsite_trans = pd.DataFrame(index=['On-site Transmission'])
     df_onsite_trans['Job Quantity'] = df_inv_house.loc[df_inv_house.index[0],'Job Quantity']
     df_onsite_trans['Labor Hours'] = df_utility.loc['On-site Transmission', 'Labor Hours']
-    df_onsite_trans['Material Cost Per Unit'] = material_bare_cost('On-site Transmission', df_state, df_utility, state)*hist_cost_index
-    df_onsite_trans['Equipment Cost Per Unit'] = equipment_bare_cost('On-site Transmission', df_state, df_utility, state)*hist_cost_index
+    df_onsite_trans['Material Cost Per Unit'] = calculate_material_bare_cost('On-site Transmission', df_state, df_utility, state)*hist_cost_index
+    df_onsite_trans['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('On-site Transmission', df_state, df_utility, state)*hist_cost_index
     
     return df_onsite_trans
 
@@ -971,8 +963,8 @@ def pv_combining_switchgear(df_inputs, df_utility, df_state, state, hist_cost_in
         df_pvcs['Job Quantity'] = 1
     
     df_pvcs['Labor Hours'] = df_utility.loc['PV Combining Switchgear (PVCS)', 'Labor Hours']
-    df_pvcs['Material Cost Per Unit'] = material_bare_cost('PV Combining Switchgear (PVCS)', df_state, df_utility, state)*hist_cost_index
-    df_pvcs['Equipment Cost Per Unit'] = equipment_bare_cost('PV Combining Switchgear (PVCS)', df_state, df_utility, state)*hist_cost_index
+    df_pvcs['Material Cost Per Unit'] = calculate_material_bare_cost('PV Combining Switchgear (PVCS)', df_state, df_utility, state)*hist_cost_index
+    df_pvcs['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('PV Combining Switchgear (PVCS)', df_state, df_utility, state)*hist_cost_index
     
     return df_pvcs
 
@@ -1000,7 +992,7 @@ def onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_c
     #                                     substation_cost_factor* \
     #                                     float(df_state.loc[state, ('Location Factor', 'Material')])/100
     
-    df_onsite_subs['Equipment Cost Per Unit'] = equipment_bare_cost('On-site transformer & Substation', df_state, df_utility, state)*hist_cost_index
+    df_onsite_subs['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('On-site transformer & Substation', df_state, df_utility, state)*hist_cost_index
     
     return df_onsite_subs
 
@@ -1025,8 +1017,8 @@ def site_prep_transmission(df_inputs, df_utility, df_state, state, hist_cost_ind
         df_site_prep_trans['Job Quantity']=0*transmission_len/5
         
     df_site_prep_trans['Labor Hours'] = df_utility.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Labor Hours']
-    df_site_prep_trans['Material Cost Per Unit'] = material_bare_cost('Site Preparation (Clearing and Grubbing) Transmission', df_state, df_utility, state)*hist_cost_index
-    df_site_prep_trans['Equipment Cost Per Unit'] = equipment_bare_cost('Site Preparation (Clearing and Grubbing) Transmission', df_state, df_utility, state)*hist_cost_index
+    df_site_prep_trans['Material Cost Per Unit'] = calculate_material_bare_cost('Site Preparation (Clearing and Grubbing) Transmission', df_state, df_utility, state)*hist_cost_index
+    df_site_prep_trans['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Site Preparation (Clearing and Grubbing) Transmission', df_state, df_utility, state)*hist_cost_index
     
     # print("transmission length", transmission_len)
     
@@ -1087,8 +1079,8 @@ def conductor_cable_transmission(transmission_len, df_inputs, df_utility, transm
         df_cond_trans['Job Quantity']=0*transmission_len/5
     
     df_cond_trans['Labor Hours'] = df_utility.loc['Conductor and Cable Transmission', 'Labor Hours']
-    df_cond_trans['Material Cost Per Unit'] = material_bare_cost('Conductor and Cable Transmission', df_state, df_utility, state)*hist_cost_index
-    df_cond_trans['Equipment Cost Per Unit'] = equipment_bare_cost('Conductor and Cable Transmission', df_state, df_utility, state)*hist_cost_index
+    df_cond_trans['Material Cost Per Unit'] = calculate_material_bare_cost('Conductor and Cable Transmission', df_state, df_utility, state)*hist_cost_index
+    df_cond_trans['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Conductor and Cable Transmission', df_state, df_utility, state)*hist_cost_index
     
     return df_cond_trans
 
@@ -1112,8 +1104,8 @@ def site_prep_distribution(transmission_len, df_inputs, df_utility, transmission
         df_site_prep_dist['Job Quantity']=0*transmission_len/5
     
     df_site_prep_dist['Labor Hours'] = df_utility.loc['Site Preparation (Clearing and Grubbing) Distribution', 'Labor Hours']
-    df_site_prep_dist['Material Cost Per Unit'] = material_bare_cost('Site Preparation (Clearing and Grubbing) Distribution', df_state, df_utility, state)*hist_cost_index
-    df_site_prep_dist['Equipment Cost Per Unit'] = equipment_bare_cost('Site Preparation (Clearing and Grubbing) Distribution', df_state, df_utility, state)*hist_cost_index
+    df_site_prep_dist['Material Cost Per Unit'] = calculate_material_bare_cost('Site Preparation (Clearing and Grubbing) Distribution', df_state, df_utility, state)*hist_cost_index
+    df_site_prep_dist['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Site Preparation (Clearing and Grubbing) Distribution', df_state, df_utility, state)*hist_cost_index
     
     return df_site_prep_dist
 
@@ -1167,8 +1159,8 @@ def conductor_cable_distribution(transmission_len, df_inputs, df_utility, transm
         df_cond_dist['Job Quantity']=0*transmission_len/5
     
     df_cond_dist['Labor Hours'] = df_utility.loc['Conductor and Cable Distribution', 'Labor Hours']
-    df_cond_dist['Material Cost Per Unit'] = material_bare_cost('Conductor and Cable Distribution', df_state, df_utility, state)*hist_cost_index
-    df_cond_dist['Equipment Cost Per Unit'] = equipment_bare_cost('Conductor and Cable Distribution', df_state, df_utility, state)*hist_cost_index
+    df_cond_dist['Material Cost Per Unit'] = calculate_material_bare_cost('Conductor and Cable Distribution', df_state, df_utility, state)*hist_cost_index
+    df_cond_dist['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Conductor and Cable Distribution', df_state, df_utility, state)*hist_cost_index
     
     return df_cond_dist
 
@@ -1190,8 +1182,8 @@ def interconnection_fee(df_inputs, df_utility, df_state, state, other_inflation,
     # intercon_cost_factor = stat.mean([df_inputs.loc['Interconnection Fee Factor', A], df_inputs.loc['Interconnection Fee Factor', B], df_inputs.loc['Interconnection Fee Factor', C]])
     intercon_cost_factor = df_inputs.loc['Interconnection Fee Factor', D]
     
-    df_intercon_fee['Material Cost Per Unit'] = 0#material_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation*poi*df_inputs.loc['Interconnection Fee Factor', D] \
+    df_intercon_fee['Material Cost Per Unit'] = 0#calculate_material_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation*poi*df_inputs.loc['Interconnection Fee Factor', D] \
                                             #*stat.mean([float(df_inputs.loc['Interconnection Fee Factor', A]), float(df_inputs.loc['Interconnection Fee Factor', B]), float(df_inputs.loc['Interconnection Fee Factor', C])])
     
-    df_intercon_fee['Equipment Cost Per Unit'] = 0#equipment_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation
+    df_intercon_fee['Equipment Cost Per Unit'] = 0#calculate_equipment_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation
     return df_intercon_fee

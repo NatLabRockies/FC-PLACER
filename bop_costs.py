@@ -1,6 +1,4 @@
 # -*- coding: utf-8 -*-
-
-
 import numpy as np
 import pandas as pd
 import math
@@ -8,7 +6,7 @@ import labor_cost_functions as lcf
 from scipy.optimize import fsolve
 
 
-def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurements,plant_layout_params):
+def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
 
     # Cable ampacity
     cable_info_dir = 'input_data/'
@@ -41,7 +39,7 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     # https://www.wireandcableyourway.com/type-mv-105-epr-pvc-power-cable-shielded-25-35kv-sold-by-the-foot
     cable_costs_medvoltage = pd.read_csv(cable_info_dir+'wacyw_prices_medvoltage_interpolated.csv',index_col = None,header=0)
     cable_costs_medvoltage = cable_costs_medvoltage.set_index('Size AWG or kcmil')
-    cable_costs_medvoltage = cable_costs_medvoltage[['OD [in]',material_MV]]
+    cable_costs_medvoltage = cable_costs_medvoltage[[material_MV+' OD [in]',material_MV+' price']]
     cable_costs_medvoltage = cable_costs_medvoltage.dropna()
     max_gauge_price_medvoltage = cable_costs_medvoltage.index.tolist()[-1]
     ampacity_max_gauge_price_medvoltage = ampacity_amps_mv.loc[max_gauge_price_medvoltage]
@@ -100,6 +98,7 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
 
     else:
         min_cable_gauge_medium = max_gauge_price_lowvoltage
+        # BUG here:
         num_conductors_dc_medium = math.ceil(current_dc_medium_cable_ADC/ampacity_amps_lv.loc[min_cable_gauge_medium])
 
     # Cable gauge for reporting out
@@ -226,9 +225,9 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     number_of_cables['AC Large'] = num_conductors_ac_large
 
     # Costs for AC cables
-    cost_conductor_AC_small_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper']*3.28084
-    cost_conductor_AC_medium_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper']*3.28084
-    cost_conductor_AC_large_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper']*3.28084
+    cost_conductor_AC_small_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper price']*3.28084
+    cost_conductor_AC_medium_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper price']*3.28084
+    cost_conductor_AC_large_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper price']*3.28084
 
     cost_allconductors_AC_small_per_meter = num_conductors_ac_small*cost_conductor_AC_small_per_meter
     cost_allconductors_AC_medium_per_meter = num_conductors_ac_med*cost_conductor_AC_medium_per_meter
@@ -238,14 +237,143 @@ def cable_size_cost_analysis(project_size,equipment_ratings,df_plant_measurement
     cost_conductors_per_m['AC Medium'] = cost_allconductors_AC_medium_per_meter
     cost_conductors_per_m['AC Large'] = cost_allconductors_AC_large_per_meter
 
-    #df_cable_design = pd.DataFrame.from_dict([cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m]).T.rename(columns = {0:'Cable gauge',1:'Number of cables',2:'Conduit trade size (inch)',3:'Number of conduit runs',4:'Total conductor cost ($/m)',5:'Total conduit cost ($/m)'})
-    #df_pipe_design = pd.DataFrame.from_dict([pipe_DN,pipe_schedule,pipe_lengths_m]).T.rename(columns = {0:'Pipe DN',1:'Pipe schedule',2:'Pipe length (m)'})
+    return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
+def compute_cable_sizing_and_costs(
+    equipment_ratings,
+    layout_params,
+    data_dir='input_data/',
+    material_lv='Aluminum',
+    temp_lv='90 deg C',
+    material_mv='Copper',
+    temp_mv='90 deg C',
+    fuelcell_stack_VDC_min = 500,
+    fuelcell_stack_VDC_max = 750,
+    inverter_stack_VDC_max = 1500,
+    inverter_AC_output_power_MVA = 2.98,
+    efficiency_inverter_mvt_system = 0.976,
+    inverter_max_current_ADC = 3700,
+    mvt_VAC = 34500):
 
-    []
+    def load_ampacity_table(path, material, temperature):
+        df = pd.read_csv(path,index_col = None,header = 0)
+        df = df.set_index('Size AWG or kcmil')
+        material_temp = material + ' ' + temperature
+        df = df.loc[:,material_temp]
+        return df
+
+    def load_cable_prices(path, material):
+        df = pd.read_csv(path,index_col = None,header = 0)
+        df = df.set_index('Size AWG or kcmil')
+        df = df[[material+' OD [in]',material+' price']]
+        df = df.dropna()
+        return df
+    
+    def load_conduit_data(path):
+        df = pd.read_csv(path,index_col = None,header = 0)
+        return df.set_index('Trade Size')
+
+    def select_cable_size(current, ampacity_table):
+        for size in ampacity_table.index:
+            if ampacity_table.loc[size] > current:
+                return size, 1
+        max_size = ampacity_table.index[-1]
+        return max_size, math.ceil(current / ampacity_table[max_size])
+
+    def compute_conductor_cost(prices, gauge, count):
+        return count * prices.loc[gauge][1] * 3.28084
+
+    def select_conduit(conduit_data, prices, gauge, conductor_count):
+        diameter = prices.loc[gauge][0]
+        bundle_diameter = compute_bundle_diameter(diameter, conductor_count)
+        for size in conduit_data.index:
+            if conduit_data.loc[size]['Inside diameter [in]'] >= bundle_diameter:
+                cost = conduit_data.loc[size]['Liquatite galvanized steel'] * 3.28084
+                return {'trade_size': size, 'count': math.ceil(conductor_count / 3), 'cost_per_m': cost}
+        return {'trade_size': 'Unknown', 'count': 0, 'cost_per_m': 0}
+
+    def compute_bundle_diameter(diameter, count):
+        if count == 1:
+            return diameter
+        elif count == 2:
+            return 2 * diameter
+        else:
+            return (4/3 * math.sin(math.radians(60)) + 1) * diameter
+
+    ampacity_lv = load_ampacity_table(data_dir + 'nec70_ampacities_lowvoltage.csv', material_lv, temp_lv)
+    ampacity_mv = load_ampacity_table(data_dir + 'nec70_ampacities_medvoltage_limited.csv', material_mv, temp_mv)
+    prices_lv = load_cable_prices(data_dir + 'wacyw_prices_lowvoltage_solarPVwire.csv', material_lv)
+    prices_mv = load_cable_prices(data_dir + 'wacyw_prices_medvoltage_interpolated.csv', material_mv)
+    conduit_data = load_conduit_data(data_dir + 'grainger_conduit_sizes_prices.csv')
+
+
+    fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
+    num_stacks_in_series = np.floor(inverter_stack_VDC_max/fuelcell_stack_VDC_max)
+    voltage_system_DC = num_stacks_in_series*fuelcell_stack_VDC_min
+
+    inverter_DC_input_power_MVA = inverter_AC_output_power_MVA/efficiency_inverter_mvt_system
+    inverter_current_ADC= min(inverter_DC_input_power_MVA*1e6/voltage_system_DC,inverter_max_current_ADC)
+
+    mvt_current_AAC = inverter_current_ADC*voltage_system_DC*efficiency_inverter_mvt_system/mvt_VAC # Need to check this against max AC current specs for mvt product pages
+    current_ac_medium_cable_AAC = 2 * layout_params['fuelCellBuilding']['pod_grid'][1] * mvt_current_AAC
+    current_ac_large_cable_AAC = math.ceil(layout_params['fuelCellBuilding']['pod_grid'][0] / 2) * current_ac_medium_cable_AAC
+    max_num_stacks_per_inverter = np.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
+    stacks_per_inverter = layout_params['leftPod']['grid'][0]*layout_params['leftPod']['grid'][1]*layout_params['leftPod']['grid'][2]
+    if stacks_per_inverter > max_num_stacks_per_inverter:
+        print('WARNING: Number of stacks per inverter exceeds limit')
+
+    current_dc_small_cable_ADC = num_stacks_in_series*fuelcell_stack_power_kW*1000/voltage_system_DC
+    current_dc_medium_cable_ADC = stacks_per_inverter*fuelcell_stack_power_kW*1000/voltage_system_DC
+
+    dc_gauge_small, dc_count_small = select_cable_size(current_dc_small_cable_ADC, ampacity_lv)
+    dc_gauge_medium, dc_count_medium = select_cable_size(current_dc_medium_cable_ADC, ampacity_mv)
+    ac_gauge_small, ac_count_small = select_cable_size(mvt_current_AAC, ampacity_mv)
+    ac_gauge_medium, ac_count_medium = select_cable_size(current_ac_medium_cable_AAC, ampacity_mv)
+    ac_gauge_large, ac_count_large = select_cable_size(current_ac_large_cable_AAC, ampacity_mv)
+
+    cost_conductor_DC_small_per_meter = compute_conductor_cost(prices_lv, dc_gauge_small, dc_count_small),
+    cost_conductor_DC_medium_per_meter = compute_conductor_cost(prices_lv, dc_gauge_medium, dc_count_medium)
+    cost_conductor_AC_small_per_meter = compute_conductor_cost(prices_mv, ac_gauge_small, ac_count_small)
+    cost_conductor_AC_medium_per_meter = compute_conductor_cost(prices_mv, ac_gauge_medium, ac_count_medium)
+    cost_conductor_AC_large_per_meter = compute_conductor_cost(prices_mv, ac_gauge_large, ac_count_large)
+
+
+    cable_gauge = {
+            'DC Small': dc_gauge_small,
+            'DC Medium': dc_gauge_medium,
+            'AC Small': ac_gauge_small,
+            'AC Medium': ac_gauge_medium,
+            'AC Large': ac_gauge_large,
+        }
+
+    number_of_cables = {
+            'DC Small': dc_count_small,
+            'DC Medium': dc_count_medium,
+            'AC Small': ac_count_small,
+            'AC Medium': ac_count_medium,
+            'AC Large': ac_count_large,
+        }
+    
+    conduit_info = {
+        'DC Small': select_conduit(conduit_data, prices_lv, dc_gauge_small, dc_count_small),
+        'DC Medium': select_conduit(conduit_data, prices_lv, dc_gauge_medium, dc_count_medium)
+    }
+    conduit_trade_size = {k: v['trade_size'] for k, v in conduit_info.items()}
+    number_of_conduit = {k: v['count'] for k, v in conduit_info.items()}
+    cost_conduit_per_m = {k: v['cost_per_m'] for k, v in conduit_info.items()}
+
+    cost_conductors_per_m = {
+        'DC Small': cost_conductor_DC_small_per_meter,
+        'DC Medium': cost_conductor_DC_medium_per_meter,
+        'AC Small': cost_conductor_AC_small_per_meter,
+        'AC Medium': cost_conductor_AC_medium_per_meter,
+        'AC Large': cost_conductor_AC_large_per_meter,
+        
+    }
+    
 
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
-
+    
 def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_cost_index, year, steel_inflation, df_plant_measurements,equipment_ratings,plant_layout_params,config,stack_efficiency_LHV):
     
     # Things to include
@@ -258,7 +386,7 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     # Piping for cooling pad
     # Pipes and cables in between buildings
 
-    df_fuelcellbuilding = lcf.fuelcellbuilding(df_plant_measurements,equipment_ratings,plant_layout_params,config)
+    df_fuelcellbuilding = lcf.calculate_fuelcellbuilding_costs(df_plant_measurements,equipment_ratings,plant_layout_params,config)
     df_fou_inv_cooling = lcf.foundation_inverter_cooling(df_utility, project_size, df_inputs, df_plant_measurements, df_state, hist_cost_index, state)
     df_trenches = lcf.trenches(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params, df_state, hist_cost_index, state)
     df_piping,pipe_DN,pipe_schedule,pipe_lengths_m,pipe_costs_per_m = lcf.piping(df_utility,project_size, df_inputs, df_plant_measurements,plant_layout_params,config, df_state, hist_cost_index, state,stack_efficiency_LHV)
@@ -281,11 +409,10 @@ def get_structural_bos(df_utility,project_size,df_inputs, df_state, state, hist_
     df_vfi_foroutput = pd.concat([df_vfi_foroutput,df_vfi_pipe_dn],axis = 1)
     
     # Site prep costs - commenting out for now while we use high-level estimate
-    df_pre_sur = lcf.preconstruction_surveys(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
-    df_sec_fen = lcf.security_fencing(df_utility, df_pre_sur, df_state, hist_cost_index, state)
-    df_om_build = lcf.om_building(df_utility, df_state, hist_cost_index, state,project_size)
-    df_site_prep = lcf.site_prep_NETL(project_size)
-
+    df_pre_sur = lcf.generate_preconstruction_survey_costs(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index)
+    df_sec_fen = lcf.generate_security_fencing_costs(df_utility, df_pre_sur, df_state, hist_cost_index, state)
+    df_om_build = lcf.calculate_om_building_costs(df_utility, df_state, hist_cost_index, state,project_size)
+    df_site_prep = lcf.calculate_site_prep_NETL_cost(project_size)
 
 
         
@@ -330,7 +457,7 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     df_onsite_trans = lcf.onsite_transmission(df_inv_house, df_utility, df_state, state, hist_cost_index)
     df_pvcs = lcf.pv_combining_switchgear(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
     df_onsite_subs = lcf.onsite_transformer_substation(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor)
-    df_instr_control = lcf.instrumentation_and_control(project_size)
+    df_instr_control = lcf.calculate_instrumentation_and_control_cost(project_size)
     
     df_list = [
             df_cond_wire,
@@ -351,7 +478,6 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     # print("Project Size", project_size, "\n", "Electrical Cost", df_electrical_bos['Material Cost'])
     
     return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
-
 
 def get_diameter_of_pipe(L:float,m_dot:float,p_inlet:float,p_outlet:float):
     '''
@@ -961,43 +1087,4 @@ def coolant_steel_pipeline_cost_analysis(project_size,df_plant_measurements,plan
 
     return pipe_dn,schedule_minviable,cost_per_meter
 
-def pipe_labor_cost(project_size,df_plant_measurements,plant_layout_params,config,pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_name,pipe_DN,pipe_schedule,pipe_length):
-
-
-    feet_to_meter = 0.3048
-    shop_field_handling_hours_per_meter = (pipe_labor_hours.loc[pipe_DN,'Shop handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Shop handling SS additive']\
-                                       + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive'])/feet_to_meter
-
-
-    number_of_rows = plant_layout_params['fuelCellBuilding']['pod_grid'][0]
-    number_of_pods = plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]
-    number_of_stacks_per_pod = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
-    number_of_stacks = number_of_pods*number_of_stacks_per_pod
-    
-
-    fcb_bos_total_labor_hours_pipe = 0
-    for fcb_cost_category in bos_quantities_FCB_pipe.index.tolist():
-        []
-        fcb_bos_total_labor_hours_pipe = fcb_bos_total_labor_hours_pipe + \
-            (bos_quantities_FCB_pipe.loc[fcb_cost_category,'Number per stack']*number_of_stacks+bos_quantities_FCB_pipe.loc[fcb_cost_category,'Number per pod']*number_of_pods + bos_quantities_FCB_pipe.loc[fcb_cost_category,'Number per row']*number_of_rows)\
-                * pipe_labor_hours.loc[pipe_DN,fcb_cost_category]*(1+pipe_labor_hours_material_additives.loc[pipe_DN,fcb_cost_category])
-
-    fcb_bos_total_labor_hours_pipe_per_meter = fcb_bos_total_labor_hours_pipe/pipe_length
-
-
-    number_of_cooler_rows = plant_layout_params['coolingPad']['grid'][0]
-    number_of_coolers = number_of_cooler_rows*plant_layout_params['coolingPad']['grid'][1]
-    
-    coolingpad_bos_total_labor_hours_pipe = 0
-    for cp_cost_category in bos_quantities_coolingpad_pipe.index.tolist():
-        []
-        coolingpad_bos_total_labor_hours_pipe = coolingpad_bos_total_labor_hours_pipe +\
-            (bos_quantities_coolingpad_pipe.loc[cp_cost_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad_pipe.loc[cp_cost_category,'Number per row']*number_of_cooler_rows)\
-                *pipe_labor_hours.loc[pipe_DN,cp_cost_category]*(1+pipe_labor_hours_material_additives.loc[pipe_DN,cp_cost_category])
-
-    coolingpad_bos_total_labor_hours_per_meter = coolingpad_bos_total_labor_hours_pipe/pipe_length
-
-    pipe_total_labor_hours_per_meter = shop_field_handling_hours_per_meter + fcb_bos_total_labor_hours_pipe_per_meter + coolingpad_bos_total_labor_hours_per_meter
-
-    return pipe_total_labor_hours_per_meter
 

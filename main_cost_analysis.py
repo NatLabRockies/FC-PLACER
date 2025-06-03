@@ -15,8 +15,6 @@ import indirect_costs as ic
 import financials as fin
 import labor_cost_functions as lcf
 
-
-
 def batch_generator_kernel(arg_list):
     [timeframe,
      project_year,
@@ -113,7 +111,7 @@ def batch_generator_kernel(arg_list):
         #call retreive_datset and store all dataframes
 
         
-        dataset =lcf.get_local_datasets()
+        dataset =lcf.get_local_datasets(labor_data_year = 2021)
 
         cpi_data = dataset[0]
         spi_data = dataset[1]
@@ -140,9 +138,9 @@ def batch_generator_kernel(arg_list):
 
         #Global Variables
         year = df_inputs.loc['Year', A]
-        inflation = fin.get_inflation(df_cpi, year)
-        hist_cost_index = fin.get_hist_cost_index(year,df_hist_cost)
-        labor_inflation = fin.get_labor_inflation(year, labor_data_year, df_cpi)
+        inflation = fin.calculate_inflation(df_cpi, year)
+        hist_cost_index = fin.calculate_hist_cost_index(year,df_hist_cost)
+        labor_inflation = fin.calculate_labor_inflation(year, labor_data_year, df_cpi)
 
         spi_lastyr = df_steel_price.loc[year,'spi']
         steel_inflation = spi_lastyr/df_steel_price.loc[2012,'spi']
@@ -168,9 +166,9 @@ def batch_generator_kernel(arg_list):
 
         # Create dataframe for key equipment costs
         df_equipment_costs_total = pd.DataFrame(columns=[state])
-        df_equipment_costs_total.loc['Fuel cell stacks',state]=pec.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')*project_size
-        df_equipment_costs_total.loc['Inverter/MVT',state]=pec.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter/MVT')*project_size
-        df_equipment_costs_total.loc['Cooling',state]=pec.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')*project_size
+        df_equipment_costs_total.loc['Fuel cell stacks',state]=pec.calculate_equipment_cost_per_kW(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')*project_size
+        df_equipment_costs_total.loc['Inverter/MVT',state]=pec.calculate_equipment_cost_per_kW(equipment_ratings,df_equipment_costs,project_size,'Inverter/MVT')*project_size
+        df_equipment_costs_total.loc['Cooling',state]=pec.calculate_equipment_cost_per_kW(equipment_ratings,df_equipment_costs,project_size,'Cooling')*project_size
         df_equipment_costs_total = df_equipment_costs_total.rename_axis('Equipment Costs')
         df_equipment_costs_total.loc['Total',state] = df_equipment_costs_total[state].sum()
 
@@ -179,13 +177,13 @@ def batch_generator_kernel(arg_list):
 
 
         #Get fuel cell stack cost into final table
-        df_final.loc['Fuel cell stack cost',state] =pec.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')
+        df_final.loc['Fuel cell stack cost',state] =pec.calculate_equipment_cost_per_kW(equipment_ratings,df_equipment_costs,project_size,'Fuel cell stack')
 
         # Get inverter cost into final table
-        df_final.loc['Inverter/MVT cost',state] = pec.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Inverter/MVT')
+        df_final.loc['Inverter/MVT cost',state] = pec.calculate_equipment_cost_per_kW(equipment_ratings,df_equipment_costs,project_size,'Inverter/MVT')
 
         # Get cooling cost into final table
-        df_final.loc['Cooling cost',state] = pec.get_equipment_cost(equipment_ratings,df_equipment_costs,project_size,'Cooling')
+        df_final.loc['Cooling cost',state] = pec.calculate_equipment_cost_per_kW(equipment_ratings,df_equipment_costs,project_size,'Cooling')
 
         # Structural BOS
         df_final.loc['Structural BOS',state], df_structural_bos,df_pipe_design,df_valves_fittings_instr =bop.get_structural_bos(df_utility,project_size, df_inputs, df_state, state, hist_cost_index, year, steel_inflation,df_plant_measurements,equipment_ratings,plant_layout_params,config,fuelcell_stack_efficiency_ratedpower_EOL_LHV)
@@ -194,12 +192,12 @@ def batch_generator_kernel(arg_list):
         df_final.loc['Electrical BOS',state], df_electrical_bos,df_cable_design,df_ground_cable_design = bop.get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size,df_plant_measurements,plant_layout_params)
 
         #Get Install Labor & Equipment into final table
-        df_final.loc['Install Labor & Equipment',state], df_install, df_wage = lcf.get_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table)
+        df_final.loc['Install Labor & Equipment',state], df_install, df_wage = lcf.calculate_install_cost(df_electrical_bos, df_structural_bos, df_utility, df_labor, df_labor_weight, df_state, state, project_size, df_inputs, df_labor_table)
 
         bare_erected_cost_perkW = df_final.loc['Fuel cell stack cost',state] + df_final.loc['Inverter/MVT cost',state] + df_final.loc['Cooling cost',state] + df_final.loc['Structural BOS',state] + df_final.loc['Electrical BOS',state] + df_final.loc['Install Labor & Equipment',state]
 
         #Get EPC Overhead Cost into final table
-        dummy1, df_total_installed_cost, df_bare_cost, trans_dist_list =lcf.get_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation, hist_cost_index, project_size, poi, df_labor_weight, df_wage, df_epc, df_trans)
+        dummy1, df_total_installed_cost, df_bare_cost, trans_dist_list =lcf.calculate_oh_p_cost(df_inputs, df_install, df_utility, df_state, state, inflation, hist_cost_index, project_size, poi, df_labor_weight, df_wage, df_epc, df_trans)
         df_EPC_cost, EPC_cost_per_kW = ic.get_total_EPC_cost(df_EPC_perc, df_bare_cost, project_size)
         df_final.loc['EPC Costs',state] = EPC_cost_per_kW
     

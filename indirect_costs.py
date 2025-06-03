@@ -85,15 +85,6 @@ def get_total_cost(df_final, state):
     
     return total_cost
 
-def cost_category_df_entry(cost_category_name,job_quantity,labor_hours,material_cost,equipment_cost):
-    df_out = pd.DataFrame(index=[cost_category_name])
-    df_out['Job Quantity']=job_quantity
-    df_out['Labor Hours'] = labor_hours
-    df_out['Material Cost Per Unit'] = material_cost
-    df_out['Equipment Cost Per Unit'] = equipment_cost
-
-    return df_out
-
 
 def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_electrical_bos,df_indirect_costs,df_final):
     df_equipment_costs = df_equipment_costs.rename(columns = {'United States':'Total Cost ($)'})
