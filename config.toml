@@ -1,4 +1,5 @@
 title = "Hydrogen Fuel Stack Configuration"
+scenario_kW = 100000
 
 [general]
     [general.road]

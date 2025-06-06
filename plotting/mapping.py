@@ -1,9 +1,14 @@
 # import geometry
+# from ..helpers import conversions
+from . import geometry
 import geopandas as gpd
 import math
 import pandas as pd
 import shapely
 
+def xymm2sqm(dims_mm):
+    """Converts to x,y dimensions in mm to square meters"""
+    return float(dims_mm[0] * dims_mm[1]) / 1000000
 
 def makePod(config, alignment): 
     """
@@ -72,7 +77,7 @@ def makePod(config, alignment):
         # right-oriented pods start witht he inverter-transformer and don't need an offset for it
         offsetX = 0
         
-    pod['geometry']['inverterTransformers'] = gpd.GeoSeries([shapely.box(offsetX, (sizeInvTransY+invTransOffsetY), (sizeInvTransX+offsetX), invTransOffsetY)])
+    pod['geometry']['inverterTransformers'] = gpd.GeoSeries([shapely.box(offsetX, (sizeInvTransY + invTransOffsetY), (sizeInvTransX + offsetX), invTransOffsetY)])
 
     rackGeo = []
     # add all the fuel stacks
@@ -97,7 +102,7 @@ def makePod(config, alignment):
             offsetY =   rackY * sizeStackY + \
                         rackY * spaceStackY + \
                         rackOffsetY
-            rackGeo.append(shapely.box(offsetX, (sizeStackY+offsetY), (sizeStackX+offsetX), offsetY))
+            rackGeo.append(shapely.box(offsetX, (sizeStackY + offsetY), (sizeStackX + offsetX), offsetY))
 
     pod['geometry']['stacks'] = gpd.GeoSeries(rackGeo)
 
@@ -116,7 +121,7 @@ def makePod(config, alignment):
     return pod
 
 
-def addPod(config, fuelCellBuilding, gridX, gridY):
+def addPod(config, fcbOffsetX, fcbOffsetY, gridX, gridY):
     """
         Makes a pod and moves it to the appropriate location. 
         This requires offsets for the Fuel Cell Building and the pod relative to others within the building (gridX/gridY).
@@ -125,12 +130,9 @@ def addPod(config, fuelCellBuilding, gridX, gridY):
 
     Args:
         config: content of config file as dictionary
-        fuelCellBuilding: dictionary of fuel cell building for the offset
-        gridX (int): x-position on grid for pod
-        gridY (int): y-position on grid for pod
+        fcbOffsetX, fcbOffsetY: x and y offset for the fuel cell building
+        gridX/gridY (int): x/y-position on grid for the pod
     """
-    # TODO: adapt to take full pod geometry and just add the offset for each pod within the building
-    # TODO: once all pods are created, just move the whole dataframe with the building if that works?
 
     # figure out if we need a left (even columns) or right pod (odd columns)
     if gridX % 2 == 0:
@@ -138,8 +140,6 @@ def addPod(config, fuelCellBuilding, gridX, gridY):
     else:
         pod = makePod(config, 'right')
 
-    fcbOffsetX = fuelCellBuilding['offset_mm'][0]/1000
-    fcbOffsetY = fuelCellBuilding['offset_mm'][1]/1000
     podDimX =  pod['dimensions_m'][0]
     podDimY =  pod['dimensions_m'][1]
     podSpaceX =  pod['spacing_m'][0]
@@ -169,5 +169,66 @@ def addPod(config, fuelCellBuilding, gridX, gridY):
     pod['geometry']['inverterTransformers'] = pod['geometry']['inverterTransformers'].translate(xoff=offsetX, yoff=offsetY)
     pod['geometry']['stacks'] = pod['geometry']['stacks'].translate(xoff=offsetX, yoff=offsetY)
     # TODO: fuel cell building needs to add one extra forkLiftSpace at the end
-    # TODO probably subtract 1* rack spacing from total in fcb setup
     return pod
+
+
+def makeFuelCellBuilding(config, fcbOffsetX, fcbOffsetY):
+    fuelCellBuilding = {'dimensions_mm': [0, 0, 0], 
+                        'offset_mm': [fcbOffsetX, fcbOffsetY]}
+    
+    equipment = pd.read_csv('results/equipment_ratings.csv')
+    equipment.set_index('Equipment', inplace=True)
+    
+    gridPerPod = config['fuel']['podrack']['grid_per_pod']
+    fcb_count = config['fuel']['rack']['stack']['count']
+    invtrans_count = config['invertertransformer']['unit']['count']
+    podGrid = config['fuel']['podrack']['grid']
+    
+    forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
+
+    config['fuel']['rack']['stack']['maxCount'] = podGrid[0] * podGrid[1] * gridPerPod[0] * gridPerPod[1] * gridPerPod[2]
+    
+
+    # make pod geometries inside fuel cell building
+    invTransList = []
+    stackList = []
+    for gridX in range(podGrid[0]):
+        for gridY in range(math.ceil(podGrid[1])):
+            pod = addPod(config, fcbOffsetX, fcbOffsetY, gridX, gridY)
+            invTransList.append(pod['geometry']['inverterTransformers'])
+            stackList.append(pod['geometry']['stacks'])
+    geoPolys = gpd.GeoSeries(pd.concat(invTransList+stackList, ignore_index=True))
+    bounds = geoPolys.bounds
+
+    # take space for pods (includes bottom and left offset for building and spacing)
+    # add the spacing at the top and right
+    fuelCellBuilding['dimensions_mm'][0] = 1000 * (bounds.maxx.max() - bounds.minx.min() + forkLiftSpace)
+    fuelCellBuilding['dimensions_mm'][1] = 1000 * (bounds.maxy.max() - bounds.miny.min() + forkLiftSpace)
+    fuelCellBuilding['dimensions_mm'][2] = 1000 * (pod['dimensions_m'][2] + pod['spacing_m'][2])
+
+    # add building area in square meters
+    fuelCellArea =  (fuelCellBuilding['dimensions_mm'][0]/1000 - 2 * forkLiftSpace + 2) * \
+                    fuelCellBuilding['dimensions_mm'][1]/1000 * \
+                    config['fuel']['podrack']['grid'][0]
+    
+    # TODO: rename this to be more accurate as it's no longer the actual area; likely referenced in Evan's code somewhere
+    fuelCellBuilding['area'] = {
+        'amount': fuelCellArea, 
+        'unit': 'sqm'
+        }
+    
+    # TODO: duplicating from conversions to make this run but need to figure out packaging weirdness
+    totalArea = xymm2sqm(fuelCellBuilding['dimensions_mm'])
+    fuelCellBuilding['building_area'] = {
+        'amount': totalArea, 
+        'unit': 'sqm'
+        }
+    
+    fcbGeo = geometry.metadata_mm2Rectangle_m(fuelCellBuilding)
+    fuelCellBuilding['geometry'] = fcbGeo
+    fuelCellBuilding['pods'] = {
+        'inverterTransformers': gpd.GeoSeries(pd.concat(invTransList, ignore_index=True)),
+        'stacks': gpd.GeoSeries(pd.concat(stackList, ignore_index=True))
+        }
+    return fuelCellBuilding, config
+
