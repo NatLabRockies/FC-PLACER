@@ -35,17 +35,11 @@ def makePod(config, alignment):
 
     gridPerPod = config['fuel']['podrack']['grid_per_pod']
     forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
-    sizeStackX = config['fuel']['rack']['stack']['dimensions_mm'][0]/1000
-    sizeStackY = config['fuel']['rack']['stack']['dimensions_mm'][1]/1000
-    sizeStackZ = config['fuel']['rack']['stack']['dimensions_mm'][2]/1000
-    spaceStackX = config['fuel']['rack']['stack']['spacing_mm'][0]/1000
-    spaceStackY = config['fuel']['rack']['stack']['spacing_mm'][1]/1000
-    spaceStackZ = config['fuel']['rack']['stack']['spacing_mm'][2]/1000
+    sizeStack = [x/1000 for x in config['fuel']['rack']['stack']['dimensions_mm']]
+    spaceStack = [x/1000 for x in config['fuel']['rack']['stack']['spacing_mm']]
     spaceRackXYZ = config['fuel']['podrack']['spacing_mm']/1000
-    sizeInvTransX = config['invertertransformer']['unit']['dimensions_mm'][0]/1000
-    sizeInvTransY = config['invertertransformer']['unit']['dimensions_mm'][1]/1000
-    spaceInvTransX = config['invertertransformer']['unit']['spacing_mm'][0]/1000
-    spaceInvTransY = config['invertertransformer']['unit']['spacing_mm'][1]/1000
+    sizeInvTrans = [x/1000 for x in config['invertertransformer']['unit']['dimensions_mm']]
+    spaceInvTrans = [x/1000 for x in config['invertertransformer']['unit']['spacing_mm']]
 
     pod =   {   'dimensions_m': [0, 0, 0], 
                 'spacing_m': [0, 0, 0], 
@@ -57,13 +51,13 @@ def makePod(config, alignment):
                 }
             }
 
-    sizeRackY = gridPerPod[1] * sizeStackY + (gridPerPod[1] - 1) * spaceStackY
-    sizeRackZ = gridPerPod[2] * sizeStackZ + (gridPerPod[2] - 1) * spaceStackZ
+    sizeRackY = gridPerPod[1] * sizeStack[1] + (gridPerPod[1] - 1) * spaceStack[1]
+    sizeRackZ = gridPerPod[2] * sizeStack[2] + (gridPerPod[2] - 1) * spaceStack[2]
 
-    podYDiff = abs(sizeInvTransY - sizeRackY)/2
+    podYDiff = abs(sizeInvTrans[1] - sizeRackY)/2
     
     # add offset for whichever is smaller
-    if sizeInvTransY > sizeRackY:
+    if sizeInvTrans[1] > sizeRackY:
         rackOffsetY = podYDiff
         invTransOffsetY = 0
     else:
@@ -80,16 +74,17 @@ def makePod(config, alignment):
         # - offset for stacks within rack
         # - offset for spacing around/between stacks
         # - spacing for invertertransformer between rack and invertertransformer
-        offsetX =   gridPerPod[0] * sizeStackX + \
-                    (gridPerPod[0] - 1) * spaceStackX + \
-                    spaceInvTransX
+        offsetX =   gridPerPod[0] * sizeStack[0] + \
+                    (gridPerPod[0] - 1) * spaceStack[0] + \
+                    spaceInvTrans[0]
 
     elif alignment == 'right': # right-oriented pods
         # right-oriented pods start witht he inverter-transformer and don't need an offset for it
         offsetX = 0
         
-    pod['geometry']['inverterTransformers'] = gpd.GeoSeries([shapely.box(offsetX, (sizeInvTransY + invTransOffsetY), 
-                                                                        (sizeInvTransX + offsetX), invTransOffsetY)])
+    pod['geometry']['inverterTransformers'] = gpd.GeoSeries([shapely.box(offsetX, invTransOffsetY, 
+                                                                        sizeInvTrans[0] + offsetX,
+                                                                        sizeInvTrans[1] + invTransOffsetY)])
 
     rackGeo = []
     # add all the fuel stacks
@@ -100,21 +95,21 @@ def makePod(config, alignment):
             # - offset for spacing between stacks
             # - width of invertertransformer if right-aligned pod
             # - offset for spacing for invertertransformer if right-aligned pod
-            offsetX =   rackX * sizeStackX + \
-                        rackX * spaceStackX
+            offsetX =   rackX * sizeStack[0] + \
+                        rackX * spaceStack[0]
             
             if alignment == 'right':
-                offsetX +=  sizeInvTransX + \
-                            spaceInvTransX
+                offsetX +=  sizeInvTrans[0] + \
+                            spaceInvTrans[0]
 
             # Y offsets for each stack consist of:
             # - offset for stacks within rack
             # - offset for spacing between stacks
             # - offset to align racks with invertertransformer
-            offsetY =   rackY * sizeStackY + \
-                        rackY * spaceStackY + \
+            offsetY =   rackY * sizeStack[1] + \
+                        rackY * spaceStack[1] + \
                         rackOffsetY
-            rackGeo.append(shapely.box(offsetX, (sizeStackY + offsetY), (sizeStackX + offsetX), offsetY))
+            rackGeo.append(shapely.box(offsetX, offsetY, sizeStack[0] + offsetX, sizeStack[1] + offsetY))
 
     pod['geometry']['stacks'] = gpd.GeoSeries(rackGeo)
 
@@ -127,7 +122,7 @@ def makePod(config, alignment):
     pod['dimensions_m'][2] = sizeRackZ
 
     pod['spacing_m'][0] = max(spaceRackXYZ, forkLiftSpace)
-    pod['spacing_m'][1] = max(spaceInvTransY, spaceRackXYZ, spaceStackY)
+    pod['spacing_m'][1] = max(spaceInvTrans[1], spaceRackXYZ, spaceStack[1])
     pod['spacing_m'][2] = spaceRackXYZ
     
     pod['geometry']['geoseries'] = geoPolys 
@@ -234,8 +229,8 @@ def makeFuelCellBuilding(config):
     # take space for pods (includes bottom and left offset for building and spacing)
     # add the spacing at the top and right
     # total_bounds uses minx, miny, maxx, maxy
-    fuelCellBuilding['dimensions_mm'][0] = 1000 * (buildingBounds[2] - buildingBounds[0] + forkLiftSpace)
-    fuelCellBuilding['dimensions_mm'][1] = 1000 * (buildingBounds[3] - buildingBounds[1] + forkLiftSpace)
+    fuelCellBuilding['dimensions_mm'][0] = 1000 * (buildingBounds[2] - buildingBounds[0] + 2 * forkLiftSpace)
+    fuelCellBuilding['dimensions_mm'][1] = 1000 * (buildingBounds[3] - buildingBounds[1] + 2 * forkLiftSpace)
     fuelCellBuilding['dimensions_mm'][2] = 1000 * (pod['dimensions_m'][2] + pod['spacing_m'][2])
 
     rackPolys = gpd.GeoSeries(pd.concat(stackList[0:gridY+1], ignore_index=True))
@@ -273,7 +268,7 @@ def makeFuelCellBuilding(config):
         }
     # print(rackArea, fuelCellArea, totalArea)
     
-    fcbGeo = geometry.metadata_mm2Rectangle_m(fuelCellBuilding)
+    fcbGeo = gpd.GeoSeries([geometry.metadata_mm2Rectangle_m(fuelCellBuilding)])
     fuelCellBuilding['geometry'] = fcbGeo
     fuelCellBuilding['pods']['inverterTransformers']['geometry'] = gpd.GeoSeries(pd.concat(invTransList, ignore_index=True))
     fuelCellBuilding['pods']['stacks']['geometry'] = gpd.GeoSeries(pd.concat(stackList, ignore_index=True))
@@ -292,16 +287,17 @@ def addUnits(pad):
         pad (dict): updated dictionary with added geometry for all the units
     """
     maxUnits = pad['unitCount']
-    unitDims = pad['unit']['dimensions_mm']
-    unitSpacing = pad['unit']['spacing_mm']
+    unitDims = pad['unit']['dimensions_m']
+    unitSpacing = pad['unit']['spacing_m']
+    # intentionally using x offset here because y-offset is 0 for the units but we want a margin
+    margin = unitSpacing[0]
     
     unitList = []
     for unitX in range(pad['grid'][0]):
         for unitY in range(pad['grid'][1]):
-            unitOffsetX = unitSpacing[0] + unitX * (unitDims[0] + unitSpacing[0])
-            unitOffsetY = unitSpacing[1] + unitY * (unitDims[1] + unitSpacing[1])
-            unitPoly = gpd.GeoSeries([shapely.box(   unitOffsetX, (unitDims[1] + unitOffsetY), 
-                                                    (unitDims[0] + unitOffsetX), unitOffsetY)])
+            unitOffsetX = margin + unitX * (unitDims[0] + unitSpacing[0])
+            unitOffsetY = margin + unitY * (unitDims[1] + unitSpacing[1])
+            unitPoly = gpd.GeoSeries([shapely.box(unitOffsetX, unitOffsetY, unitDims[0] + unitOffsetX, unitDims[1] + unitOffsetY)])
             unitList.append(unitPoly)
             if len(unitList) >= maxUnits:
                 break
@@ -323,33 +319,38 @@ def makeCoolingPad(config, cool_count, yMax):
         pad (dict): dictionary containing dimensions, grid, and geometry for a units in the correct within the cooling pad.
         config (dict): updated config
     """
-    pad = { 'dimensions_mm': [0, 0, 0], 
+    pad = { 'dimensions_m': [0, 0, 0], 
             'rating': {}, 
             'offset_mm': [0, 0],
             'unit': {
-                'dimensions_mm': [0, 0, 0],
-                'spacing_mm': [0, 0, 0],
+                'dimensions_m': [0, 0, 0],
+                'spacing_m': [0, 0, 0],
                 'geometry': None
             },
             'geometry': None
         }
     # determine unit dimensions
+    print(config['cooling']['unit'])
     if 'dimensions_mm' in config['cooling']['unit'].keys():
-        pad['unit']['dimensions_mm'] = pad['unit']['dimensions_mm']
+        pad['unit']['dimensions_m'] = [x / 1000 for x in config['cooling']['unit']['dimensions_mm']]
     else:
-        pad['unit']['dimensions_mm'] = [feetToMillimeters(config['cooling']['unit']['dimensions_ft'][0]),
-                                        feetToMillimeters(config['cooling']['unit']['dimensions_ft'][1]),
-                                        feetToMillimeters(config['cooling']['unit']['dimensions_ft'][2])]
-    pad['unit']['spacing_mm'] = config['cooling']['unit']['spacing_mm']
+        pad['unit']['dimensions_m'] = [feetToMillimeters(x)/1000 for x in config['cooling']['unit']['dimensions_ft']]
+    pad['unit']['spacing_m'] = [x / 1000 for x in config['cooling']['unit']['spacing_mm']]
     
     # determine grid and maximum number of units from input parameters
-    yUnitWithSpace = pad['unit']['dimensions_mm'][1] + pad['unit']['spacing_mm'][1]
-    yUnits = math.ceil((yMax - pad['unit']['spacing_mm'][1])/yUnitWithSpace) # removing one extra space at the end
+    yUnitWithSpace = pad['unit']['dimensions_m'][1] + pad['unit']['spacing_m'][1]
+    print(yUnitWithSpace, pad['unit']['dimensions_m'][1], pad['unit']['spacing_m'][1], yMax)
+    yUnits = math.floor((yMax/1000 - pad['unit']['spacing_m'][1])/yUnitWithSpace) # removing one extra space at the end
+    print(yMax/1000, pad['unit']['spacing_m'][1], yUnitWithSpace)
     print(cool_count, yUnits)
     xUnits = math.ceil(cool_count/yUnits)
     pad['grid'] = [xUnits, yUnits]
     pad['unitCount'] = cool_count
     pad['maxCount'] = xUnits * yUnits
+    if pad['maxCount'] < cool_count:
+        print('ALERT: Insufficient cooling units. Something went wrong here.')
+    # intentionally using x offset here because y-offset is 0 for the units but we want a margin
+    margin = pad['unit']['spacing_m'][0]
     
     # make unit geometries on pad
     pad = addUnits(pad)
@@ -358,20 +359,22 @@ def makeCoolingPad(config, cool_count, yMax):
     padBounds = pad['unit']['geometry'].total_bounds
     # take space for pods and add the spacing at the top and right
     # total_bounds uses minx, miny, maxx, maxy
-    pad['dimensions_mm'][0] = 1000 * (padBounds[2] - padBounds[0] + pad['unit']['spacing_mm'][0])
-    pad['dimensions_mm'][1] = 1000 * (padBounds[3] - padBounds[1] + pad['unit']['spacing_mm'][1])
-    pad['dimensions_mm'][2] = 1000 * (pad['unit']['dimensions_mm'][2] + pad['unit']['spacing_mm'][2])
+    pad['dimensions_m'][0] = padBounds[2] - padBounds[0] + 2 * margin
+    pad['dimensions_m'][1] = padBounds[3] - padBounds[1] + 2 * margin
+    pad['dimensions_m'][2] = pad['unit']['dimensions_m'][2] + pad['unit']['spacing_m'][2]
 
-    pad['geometry'] = gpd.GeoSeries([shapely.box(0, (pad['unit']['dimensions_mm'][1]), pad['unit']['dimensions_mm'][0], 0)])
+    pad['geometry'] = gpd.GeoSeries([shapely.box(   0, 0, 
+                                                    padBounds[2] + margin, 
+                                                    padBounds[3] + margin)])
     
     # add pad area in square meters
-    pad['area'] = {'amount': xymm2sqm(pad['dimensions_mm']), 'unit': 'sqm'}
+    pad['area'] = {'amount': pad['dimensions_m'][0] * pad['dimensions_m'][1], 'unit': 'sqm'}
     
-    # add rating
-    if 'rating' in pad['unit'].keys() and pad['unit']['rating']['rating'] >= 0:
-        # cell cost
-        pad['rating']['rating'] = int(pad['unit']['rating']['rating'] * cool_count)
-        pad['rating']['unit'] = 'kWe'
+    # # add rating
+    # if 'rating' in pad['unit'].keys() and pad['unit']['rating']['rating'] >= 0:
+    #     # cell cost
+    #     pad['rating']['rating'] = int(pad['unit']['rating']['rating'] * cool_count)
+    #     pad['rating']['unit'] = 'kWe'
 
     config['cooling'] = pad
         
@@ -393,11 +396,11 @@ def makeSingleTransformerPad(config=None, yMax=None):
         print("Warning: the configured transformer grid is not 1x1. Quitting.")
         return
     
-    pad = { 'dimensions_mm': [0, 0, 0], 
-            'offset_mm': [0, 0, 0], 
+    pad = { 'dimensions_m': [0, 0, 0], 
+            'offset_m': [0, 0, 0], 
             'rating': {}, 
-            'unit': {  'dimensions_mm': [0, 0, 0],
-                        'spacing_mm': [0, 0, 0],
+            'unit': {  'dimensions_m': [0, 0, 0],
+                        'spacing_m': [0, 0, 0],
                         'geometry': None
                 },
             'geometry': None
@@ -407,24 +410,35 @@ def makeSingleTransformerPad(config=None, yMax=None):
     # config['transformer']['pad']['area_sqft'] has the square footage for the transformer, not including spacing
     # determine unit dimensions first, then adapt the pad width (x-direction)
     # make the polygon
-    spacing_mm = config['transformer']['unit']['spacing_mm']
-    pad['unit']['dimensions_mm'][0] = yMax - 2 * spacing_mm[0]
-    pad['unit']['dimensions_mm'][1] = sqft2sqmm(config['transformer']['pad']['area_sqft']) / pad['unit']['dimensions_mm'][0]
+    spacing_m = [x / 1000 for x in config['transformer']['unit']['spacing_mm']]
+    pad['unit']['dimensions_m'][1] = yMax/1000 - 2 * spacing_m[0]
+    pad['unit']['dimensions_m'][0] = (sqft2sqmm(config['transformer']['pad']['area_sqft']) / 1000000) / pad['unit']['dimensions_m'][1]
 
-    unitPoly = gpd.GeoSeries([shapely.box(   spacing_mm[0], (pad['unit']['dimensions_mm'][1] + spacing_mm[1]), 
-                                            (pad['unit']['dimensions_mm'][0] + spacing_mm[0]), spacing_mm[1])])
+    unitPoly = gpd.GeoSeries([shapely.box(  spacing_m[0], spacing_m[1],
+                                            pad['unit']['dimensions_m'][0] + spacing_m[0],
+                                            pad['unit']['dimensions_m'][1] + spacing_m[1])])
     pad['unit']['geometry'] = unitPoly
 
     # then determine pad dimensions based on unit dimensions and make the polygon
-    pad['dimensions_mm'][0] = pad['unit']['dimensions_mm'][0] + 2 * spacing_mm[0]
-    pad['dimensions_mm'][1] = pad['unit']['dimensions_mm'][1] + 2 * spacing_mm[1]
-    padPoly = gpd.GeoSeries([shapely.box(    0, (pad['dimensions_mm'][1]), 
-                                            (pad['dimensions_mm'][0]), 0)])
+    pad['dimensions_m'][0] = pad['unit']['dimensions_m'][0] + 2 * spacing_m[0]
+    pad['dimensions_m'][1] = pad['unit']['dimensions_m'][1] + 2 * spacing_m[1]
+    padPoly = gpd.GeoSeries([shapely.box(0, 0, pad['dimensions_m'][0], pad['dimensions_m'][1])])
     pad['geometry'] = padPoly
 
     # add pad area in square meters
-    pad['area'] = {'amount': xymm2sqm(pad['dimensions_mm']), 'unit': 'sqm'}
+    pad['area'] = {'amount': pad['dimensions_m'][0] * pad['dimensions_m'][1], 'unit': 'sqm'}
     
-    config['transformer'] = pad
+    # config['transformer'] = pad
     return pad, config
 
+def makeBuilding(config, buildingType):
+    building = {'dimensions_m': [0, 0, 0], 
+                'offset_m': [0, 0]}
+    
+    if 'dimensions_mm' in config[buildingType]:
+        building['dimensions_m'] = [x / 1000 for x in config[buildingType]['dimensions_mm']]
+    elif 'dimensions_ft' in config[buildingType]:
+        building['dimensions_m'] = [feetToMillimeters(x) for x in config[buildingType]['dimensions_ft']]
+    building['offset_m'] = [0, 0]
+    building['geometry'] = gpd.GeoSeries([shapely.box(0, 0, building['dimensions_m'][0], building['dimensions_m'][1])])
+    return building, config
