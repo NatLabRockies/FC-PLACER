@@ -3,7 +3,7 @@
 # Cost analysis code rewrite for clean up/generalization
 from main import PEM_FC_Cost_Analysis
 
-yaml_path = 'input_data/raw/pemfc_cost_analysis_inputs.yaml'
+yaml_path = 'pemfc_cost_analysis_inputs.yaml'
 timeframe = 'current'
 # Scenario definitions
 #project_years = list(range(2025,2051,1))

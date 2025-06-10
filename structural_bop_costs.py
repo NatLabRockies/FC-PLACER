@@ -288,6 +288,7 @@ def get_structural_bos(
         df_site_prep
     ]
     df_structural_bos = pd.concat(df_list, sort=False)
+    print(df_structural_bos)
     df_structural_bos['Material Cost'] = (
         df_structural_bos['Material Cost Per Unit'] * df_structural_bos['Job Quantity']
     )
@@ -304,15 +305,15 @@ def get_structural_bos(
 
 
 
-def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
+def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
 
     # Cable ampacity
     cable_info_dir = 'input_data/'
 
-    cable_ampacities_lv = pd.read_csv(cable_info_dir+'nec70_ampacities_lowvoltage.csv',index_col = None,header = 0)
+    cable_ampacities_lv = pd.read_csv(paths['low_voltage'],index_col = None,header = 0)
     cable_ampacities_lv = cable_ampacities_lv.set_index('Size AWG or kcmil')
 
-    cable_ampacities_mv = pd.read_csv(cable_info_dir+'nec70_ampacities_medvoltage_limited.csv',index_col = None,header = 0)
+    cable_ampacities_mv = pd.read_csv(paths['medium_voltage'],index_col = None,header = 0)
     cable_ampacities_mv = cable_ampacities_mv.set_index('Size AWG or kcmil')
 
     material_LV = 'Aluminum'
@@ -326,7 +327,7 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
 
     # Aluminum https://www.wireandcableyourway.com/solar-pv-wire
     # Copper https://www.wireandcableyourway.com/solar-photovoltaic-pv-wire
-    cable_costs_lowvoltage = pd.read_csv(cable_info_dir + 'wacyw_prices_lowvoltage_solarPVwire.csv',index_col = None,header = 0)
+    cable_costs_lowvoltage = pd.read_csv(paths['low_voltage_prices'],index_col = None,header = 0)
     cable_costs_lowvoltage = cable_costs_lowvoltage.set_index('Size AWG or kcmil')
     cable_costs_lowvoltage = cable_costs_lowvoltage[[material_LV+' OD [in]',material_LV+' price']]
     cable_costs_lowvoltage = cable_costs_lowvoltage.dropna()
@@ -335,7 +336,7 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
 
 
     # https://www.wireandcableyourway.com/type-mv-105-epr-pvc-power-cable-shielded-25-35kv-sold-by-the-foot
-    cable_costs_medvoltage = pd.read_csv(cable_info_dir+'wacyw_prices_medvoltage_interpolated.csv',index_col = None,header=0)
+    cable_costs_medvoltage = pd.read_csv(paths['medium_voltage_prices'],index_col = None,header=0)
     cable_costs_medvoltage = cable_costs_medvoltage.set_index('Size AWG or kcmil')
     cable_costs_medvoltage = cable_costs_medvoltage[[material_MV+' OD [in]',material_MV+' price']]
     cable_costs_medvoltage = cable_costs_medvoltage.dropna()
@@ -405,8 +406,8 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
     cable_gauge['DC Medium'] = min_cable_gauge_medium
     
     # Calculate total conductor cost per meter for small and medium DC cables
-    cost_conductor_DC_small_per_meter = cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' price']*helper.m_to_ft84
-    cost_conductor_DC_medium_per_meter = cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV + ' price']*helper.m_to_ft84
+    cost_conductor_DC_small_per_meter = helper.m_to_ft(cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' price'])
+    cost_conductor_DC_medium_per_meter = helper.m_to_ft(cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV + ' price'])
 
     diameter_conductor_DC_small_in = cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' OD [in]']
     diameter_conductor_DC_medium_in = cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV+ ' OD [in]']
@@ -434,18 +435,18 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
     number_of_cables['DC Small'] = num_conductors_dc_small
     number_of_cables['DC Medium'] = num_conductors_dc_medium
 
-    conduit_sizes_prices = pd.read_csv(cable_info_dir+'grainger_conduit_sizes_prices.csv',index_col = None,header = 0)
+    conduit_sizes_prices = pd.read_csv(paths['grainger_conduit_sizes_prices'],index_col = None,header = 0)
     conduit_sizes_prices = conduit_sizes_prices.set_index('Trade Size')
     for trade_size in conduit_sizes_prices.index.tolist():
         if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_small_min_in:
             conduit_small_trade_size = trade_size
-            conduit_small_cost_per_m = conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel']*helper.m_to_ft84
+            conduit_small_cost_per_m = helper.m_to_ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
             break
 
     for trade_size in conduit_sizes_prices.index.tolist():
         if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_medium_min_in:
             conduit_medium_trade_size = trade_size
-            conduit_medium_cost_per_m = conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel']*helper.m_to_ft84
+            conduit_medium_cost_per_m = helper.m_to_ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
             break
 
     num_conduit_dc_small = math.ceil(num_conductors_dc_small/3)
@@ -516,9 +517,9 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
     number_of_cables['AC Large'] = num_conductors_ac_large
 
     # Costs for AC cables
-    cost_conductor_AC_small_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper price']*helper.m_to_ft84
-    cost_conductor_AC_medium_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper price']*helper.m_to_ft84
-    cost_conductor_AC_large_per_meter = cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper price']*helper.m_to_ft84
+    cost_conductor_AC_small_per_meter = helper.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper price'])
+    cost_conductor_AC_medium_per_meter = helper.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper price'])
+    cost_conductor_AC_large_per_meter = helper.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper price'])
 
     cost_allconductors_AC_small_per_meter = num_conductors_ac_small*cost_conductor_AC_small_per_meter
     cost_allconductors_AC_medium_per_meter = num_conductors_ac_med*cost_conductor_AC_medium_per_meter
@@ -804,8 +805,6 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
     []
 
     return(dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule)
-
-
 
 def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV):
 

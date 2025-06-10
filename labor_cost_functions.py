@@ -184,13 +184,6 @@ def calculate_om_building_costs(df_utility, df_state, hist_cost_index, state,pro
     df_om_build['Equipment Cost Per Unit'] = 0#calculate_equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
     return df_om_build
 
-def calculate_instrumentation_and_control_cost(project_size):
-    instr_control_cost_per_kw = 20.3
-    instr_control_total_cost = instr_control_cost_per_kw*project_size
-    df_instr_control = create_cost_entry_df('Instrumentation and Control',1,0,instr_control_total_cost,0)
-
-    return df_instr_control
-
 def calculate_site_prep_NETL_cost(project_size):
     cost_site_prep_per_kW = 31 # Same as NGCC+CCS from NETL https://www.netl.doe.gov/projects/files/CostandPerformanceProjectionsforCoalandNaturalGasFiredPowerPlants_053123.pdf
     cost_site_prep_total = cost_site_prep_per_kW*project_size

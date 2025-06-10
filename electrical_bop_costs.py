@@ -6,9 +6,9 @@ import labor_cost_functions as lcf
 import helper
 
 def compute_cable_sizing_and_costs(
+    paths,
     equipment_ratings,
     layout_params,
-    data_dir='input_data/',
     material_lv='Aluminum',
     temp_lv='90 deg C',
     material_mv='Copper',
@@ -47,14 +47,14 @@ def compute_cable_sizing_and_costs(
         return max_size, math.ceil(current / ampacity_table[max_size])
 
     def compute_conductor_cost(prices, gauge, count):
-        return count * prices.loc[gauge][1] * helper.m_to_ft84
+        return count * prices.loc[gauge][1] 
 
     def select_conduit(conduit_data, prices, gauge, conductor_count):
         diameter = prices.loc[gauge][0]
         bundle_diameter = compute_bundle_diameter(diameter, conductor_count)
         for size in conduit_data.index:
             if conduit_data.loc[size]['Inside diameter [in]'] >= bundle_diameter:
-                cost = conduit_data.loc[size]['Liquatite galvanized steel'] * helper.m_to_ft84
+                cost = helper.m_to_ft(conduit_data.loc[size]['Liquatite galvanized steel'])
                 return {'trade_size': size, 'count': math.ceil(conductor_count / 3), 'cost_per_m': cost}
         return {'trade_size': 'Unknown', 'count': 0, 'cost_per_m': 0}
 
@@ -66,11 +66,11 @@ def compute_cable_sizing_and_costs(
         else:
             return (4/3 * math.sin(math.radians(60)) + 1) * diameter
 
-    ampacity_lv = load_ampacity_table(data_dir + 'nec70_ampacities_lowvoltage.csv', material_lv, temp_lv)
-    ampacity_mv = load_ampacity_table(data_dir + 'nec70_ampacities_medvoltage_limited.csv', material_mv, temp_mv)
-    prices_lv = load_cable_prices(data_dir + 'wacyw_prices_lowvoltage_solarPVwire.csv', material_lv)
-    prices_mv = load_cable_prices(data_dir + 'wacyw_prices_medvoltage_interpolated.csv', material_mv)
-    conduit_data = load_conduit_data(data_dir + 'grainger_conduit_sizes_prices.csv')
+    ampacity_lv = load_ampacity_table(paths['low_voltage'], material_lv, temp_lv)
+    ampacity_mv = load_ampacity_table(paths['medium_voltage'], material_mv, temp_mv)
+    prices_lv = load_cable_prices(paths['low_voltage_prices'], material_lv)
+    prices_mv = load_cable_prices(paths['medium_voltage_prices'], material_mv)
+    conduit_data = load_conduit_data(paths['grainger_conduit_sizes_prices'])
 
 
     fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
@@ -141,18 +141,18 @@ def compute_cable_sizing_and_costs(
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
 
-def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
+def get_electrical_bos(paths,df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
 
     size_factor = 1
     
-    df_cond_wire,df_cable_design = lcf.calculate_conduit_wiring_costs(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_ground,df_ground_cable_design = lcf.calculate_grounding_cable_costs(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_junc = lcf.calculate_junction_box_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
-    df_inv_house = lcf.calculate_inverter_house_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
-    df_onsite_trans = lcf.calculate_onsite_transmission_costs(df_inv_house, df_utility, df_state, state, hist_cost_index)
-    df_pvcs = lcf.calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
-    df_onsite_subs = lcf.calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor)
-    df_instr_control = lcf.calculate_instrumentation_and_control_cost(project_size)
+    df_cond_wire,df_cable_design = calculate_conduit_wiring_costs(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor,paths)
+    df_ground,df_ground_cable_design = calculate_grounding_cable_costs(paths, df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
+    df_junc = calculate_junction_box_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
+    df_inv_house = calculate_inverter_house_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
+    df_onsite_trans = calculate_onsite_transmission_costs(df_inv_house, df_utility, df_state, state, hist_cost_index)
+    df_pvcs = calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
+    df_onsite_subs = calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor)
+    df_instr_control = calculate_instrumentation_and_control_cost(project_size)
     
     df_list = [
             df_cond_wire,
@@ -174,9 +174,9 @@ def get_electrical_bos(df_structural_bos, df_utility, hist_cost_index, df_state,
     return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
 
 
-def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
+def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor,paths):
         
-    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = compute_cable_sizing_and_costs(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = compute_cable_sizing_and_costs(paths,equipment_ratings,plant_layout_params)
 
     cabling_lengths = {}
     cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
@@ -255,11 +255,11 @@ def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, p
     
     return df_cond_wire,df_cable_design
 
-def calculate_grounding_cable_costs(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
+def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
     #df_ground = df_cond_wire#['Job Quantity']
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
-    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = compute_cable_sizing_and_costs(project_size,equipment_ratings,df_plant_measurements,plant_layout_params)
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = compute_cable_sizing_and_costs(paths,equipment_ratings,plant_layout_params)
 
     #groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter,df_cable_design
 
@@ -530,7 +530,7 @@ def calculate_conductor_cable_transmission_costs(transmission_len, df_inputs, df
 def calculate_misc_assembly_transmission_costs(df_utility):
     df_misc_trans =pd.DataFrame(index=['Misc. Assembly Units Transmission'])
     
-    df_misc_trans['Job Quantity']=float(df_utility.loc['Misc. Assembly Units Transmission', 'Job Quantity'].strip('%'))/100
+    df_misc_trans['Job Quantity']=float(df_utility.loc['Misc. Assembly Units Transmission', 'Job Quantity'])
     df_misc_trans['Labor Hours'] = float('nan')
     df_misc_trans['Material Cost Per Unit'] = float('nan')
     df_misc_trans['Equipment Cost Per Unit'] = float('nan')
@@ -610,7 +610,7 @@ def calculate_conductor_cable_distribution_costs(transmission_len, df_inputs, df
 def calculate_misc_assembly_dist_costs(df_utility):
     df_misc_dist =pd.DataFrame(index=['Misc. Assembly Units Distribution'])
     
-    df_misc_dist['Job Quantity']=float(df_utility.loc['Misc. Assembly Units Distribution', 'Job Quantity'].strip('%'))/100
+    df_misc_dist['Job Quantity']=float(df_utility.loc['Misc. Assembly Units Distribution', 'Job Quantity'])
     df_misc_dist['Labor Hours'] = float('nan')
     df_misc_dist['Material Cost Per Unit'] = float('nan')
     df_misc_dist['Equipment Cost Per Unit'] = float('nan')
@@ -618,6 +618,7 @@ def calculate_misc_assembly_dist_costs(df_utility):
     return df_misc_dist
 
 def calculate_interconnection_fee_costs(df_inputs, df_utility, df_state, state, other_inflation, project_size,poi):
+
     df_intercon_fee = pd.DataFrame(index=['Interconnection Fee Per MW'])
     df_intercon_fee['Job Quantity'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Job Quantity'])
     df_intercon_fee['Labor Hours'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Labor Hours'])
@@ -630,3 +631,10 @@ def calculate_interconnection_fee_costs(df_inputs, df_utility, df_state, state, 
     
     df_intercon_fee['Equipment Cost Per Unit'] = 0#calculate_equipment_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation
     return df_intercon_fee
+
+def calculate_instrumentation_and_control_cost(project_size):
+    instr_control_cost_per_kw = 20.3
+    instr_control_total_cost = instr_control_cost_per_kw*project_size
+    df_instr_control = lcf.create_cost_entry_df('Instrumentation and Control',1,0,instr_control_total_cost,0)
+
+    return df_instr_control

@@ -139,7 +139,7 @@ class PEM_FC_Cost_Analysis:
                 self.fuelcell_stack_efficiency_ratedpower_EOL_LHV,self.pipe_schedules)
             df_final.loc['Structural BOS', state] = struct_bos
 
-            elec_bos, df_elec, df_cable, df_ground = ebop.get_electrical_bos(
+            elec_bos, df_elec, df_cable, df_ground = ebop.get_electrical_bos(self.paths,
                 df_struct, self.df_utility, hist_cost_index, self.df_state, state,
                 self.equipment_ratings, self.df_inputs, self.system_rating_kw_ac,
                 self.df_plant_measurements, self.plant_layout_params)
@@ -182,6 +182,6 @@ class PEM_FC_Cost_Analysis:
             df_final.loc['Total System Cost', state] = df_final.loc[:, state].sum()
 
         # Export
-        result_path = f"Results/testing/costs_per_kw_{self.deployment_scenario}deployment_{self.project_year}.csv"
+        result_path = f"{self.paths['output_directory']}/costs_per_kw_{self.deployment_scenario}deployment_{self.project_year}.csv"
         df_final.to_csv(result_path)
         print(f"Cost model completed. Results saved to {result_path}")
