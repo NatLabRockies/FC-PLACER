@@ -1,12 +1,10 @@
-# Yijin Li, Evan Reznicek
-# April 28, 2025
+# Yijin Li,Evan Reznicek
+# June 9, 2025
 # Cost analysis code rewrite for clean up/generalization
-from main_cost_analysis import batch_generator_kernel
+from main import PEM_FC_Cost_Analysis
 
-
-
+yaml_path = 'input_data/raw/pemfc_cost_analysis_inputs.yaml'
 timeframe = 'current'
-
 # Scenario definitions
 #project_years = list(range(2025,2051,1))
 project_years = list(range(2025,2027,1))
@@ -20,12 +18,12 @@ deployment_scenarios = [
                         'mid',
                         ]
 
-
-arg_list = []
 for year in project_years:
     for scenario in deployment_scenarios:
-        arg_list.append([timeframe,year,scenario])
+        batch_run = PEM_FC_Cost_Analysis(yaml_path,timeframe,year,scenario)
+        batch_run.load_inputs()        
+        batch_run.inputs_processing()
+        batch_run.cost_model()    
+        print('Done!')
 
-
-for runs in range(len(arg_list)):
-    batch_generator_kernel(arg_list[runs])
+        
