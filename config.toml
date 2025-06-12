@@ -40,7 +40,6 @@ scenario_kW = 100000
             power = {'current' = 125, 'future' = 154, 'unit' = 'kWnet'}
 
     [fuel.podrack]
-        spacing_mm = 600 # 60cm between pods
         grid_per_pod= [2, 3, 4] # 2 cells/stacks back to back
 
     [fuel.pipe]
@@ -100,16 +99,17 @@ scenario_kW = 100000
         
     [transformer.unit]
         spacing_mm = [750, 750, 0]
-        dimensions_ft = [35, 50, 0]                        # not used
-        dimensions_with_space_ft = [40, 55, 0]             # not used
+        dimensions_ft = [35, 50, 0]                         # not used
+        dimensions_with_space_ft = [40, 55, 0]              # not used
         grid = [1, 1]
         rating = {'rating' = 0, 'unit' = 'kWe/unit'}
 
-[invertertransformer] # for pod layout                             # 8m space for installation and access to invertertransformers
+[invertertransformer] # for pod layout                      # 8m space for installation and access to invertertransformers
 
     [invertertransformer.unit]
         dimensions_mm = [6100, 2400, 2900]
-        spacing_mm = [8000, 200, 0]
+        spacing_mm = [8000, 200, 0]                         # spacing between inverterTransformers
+        spacing_to_building_mm = 1000
         rating = {'rating' = 3000, 'unit' = 'kWe/unit'}
 
     [invertertransformer.cable]
