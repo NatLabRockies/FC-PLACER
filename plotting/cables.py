@@ -1,0 +1,81 @@
+import geopandas as gpd
+import math
+import shapely
+from . import geometry
+
+def makeLargeCables(config, parameters):
+    transSpace = geometry.x2m(config['transformer']['unit'])['spacing_m']
+
+    acLargeCables = []
+    # add AC cable from substation to outside boundaries
+    acOut = shapely.LineString([[parameters['land'].total_bounds[2] + 1,                parameters['transformerPad']['units'].total_bounds[3] - transSpace[1]],
+                                [parameters['transformerPad']['units'].total_bounds[2], parameters['transformerPad']['units'].total_bounds[3] - transSpace[1]]])
+    acLargeCables.append(acOut)
+    
+    # add AC cable from substation to fuel cell building
+    # go to the midpoint of the leftmost fork towards invertertransformers
+    invTransBounds = parameters['fuelCellBuilding']['invtrans'].bounds
+    leftEnd = invTransBounds['maxx'].min() + 0.5 * (invTransBounds['minx'].unique()[1] - invTransBounds['maxx'].min())
+    ac2fcb = shapely.LineString([   [parameters['transformerPad']['units'].total_bounds[0], parameters['transformerPad']['units'].total_bounds[1] + transSpace[1]],
+                                    [leftEnd,                                               parameters['transformerPad']['units'].total_bounds[1] + transSpace[1]]]) 
+    acLargeCables.append(ac2fcb)
+
+    # TODO: invTransSpace is bigger than it should be, as can be seen when rendering this line:
+    # spaceInvTrans = geometry.x2m(config['invertertransformer']['unit'])['spacing_m']
+    # test = shapely.LineString([[invTransBounds['maxx'].min() + spaceInvTrans[0],    parameters['transformerPad']['units'].total_bounds[1]],
+    #                            [invTransBounds['maxx'].min(),                       parameters['transformerPad']['units'].total_bounds[1]]])
+    # acLargeCables.append(test)
+
+    return gpd.GeoSeries(acLargeCables)
+
+
+def makeMediumCables(config, parameters):
+    invTransMeters = geometry.x2m(config['invertertransformer']['unit'])
+    sizeInvTrans = invTransMeters['dimensions_m']
+    spaceInvTrans = invTransMeters['spacing_m']
+    spaceToFCB = invTransMeters['spacing_to_building_m']
+
+    transSpace = geometry.x2m(config['transformer']['unit'])['spacing_m']
+
+    # add medium AC cables between invertertransformers and large supply line
+    # go to the midpoint of the leftmost fork towards invertertransformers
+    acMediumCables = []
+    invTransBounds = parameters['fuelCellBuilding']['invtrans'].bounds
+    for i in range(len(invTransBounds['maxx'].unique()))[::2]:
+        midpointX = invTransBounds['maxx'].unique()[i] + 0.5 * (invTransBounds['minx'].unique()[i+1] - invTransBounds['maxx'].unique()[i])
+        midPointYMax = invTransBounds['maxy'].unique()[-1] - 0.5 * sizeInvTrans[1]
+        cable = shapely.LineString([[midpointX,    midPointYMax],
+                                    [midpointX,    parameters['transformerPad']['units'].total_bounds[1] + transSpace[1]]])
+        acMediumCables.append(cable)
+        
+    # add medium DC cables between invertertransformers and stacks
+    dcMediumCables = []
+    for i in range(len(invTransBounds['maxx'].unique()))[::2]:
+        for y in invTransBounds['maxy'].unique():
+            cable = shapely.LineString([[invTransBounds['maxx'].unique()[i],    y - 0.5 * sizeInvTrans[1]],
+                                        [invTransBounds['minx'].unique()[i+1],  y - 0.5 * sizeInvTrans[1]]])
+            dcMediumCables.append(cable)
+            
+    return gpd.GeoSeries(acMediumCables), gpd.GeoSeries(dcMediumCables)
+
+def makeSmallCables(config, parameters):
+    invTransMeters = geometry.x2m(config['invertertransformer']['unit'])
+    sizeInvTrans = invTransMeters['dimensions_m']
+    spaceToFCB = invTransMeters['spacing_to_building_m']
+    forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
+
+    # add small DC cables between invertertransformers and nearest stack
+    dcSmallCables = []
+    invTransBounds = parameters['fuelCellBuilding']['invtrans'].bounds
+    for x in invTransBounds['minx'].unique()[::2]:
+        for y in invTransBounds['maxy'].unique():
+            cable = shapely.LineString([[x - forkliftSpace - spaceToFCB,    y - 0.5 * sizeInvTrans[1]],
+                                        [x,                                 y - 0.5 * sizeInvTrans[1]]])
+            dcSmallCables.append(cable)
+    for x in invTransBounds['maxx'].unique()[1::2]:
+        for y in invTransBounds['maxy'].unique():
+            cable = shapely.LineString([[x + forkliftSpace + spaceToFCB,    y - 0.5 * sizeInvTrans[1]],
+                                        [x,                                 y - 0.5 * sizeInvTrans[1]]])
+            dcSmallCables.append(cable)
+
+    return gpd.GeoSeries(dcSmallCables)
