@@ -37,8 +37,9 @@ def makePod(config, alignment):
     spaceInvTrans = invTransMeters['spacing_m']
     spaceToFCB = invTransMeters['spacing_to_building_m']
 
-    sizeStack = [x/1000 for x in config['fuel']['rack']['stack']['dimensions_mm']]
-    spaceStack = [x/1000 for x in config['fuel']['rack']['stack']['spacing_mm']]
+    stackMeters = geometry.x2m(config['fuel']['rack']['stack'])
+    sizeStack = stackMeters['dimensions_m']
+    spaceStack = stackMeters['spacing_m']
 
     pod =   {   'dimensions_m': [0, 0, 0], 
                 'spacing_m': [0, 0, 0], 
@@ -164,8 +165,6 @@ def addPod(config, gridX, gridY, alignment):
                         (gridX + 1) * podSpaceStacksX + \
                         math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
                         math.floor(gridX / 2) * forkLiftSpace
-                        # math.floor(gridX/2) * podSpaceStacksX + \
-                        # math.floor(gridX/2 + 1) * podSpaceInvTransX
     # X offsets for each stack consist of:
     # - offset for left-most forklift space
     # - offset for number of pods left of current
@@ -175,8 +174,6 @@ def addPod(config, gridX, gridY, alignment):
                     gridX * podSpaceStacksX + \
                     math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
                     math.floor(gridX / 2) * forkLiftSpace
-                    # (gridX % 2 + 1) * podSpaceStacksX + \
-                    # (gridX % 2) * podSpaceInvTransX
     # Y offsets for each pod consist of:
     # - offset for bottom-most forklift space
     # - offset for number of pods below current
@@ -437,8 +434,7 @@ def makeBuilding(config, buildingType):
         building['dimensions_m'] = [x / 1000 for x in config[buildingType]['dimensions_mm']]
     elif 'dimensions_ft' in config[buildingType]:
         building['dimensions_m'] = [geometry.feetToMillimeters(x)/1000 for x in config[buildingType]['dimensions_ft']]
-    print(config[buildingType]['dimensions_ft'])
-    print([geometry.feetToMillimeters(x) for x in config[buildingType]['dimensions_ft']])
-    print(building['dimensions_m'])
+
     building['geometry'] = gpd.GeoSeries([shapely.box(0, 0, building['dimensions_m'][0], building['dimensions_m'][1])])
+    
     return building, config
