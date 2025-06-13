@@ -72,14 +72,15 @@
   linestyle = "-"
   hatch = ""
 
-[h2supply]
+[h2supplypipe]
   fontcolor = "#22c0c0"
   color = "#22c0c0"
-  linewidth = 15
-  linestyle = "-"
+  edgecolor = "#ffffff"
 
 [coolpipe]
   fontcolor = "#b71dba"
+  color = "#0066cc"
+  edgecolor = "#ffffff"
   colormixed = "#b71dba"
   colorcold = "#0066cc"
   colorwarm = "#b71e1e"
@@ -89,9 +90,28 @@
   linestylecold = "-"
   linestylewarm = "-"
 
+[warmpipe]
+  fontcolor = "#b71dba"
+  color = "#b71e1e"
+  edgecolor = "#ffffff"
+
+[mixedpipe]
+  fontcolor = "#b71dba"
+  color = "#b71dba"
+  edgecolor = "#ffffff"
+
+[largepipe]
+  linewidth = 15
+  linestyle = "-"
+
+[mediumpipe]
+  linewidth = 8
+  linestyle = "-"
+
 [cable]
   fontcolor = "#000000"
   color = "#000000"
+  edgecolor = "#ffffff"
   aclargewidth = 12
   acmediumwidth = 8
   acsmallwidth = 6
@@ -99,3 +119,22 @@
   dcsmallwidth = 2
   linestyle = "-"
 
+[aclargecable]
+  linewidth = 12
+  linestyle = "-"
+
+[acmediumcable]
+  linewidth = 8
+  linestyle = "-"
+
+[acsmallcable]
+  linewidth = 6
+  linestyle = "-"
+
+[dcmediumcable]
+  linewidth = 4
+  linestyle = "-"
+
+[dcsmallcable]
+  linewidth = 2
+  linestyle = "-"
