@@ -7,7 +7,7 @@ def addLargePipes(config, parameters):
     roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
     forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
     coolDims = geometry.x2m(config['cooling']['unit'])['dimensions_m']
-    coolSpace = geometry.x2m(config['cooling']['unit'])['spacing_m'][0]
+    coolSpace = geometry.x2m(config['cooling']['pipe'])['spacing_m']
 
     # add hydrogen inlet pipe to east end of fuel cell building
     h2Supply = shapely.LineString([ [parameters['land'].total_bounds[0] - 1,                                            parameters['coolingPad']['pad'].total_bounds[3] + 0.5 * roadWidth],
@@ -16,14 +16,14 @@ def addLargePipes(config, parameters):
                                     [parameters['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  parameters['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace]])
     
     # Make large cold pipes from cooling pad to east end of FCB (North)
-    coldPipesLarge = shapely.LineString([   [parameters['coolingPad']['pad'].total_bounds[0] + coolDims[0] + 1.3 * coolSpace,   parameters['coolingPad']['pad'].total_bounds[3] - 0.5 * coolSpace],
-                                            [parameters['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  parameters['coolingPad']['pad'].total_bounds[3] - 0.5 * coolSpace],
+    coldPipesLarge = shapely.LineString([   [parameters['coolingPad']['units'].total_bounds[0] + coolDims[0] + 0.3 * coolSpace, parameters['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
+                                            [parameters['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  parameters['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
                                             [parameters['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  parameters['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
                                             [parameters['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  parameters['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace]])
     
     # Make large warm pipes from cooling pad to east end of FCB (South)
-    warmPipesLarge = shapely.LineString([   [parameters['coolingPad']['pad'].total_bounds[0] + 0.7 * coolSpace,                 parameters['coolingPad']['pad'].total_bounds[1] + 0.5 * coolSpace],
-                                            [parameters['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  parameters['coolingPad']['pad'].total_bounds[1] + 0.5 * coolSpace],
+    warmPipesLarge = shapely.LineString([   [parameters['coolingPad']['units'].total_bounds[0] - 0.3 * coolSpace,               parameters['coolingPad']['units'].total_bounds[1] - 0.5 * coolSpace],
+                                            [parameters['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  parameters['coolingPad']['units'].total_bounds[1] - 0.5 * coolSpace],
                                             [parameters['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  parameters['fuelCellBuilding']['building'].total_bounds[1] + 0.7 * forkliftSpace],
                                             [parameters['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  parameters['fuelCellBuilding']['building'].total_bounds[1] + 0.7 * forkliftSpace]])
                                             
@@ -32,7 +32,7 @@ def addLargePipes(config, parameters):
 
 def addMediumPipes(config, parameters):
     forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
-    coolSpace = geometry.x2m(config['cooling']['unit'])['spacing_m'][0]
+    coolSpace = geometry.x2m(config['cooling']['pipe'])['spacing_m']
     stackBounds = parameters['fuelCellBuilding']['stacks'].bounds
     coolUnitBounds = parameters['coolingPad']['units'].bounds
 
@@ -42,7 +42,7 @@ def addMediumPipes(config, parameters):
 
     # Make medium pipes around racks. Each rack has back-to-back stacks in it. We want a pipe to the left and right of each rack.
     # They're called "mixed" here because each line represents a cold, warm, and hydrogen pipe
-    for rackLeft in stackBounds['minx'].unique()[::2]:
+    for rackLeft in stackBounds['minx'].unique()[::2]: 
         left = shapely.LineString([ [rackLeft - 0.3 * forkliftSpace,    parameters['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
                                     [rackLeft - 0.3 * forkliftSpace,    parameters['fuelCellBuilding']['building'].total_bounds[1] + 0.7 * forkliftSpace]])
         mixedPipesMedium.append(left)
@@ -55,12 +55,12 @@ def addMediumPipes(config, parameters):
     # Make medium cold and warm pipes around cooling units. We'll have cool on one side and warm on the other.
     # It's sufficient to go to the nearest end of each unit. Since they're very oblong, this saves some pipe length.
     for coolLeft in coolUnitBounds['minx'].unique():
-        left = shapely.LineString([ [coolLeft - 0.3 * coolSpace,    parameters['coolingPad']['pad'].total_bounds[1] + 0.5 * coolSpace],
+        left = shapely.LineString([ [coolLeft - 0.3 * coolSpace,    parameters['coolingPad']['units'].total_bounds[1] - 0.5 * coolSpace],
                                     [coolLeft - 0.3 * coolSpace,    coolUnitBounds['miny'].max() + 0.5 * coolSpace]])
         warmPipesMedium.append(left)
         
     for coolRight in coolUnitBounds['maxx'].unique():
-        right = shapely.LineString([[coolRight + 0.3 * coolSpace,   parameters['coolingPad']['pad'].total_bounds[3] - 0.5 * coolSpace],
+        right = shapely.LineString([[coolRight + 0.3 * coolSpace,   parameters['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
                                     [coolRight + 0.3 * coolSpace,   coolUnitBounds['maxy'].min() - 0.5 * coolSpace]])
         coldPipesMedium.append(right)
         
