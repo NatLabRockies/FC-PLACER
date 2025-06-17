@@ -141,17 +141,17 @@ def compute_cable_sizing_and_costs(
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
 
-def get_electrical_bos(paths,df_structural_bos, df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
+def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
 
     size_factor = 1
     
-    df_cond_wire,df_cable_design = calculate_conduit_wiring_costs(df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor,paths)
-    df_ground,df_ground_cable_design = calculate_grounding_cable_costs(paths, df_plant_measurements,plant_layout_params,project_size,equipment_ratings, df_utility, hist_cost_index, df_state, state, size_factor)
-    df_junc = calculate_junction_box_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor)
-    df_inv_house = calculate_inverter_house_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
+    df_cond_wire,df_cable_design = calculate_conduit_wiring_costs(df_plant_measurements,plant_layout_params,equipment_ratings, df_utility, hist_cost_index, df_state, state,paths)
+    df_ground,df_ground_cable_design = calculate_grounding_cable_costs(paths, df_plant_measurements,plant_layout_params,equipment_ratings, df_utility, hist_cost_index, df_state, state)
+    df_junc = calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index, size_factor)
+    df_inv_house = calculate_inverter_house_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index)
     df_onsite_trans = calculate_onsite_transmission_costs(df_inv_house, df_utility, df_state, state, hist_cost_index)
     df_pvcs = calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
-    df_onsite_subs = calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor)
+    df_onsite_subs = calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
     df_instr_control = calculate_instrumentation_and_control_cost(project_size)
     
     df_list = [
@@ -174,7 +174,7 @@ def get_electrical_bos(paths,df_structural_bos, df_utility, hist_cost_index, df_
     return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
 
 
-def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor,paths):
+def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params,equipment_ratings,df_utility, hist_cost_index, df_state, state,paths):
         
     cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = compute_cable_sizing_and_costs(paths,equipment_ratings,plant_layout_params)
 
@@ -255,7 +255,7 @@ def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, p
     
     return df_cond_wire,df_cable_design
 
-def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_params, project_size,equipment_ratings,df_utility, hist_cost_index, df_state, state, size_factor):
+def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state):
     #df_ground = df_cond_wire#['Job Quantity']
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
@@ -339,7 +339,7 @@ def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_pa
 
     return df_ground,df_ground_cable_design
 
-def calculate_junction_box_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, size_factor):
+def calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index, size_factor):
     df_junc = pd.DataFrame(index=['Junction/Combiner Boxes'])
 
     # inverter_1000 = df_inv_calc.loc[('Combiner Box','Combiner box #'),'720CP-US']/df_inv_calc.loc[('Combiner Box','Combiner box #'),'500CP-US 600V']-1
@@ -361,7 +361,7 @@ def calculate_junction_box_costs(equipment_ratings, df_inputs, df_utility, df_st
     
     return df_junc
 
-def calculate_inverter_house_costs(equipment_ratings, df_inputs, df_utility, df_state, state, hist_cost_index, project_size):
+def calculate_inverter_house_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index):
     df_inv_house = pd.DataFrame(index=['Inverter House'])
     # inverter_1000 = df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
     # inverter_1500 = df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
@@ -411,7 +411,7 @@ def calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, sta
     
     return df_pvcs
 
-def calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, size_factor):
+def calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size):
     df_onsite_subs =pd.DataFrame(index=['On-site transformer & Substation'])
     #NEED RAN INPUT ON NUMBER
     # if df_inputs.loc['System VDC', 'Value A']==1500:
@@ -439,7 +439,7 @@ def calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_stat
     
     return df_onsite_subs
 
-def calculate_site_prep_transmission_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size, poi, df_trans):
+def calculate_site_prep_transmission_costs(df_inputs, df_utility, df_state, state, hist_cost_index, poi, df_trans):
     df_site_prep_trans =pd.DataFrame(index=['Site Preparation (Clearing and Grubbing) Transmission'])
     trans_min = df_trans.index[0]
     trans_max = df_trans.index[1]
@@ -462,8 +462,6 @@ def calculate_site_prep_transmission_costs(df_inputs, df_utility, df_state, stat
     df_site_prep_trans['Labor Hours'] = df_utility.loc['Site Preparation (Clearing and Grubbing) Transmission', 'Labor Hours']
     df_site_prep_trans['Material Cost Per Unit'] = lcf.calculate_material_bare_cost('Site Preparation (Clearing and Grubbing) Transmission', df_state, df_utility, state)*hist_cost_index
     df_site_prep_trans['Equipment Cost Per Unit'] = lcf.calculate_equipment_bare_cost('Site Preparation (Clearing and Grubbing) Transmission', df_state, df_utility, state)*hist_cost_index
-    
-    # print("transmission length", transmission_len)
     
     return df_site_prep_trans, transmission_len, transmission_line_factor
 
@@ -617,7 +615,7 @@ def calculate_misc_assembly_dist_costs(df_utility):
     
     return df_misc_dist
 
-def calculate_interconnection_fee_costs(df_inputs, df_utility, df_state, state, other_inflation, project_size,poi):
+def calculate_interconnection_fee_costs(df_inputs):
 
     df_intercon_fee = pd.DataFrame(index=['Interconnection Fee Per MW'])
     df_intercon_fee['Job Quantity'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Job Quantity'])

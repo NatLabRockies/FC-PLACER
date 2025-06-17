@@ -27,7 +27,7 @@ def get_national_datasets(paths):
 
     return cpi_annual_avg, spi_data, labor_data
 
-def calculate_average_wage_by_state(state, df_labor_table, df_labor, df_state):
+def calculate_average_wage_by_state(state, df_labor, df_state):
     df_wage = pd.DataFrame(index=['Common Laborers', 'Electricians', 'Equipment Operators'])
 
     # Hard-coding labor base hours for now until we can update BLS data
@@ -69,10 +69,9 @@ def calculate_install_cost(
     df_state,
     state,
     project_size,
-    df_labor_table
 ):
     # Compute state-level wage table
-    df_wage = calculate_average_wage_by_state(state, df_labor_table, df_labor, df_state)
+    df_wage = calculate_average_wage_by_state(state, df_labor, df_state)
 
     # Combine electrical and structural BoS
     df_install = pd.concat([df_electrical_bos, df_structural_bos], axis=0, sort=False)
@@ -131,7 +130,7 @@ def calculate_equipment_bare_cost(category, df_state, df_utility, state):
     equip_bare_cost = equip_location_factor*equip_bare_no_location 
     return equip_bare_cost
 
-def calculate_preconstruction_survey_costs(df_utility, df_inputs, df_state, df_plant_measurements, project_size, state, hist_cost_index):
+def calculate_preconstruction_survey_costs(df_utility, df_state, df_plant_measurements, state, hist_cost_index):
     df_pre_sur = pd.DataFrame(index=['Preconstruction Surveys'])
     # if df_inputs.loc['Tracker?', A]:
     #     #NEED RAN INPUT ON NUMBERS
@@ -175,7 +174,7 @@ def calculate_security_fencing_costs(df_utility, df_pre_sur, df_state, hist_cost
     df_sec_fen['Equipment Cost Per Unit'] = calculate_equipment_bare_cost('Security Fencing', df_state, df_utility, state)*hist_cost_index
     return df_sec_fen
 
-def calculate_om_building_costs(df_utility, df_state, hist_cost_index, state,project_size):
+def calculate_om_building_costs(project_size):
     om_building_cost_per_kw = 3.7
     df_om_build = pd.DataFrame(index=['O & M Building'])
     df_om_build['Job Quantity'] = 1#float(df_utility.loc['O & M Building','Job Quantity'])

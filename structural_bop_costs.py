@@ -106,13 +106,12 @@ def calculate_trenches_costs(df_utility,df_plant_measurements, plant_layout_para
     
     return df_trenches
 
-
-def calculate_piping_cost(df_utility,project_size, paths, df_plant_measurements,plant_layout_params, config,df_state, hist_cost_index, state,stack_efficiency_LHV,pipe_schedules):
+def calculate_piping_cost(df_utility, paths, df_plant_measurements,plant_layout_params, config,df_state, hist_cost_index, state,stack_efficiency_LHV,pipe_schedules):
 
     # Hydrogen piping costs
     hydrogen_pipe_names = ['Hydrogen pipe (very small)','Hydrogen pipe (small)','Hydrogen pipe (medium)','Hydrogen pipe (large)']
 
-    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV)
+    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,df_plant_measurements,plant_layout_params,stack_efficiency_LHV)
 
     small_pipe_length_m = 0.5
 
@@ -190,7 +189,6 @@ def get_structural_bos(
     df_utility,
     project_size,
     paths,
-    df_inputs,
     df_state,
     state,
     hist_cost_index,
@@ -223,7 +221,7 @@ def get_structural_bos(
     )
 
     df_piping, pipe_DN, pipe_schedule, pipe_lengths_m, pipe_costs_per_m = calculate_piping_cost(
-        df_utility, project_size, paths, df_plant_measurements,
+        df_utility, paths, df_plant_measurements,
         plant_layout_params, config, df_state, hist_cost_index, state, stack_efficiency_LHV,pipe_schedules
     )
 
@@ -261,15 +259,13 @@ def get_structural_bos(
 
     # Additional structural components
     df_pre_sur = lcf.calculate_preconstruction_survey_costs(
-        df_utility, df_inputs, df_state, df_plant_measurements, project_size,
+        df_utility, df_state, df_plant_measurements,
         state, hist_cost_index
     )
     df_sec_fen = lcf.calculate_security_fencing_costs(
         df_utility, df_pre_sur, df_state, hist_cost_index, state
     )
-    df_om_build = lcf.calculate_om_building_costs(
-        df_utility, df_state, hist_cost_index, state, project_size
-    )
+    df_om_build = lcf.calculate_om_building_costs(project_size )
     df_site_prep = lcf.calculate_site_prep_NETL_cost(project_size)
 
     # Combine all structural components
@@ -288,7 +284,7 @@ def get_structural_bos(
         df_site_prep
     ]
     df_structural_bos = pd.concat(df_list, sort=False)
-    print(df_structural_bos)
+
     df_structural_bos['Material Cost'] = (
         df_structural_bos['Material Cost Per Unit'] * df_structural_bos['Job Quantity']
     )
@@ -299,11 +295,6 @@ def get_structural_bos(
     structural_bos = df_structural_bos['Material Cost'].sum() / project_size
 
     return structural_bos, df_structural_bos, df_pipe_design, df_vfi_foroutput
-
-
-
-
-
 
 def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
 
@@ -713,7 +704,7 @@ def momentum_bal_liquid(x,*params):
 
     return residual
 
-def get_dn_schedule_of_pipe_hydrogen(pipe_schedules,pipe_info_dir,pipe_inner_diameter,design_pressure_asme):
+def get_dn_schedule_of_pipe_hydrogen(pipe_schedules,pipe_inner_diameter,design_pressure_asme):
 
     yield_strength = 137.895 # MPa 20 ksi, ASME B31.12-2019 page 190 for A312 TP 316 at 200 F
     joint_factor = 0.8 # ASME B31.12-2019 page 212
@@ -806,7 +797,7 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
 
     return(dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule)
 
-def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,project_size,df_plant_measurements,plant_layout_params,config,stack_efficiency_LHV):
+def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,df_plant_measurements,plant_layout_params,stack_efficiency_LHV):
 
     #cost_method = 'HDSAM'
     cost_method = 'Per kg'
@@ -822,6 +813,7 @@ def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,project_size,df_plant_m
 
     pipe_info_dir = 'input_data/'
     steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
+    steel_cost_per_kg = 20 # Yijin to put in inputs
     density_steel = 7840
 
     dn_verysmall = 8
@@ -907,9 +899,9 @@ def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,project_size,df_plant_m
     for j in range(len(large_pipe_diameter_min_mm)):
 
         # Get pipe DN and schedule
-        dn_large,outer_diameter_large,schedule_minviable_large,thickness_of_schedule_large=get_dn_schedule_of_pipe_hydrogen(pipe_schedules, pipe_info_dir,large_pipe_diameter_min_mm[j],design_pressure_asme)
-        dn_medium,outer_diameter_medium,schedule_minviable_medium,thickness_of_schedule_medium=get_dn_schedule_of_pipe_hydrogen(pipe_schedules,pipe_info_dir,medium_pipe_diameter_min_mm[j],design_pressure_asme)
-        dn_small,outer_diameter_small,schedule_minviable_small,thickness_of_schedule_small=get_dn_schedule_of_pipe_hydrogen(pipe_schedules,pipe_info_dir,small_pipe_diameter_min_mm[j],design_pressure_asme) 
+        dn_large,outer_diameter_large,schedule_minviable_large,thickness_of_schedule_large=get_dn_schedule_of_pipe_hydrogen(pipe_schedules,large_pipe_diameter_min_mm[j],design_pressure_asme)
+        dn_medium,outer_diameter_medium,schedule_minviable_medium,thickness_of_schedule_medium=get_dn_schedule_of_pipe_hydrogen(pipe_schedules,medium_pipe_diameter_min_mm[j],design_pressure_asme)
+        dn_small,outer_diameter_small,schedule_minviable_small,thickness_of_schedule_small=get_dn_schedule_of_pipe_hydrogen(pipe_schedules,small_pipe_diameter_min_mm[j],design_pressure_asme) 
 
         # Save min DN and schedule
         pipe_min_DN_large.append(dn_large)
@@ -1003,6 +995,7 @@ def water_steel_pipeline_cost_analysis(paths):
 
     density_steel = 7840
     steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
+    steel_cost_per_kg = 20 # Yijin to put in inputs
 
 
     # Air ducting sizing  based on https://www.cedengineering.com/userfiles/M06-032%20-%20HVAC%20-%20How%20to%20Size%20and%20Design%20Ducts%20-%20US.pdf
@@ -1095,6 +1088,7 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,plant_layout_params,pipe
     density_steel = 7840
     #steel_cost_per_kg = 9.5 # SS 316, https://www.savoypipinginc.com/blog/live-stock-and-current-price.html
     steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
+    steel_cost_per_kg = 20 # Yijin
 
     pipe_lengths = [fuelcell_pipe_length_large_m+interpad_pipe_length_large_m,fuelcell_pipe_length_medium_m,fuelcell_pipe_length_small_m,0.5,fuelcell_pipe_length_large_m+coolingpad_pipe_length_large_m,coolingpad_pipe_length_medium_m,coolingpad_pipe_length_small_m]
     pipe_flowrates = [m_dot_large_pipe_kgpsec,m_dot_fcb_medium_pipe_kgpsec,m_dot_fcb_small_pipe_kgpsec,m_dot_coolant_per_stack_kgpsec,m_dot_large_pipe_kgpsec,m_dot_coolingpad_per_row_kgpsec,m_dot_coolingpad_per_cooler_kgpsec]

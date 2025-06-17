@@ -6,7 +6,7 @@ system_rating_kw_ac: 100000
 transformer_efficiency: 0.985
 inverter_efficiency: 0.97
 stack_voltagedegradation_endoflife: 0.1
-fuelcell_stack_efficiency_ratedpower_EOL_LHV: 0.55
+fuelcell_stack_efficiency_ratedpower_EOL_LHV: 0.447
 
 # ==========
 # File Paths
@@ -79,3 +79,5 @@ cooling_unit_calc:
     b: 2714.3
     c: -1903.8
     d: 469.97
+  
+  cost: 185000 #$/cooling_unit

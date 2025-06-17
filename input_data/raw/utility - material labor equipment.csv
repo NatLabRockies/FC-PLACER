@@ -1,99 +1,99 @@
-Category,Job Quantity,ID,Labor Hours,Material Bare Cost,Equipment Bare Cost,,,,,,
-Access Roads and Parking,,B,0.07,4.96,0.46,,,,,,
-Air duct,,AW,0.1,2,0,,,,,,
-Air pipe (small),,AV,0.1,2,0,,,,,,
-Conductor and Cable Distribution,,U,0.8,55,0,,,,,,
-Conductor and Cable Transmission,,U,0.8,55,0,,,,,,
-Coolant  radpadshutoff valve flange,,AG,0.1,0,0,,,,,,
-Coolant FCB air relief valve,,AG,0.1,0,0,,,,,,
-Coolant FCB large reducing tee connectors,,AG,0.1,0,0,,,,,,
-Coolant FCB medium,,AG,0.1,2,0,,,,,,
-Coolant FCB medium reducing tee connectors,,AG,0.1,0,0,,,,,,
-Coolant FCB shutoff valve,,AG,0.1,0,0,,,,,,
-Coolant FCB shutoff valve flange,,AG,0.1,0,0,,,,,,
-Coolant FCB small,,AG,0.1,2,0,,,,,,
-Coolant FCB small reducing tee connectors,,AG,0.1,0,0,,,,,,
-Coolant FCB thermocouple,,AG,0.1,0,0,,,,,,
-Coolant FCB very small,,AG,0.1,2,0,,,,,,
-Coolant interpad-FCB large,,AH,0.1,2,0,,,,,,
-Coolant radpad large reducing tee connectors,,AG,0.1,0,0,,,,,,
-Coolant radpad medium,,AU,0.1,2,0,,,,,,
-Coolant radpad medium reducing tee connectors,,AG,0.1,0,0,,,,,,
-Coolant radpad shutoff valve,,AG,0.1,0,0,,,,,,
-Coolant radpad small,,AU,0.1,2,0,,,,,,
-Coolant radpad thermocouple,,AG,0.1,0,0,,,,,,
-Coolant radpad-interpad-FCB large,,AI,0.1,2,0,,,,,,
-FCB IR-UV camera,,T,0.1,0,0,,,,,,
-FCB-substation bulk cabling,,AN,0.33,4.82,0,,,,,,
-FCB-substation bulk grounding,,AR,2.63,55,0,,,,,,
-Forklift,1,AJ,0,55000,0,,,,,,
-Forklift H2 storage tank,0,AJ,0,0,0,,,,,,
-Foundation for inverters and coolers,,L,0.14,4.2,0,,,,,,
-Foundation for Vertical Support,,N,0.07,17.05,2.77,,,,,,
-Fuel cell building AC cabling (large),,AM,0.33,4.82,0,,,,,,
-Fuel cell building AC cabling (medium),,AM,0.33,4.82,0,,,,,,
-Fuel cell building AC cabling (small),,AL,0.33,4.82,0,,,,,,
-Fuel cell building AC grounding (large),,AR,2.63,55,0,,,,,,
-Fuel cell building AC grounding (medium),,AQ,2.63,55,0,,,,,,
-Fuel cell building AC grounding (small),,AP,2.63,55,0,,,,,,
-Fuel cell building DC cabling (medium),,T,0.33,4.82,0,,,,,,
-Fuel cell building DC cabling (small),,T,0.33,4.82,0,,,,,,
-Fuel cell building DC conduit (medium),,T,0.33,4.82,,,,,,,
-Fuel cell building DC conduit (small),,T,0.33,4.82,0,,,,,,
-Fuel cell building DC grounding (medium),,AP,2.63,55,0,,,,,,
-Fuel cell building DC grounding (small),,AO,2.63,55,0,,,,,,
-Fuel cell building DC grounding conduit (medium),,T,2.63,55,,,,,,,
-Fuel cell building DC grounding conduit (small),,T,2.63,55,,,,,,,
-Fuel cell building foundation and structure,,AJ,0,200,0,,,,,,
-Fuel cell building stack racks,,AK,0.25,300,0,,,,,,
-Horizontal Support Structures,,O,0.83,270,43,,,,,,
-Hydrogen FCB pressure relief valve,,AG,0.1,0,0,,,,,,
-Hydrogen flow meter,,AG,0.1,0,0,,,,,,
-Hydrogen large reducing tee connectors,,AG,0.1,0,0,,,,,,
-Hydrogen medium reducing tee connectors,,AG,0.1,0,0,,,,,,
-Hydrogen pipe (large),,AF,0.1,2,0,,,,,,
-Hydrogen pipe (medium),,AE,0.1,2,0,,,,,,
-Hydrogen pipe (small),,AE,0.1,2,0,,,,,,
-Hydrogen pipe (very small),,AE,0.1,2,0,,,,,,
-Hydrogen sensors,,T,0.1,0,0,,,,,,
-Hydrogen shutoff valve,,AG,0.1,0,0,,,,,,
-Hydrogen shutoff valve flange,,AG,0.1,0,0,,,,,,
-Hydrogen small reducing tee connectors,,AG,0.1,0,0,,,,,,
-Instrumentation and Control,,T,0.1,0,0,,,,,,
-Interconnection Fee Per MW,1,AA,0,30611.47,0,,,,,,
-Inverter House,,W,8,0,0,,,,,,
-Junction/Combiner Boxes,,V,8,1100,0,,,,,,
-Maintenance and control building,,AJ,0,0,0,,,,,,
-Misc. Assembly Units Distribution,0.25,T3,,,,,,,,,
-Misc. Assembly Units Transmission,0.25,T3,,,,,,,,,
-Modules Mounting,,Q,0.25,,0,,,,,,
-Motor & Controller Equipment,,AD,4,2600,0,,,,,,
-O & M Building,2000,F,0.06,30,0,,,,,,
-On-site transformer & Substation,,Z,80,0,0,,,,,,
-On-site Transmission,,X,8,0,0,,,,,,
-Preconstruction Surveys,,A,7.27,45,11.05,,,,,,
-PV Combining Switchgear (PVCS),,Y,16,10000,0,,,,,,
-Security Fencing,,C,0.1,24.5,1.56,,,,,,
-Site preparation,,G,0,0,0,,,,,,
-Site Preparation (Clearing and Grubbing),,H,48,,1800,,,,,,
-Site Preparation (Clearing and Grubbing) Distribution,,H,48,0,1800,,,,,,
-Site Preparation (Clearing and Grubbing) Transmission,,H,48,0,1800,,,,,,
-Site Preparation (Compaction),,K,0.04,,0.56,,,,,,
-Site Preparation (Geotechnical Investigation),,G,16,,1600,,,,,,
-Site Preparation (Grading),,J,0.01,,0.39,,,,,,
-Site Preparation (Soil Stripping and stockpiling),,I,0.01,,0.84,,,,,,
-Slave Gearbox,,AC,4,950,0,,,,,,
-Storage Box,,E,8.89,5300,0,,,,,,
-T- Connection,,R,1,,0,,,,,,
-Temporary Office,2,D,32,26200,0,,,,,,
-Tower: Foundation Installation,,T2,,,,,,,,,
-Tower: Structure Costs,,T3,0,,,,,,,,
-Tower: Top Assembly,,T3,48,,,,,,,,
-Trenches,,M,0.02,0,0.21,,,,,,
-U-Joint & Driveline,,AB,3,280,0,,,,,,
-Ultrasonic gas leak detectors,,T,0.1,0,0,,,,,,
-Water pipe (medium),,AV,0.1,2,0,,,,,,
-Welding or Bolting,,P,1,6.4,18.4,,,,,,
-Wood Pole: Foundation Installation,,T2,,,,,,,,,
-Wood Pole: Structure Costs,,T3,0,,,,,,,,
-Wood Pole: Top Assembly,,T3,48,,,,,,,,
+Category,Type,ID,Job Quantity,Labor Hours,Material Bare Cost,Equipment Bare Cost
+Access Roads and Parking,Civil,B,,0.07,4.96,0.46
+Air duct,Civil,AW,,0.1,2,0
+Air pipe (small),Civil,AV,,0.1,2,0
+Conductor and Cable Distribution,Electrical,U,,0.8,55,0
+Conductor and Cable Transmission,Electrical,U,,0.8,55,0
+Coolant  radpadshutoff valve flange,Civil,AG,,0.1,0,0
+Coolant FCB air relief valve,Civil,AG,,0.1,0,0
+Coolant FCB large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB medium,Civil,AG,,0.1,2,0
+Coolant FCB medium reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB shutoff valve,Civil,AG,,0.1,0,0
+Coolant FCB shutoff valve flange,Civil,AG,,0.1,0,0
+Coolant FCB small,Civil,AG,,0.1,2,0
+Coolant FCB small reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB thermocouple,Civil,AG,,0.1,0,0
+Coolant FCB very small,Civil,AG,,0.1,2,0
+Coolant interpad-FCB large,Civil,AH,,0.1,2,0
+Coolant radpad large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant radpad medium,Civil,AU,,0.1,2,0
+Coolant radpad medium reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant radpad shutoff valve,Civil,AG,,0.1,0,0
+Coolant radpad small,Civil,AU,,0.1,2,0
+Coolant radpad thermocouple,Civil,AG,,0.1,0,0
+Coolant radpad-interpad-FCB large,Civil,AI,,0.1,2,0
+FCB IR-UV camera,Electrical,T,,0.1,0,0
+FCB-substation bulk cabling,Electrical,AN,,0.33,4.82,0
+FCB-substation bulk grounding,Electrical,AR,,2.63,55,0
+Forklift,Civil,AJ,1,0,55000,0
+Forklift H2 storage tank,Civil,AJ,0,0,0,0
+Foundation for inverters and coolers,Civil,L,,0.14,4.2,0
+Foundation for Vertical Support,Civil,N,,0.07,17.05,2.77
+Fuel cell building AC cabling (large),Electrical,AM,,0.33,4.82,0
+Fuel cell building AC cabling (medium),Electrical,AM,,0.33,4.82,0
+Fuel cell building AC cabling (small),Electrical,AL,,0.33,4.82,0
+Fuel cell building AC grounding (large),Electrical,AR,,2.63,55,0
+Fuel cell building AC grounding (medium),Electrical,AQ,,2.63,55,0
+Fuel cell building AC grounding (small),Electrical,AP,,2.63,55,0
+Fuel cell building DC cabling (medium),Electrical,T,,0.33,4.82,0
+Fuel cell building DC cabling (small),Electrical,T,,0.33,4.82,0
+Fuel cell building DC conduit (medium),Electrical,T,,0.33,4.82,
+Fuel cell building DC conduit (small),Electrical,T,,0.33,4.82,0
+Fuel cell building DC grounding (medium),Electrical,AP,,2.63,55,0
+Fuel cell building DC grounding (small),Electrical,AO,,2.63,55,0
+Fuel cell building DC grounding conduit (medium),Electrical,T,,2.63,55,
+Fuel cell building DC grounding conduit (small),Electrical,T,,2.63,55,
+Fuel cell building foundation and structure,Civil,AJ,,0,200,0
+Fuel cell building stack racks,Civil,AK,,0.25,300,0
+Horizontal Support Structures,Civil,O,,0.83,270,43
+Hydrogen FCB pressure relief valve,Civil,AG,,0.1,0,0
+Hydrogen flow meter,Civil,AG,,0.1,0,0
+Hydrogen large reducing tee connectors,Civil,AG,,0.1,0,0
+Hydrogen medium reducing tee connectors,Civil,AG,,0.1,0,0
+Hydrogen pipe (large),Civil,AF,,0.1,2,0
+Hydrogen pipe (medium),Civil,AE,,0.1,2,0
+Hydrogen pipe (small),Civil,AE,,0.1,2,0
+Hydrogen pipe (very small),Civil,AE,,0.1,2,0
+Hydrogen sensors,Electrical,T,,0.1,0,0
+Hydrogen shutoff valve,Civil,AG,,0.1,0,0
+Hydrogen shutoff valve flange,Civil,AG,,0.1,0,0
+Hydrogen small reducing tee connectors,Civil,AG,,0.1,0,0
+Instrumentation and Control,Electrical,T,,0.1,0,0
+Interconnection Fee Per MW,Electrical,AA,1,0,30611.47,0
+Inverter House,Electrical,W,,8,0,0
+Junction/Combiner Boxes,Electrical,V,,8,1100,0
+Maintenance and control building,Civil,AJ,,0,0,0
+Misc. Assembly Units Distribution,Electrical,T3,0.25,,,
+Misc. Assembly Units Transmission,Electrical,T3,0.25,,,
+Modules Mounting,Civil,Q,,0.25,,0
+Motor & Controller Equipment,Civil,AD,,4,2600,0
+O & M Building,Civil,F,2000,0.06,30,0
+On-site transformer & Substation,Electrical,Z,,80,0,0
+On-site Transmission,Electrical,X,,8,0,0
+Preconstruction Surveys,Civil,A,,7.27,45,11.05
+PV Combining Switchgear (PVCS),Electrical,Y,,16,10000,0
+Security Fencing,Civil,C,,0.1,24.5,1.56
+Site preparation,Civil,G,,0,0,0
+Site Preparation (Clearing and Grubbing),Civil,H,,48,,1800
+Site Preparation (Clearing and Grubbing) Distribution,Electrical,H,,48,0,1800
+Site Preparation (Clearing and Grubbing) Transmission,Electrical,H,,48,0,1800
+Site Preparation (Compaction),Civil,K,,0.04,,0.56
+Site Preparation (Geotechnical Investigation),Civil,G,,16,,1600
+Site Preparation (Grading),Civil,J,,0.01,,0.39
+Site Preparation (Soil Stripping and stockpiling),Civil,I,,0.01,,0.84
+Slave Gearbox,Civil,AC,,4,950,0
+Storage Box,Civil,E,,8.89,5300,0
+T- Connection,Civil,R,,1,,0
+Temporary Office,Civil,D,2,32,26200,0
+Tower: Foundation Installation,Electrical,T2,,,,
+Tower: Structure Costs,Electrical,T3,,0,,
+Tower: Top Assembly,Electrical,T3,,48,,
+Trenches,Civil,M,,0.02,0,0.21
+U-Joint & Driveline,Civil,AB,,3,280,0
+Ultrasonic gas leak detectors,Electrical,T,,0.1,0,0
+Water pipe (medium),Civil,AV,,0.1,2,0
+Welding or Bolting,Civil,P,,1,6.4,18.4
+Wood Pole: Foundation Installation,Electrical,T2,,,,
+Wood Pole: Structure Costs,Electrical,T3,,0,,
+Wood Pole: Top Assembly,Electrical,T3,,48,,

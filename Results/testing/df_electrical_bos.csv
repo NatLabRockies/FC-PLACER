@@ -1,0 +1,19 @@
+,Job Quantity,Labor Hours,Material Cost Per Unit,Equipment Cost Per Unit
+Fuel cell building DC cabling (small),849.0,0.33,3.56,0.0
+Fuel cell building DC cabling (medium),185.0,0.33,23.35,0.0
+Fuel cell building AC cabling (small),156.0,0.33,13.39,0.0
+Fuel cell building AC cabling (medium),70.0,0.33,153.32999999999998,0.0
+Fuel cell building AC cabling (large),84.0,0.33,306.65999999999997,0.0
+FCB-substation bulk cabling,8.0,0.33,306.65999999999997,0.0
+Fuel cell building DC conduit (small),849.0,0.33,26.24672,0.0
+Fuel cell building DC conduit (medium),185.0,0.33,223.58924600000003,
+Fuel cell building DC grounding (small),849.0,2.63,3.56,0.0
+Fuel cell building DC grounding (medium),185.0,0.33,23.35,0.0
+Fuel cell building DC grounding conduit (small),849.0,2.63,26.24672,
+Fuel cell building DC grounding conduit (medium),185.0,2.63,223.58924600000003,
+Junction/Combiner Boxes,6.402777777777778,8.0,1204.8338028169014,0.0
+Inverter House,39.0,8.0,0.0,0.0
+On-site Transmission,39.0,8.0,0.0,0.0
+PV Combining Switchgear (PVCS),1.0,16.0,10953.03457106274,0.0
+On-site transformer & Substation,1.0,80.0,4249000.0,0.0
+Instrumentation and Control,1.0,0.0,2030000.0,0.0

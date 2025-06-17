@@ -1,77 +1,67 @@
 ,Contigency_perc
-Site Preparation (Clearing and Grubbing) Transmission,0.2
-Tower: Foundation Installation,0.2
-Tower: Structure Costs,0.15
-Tower: Top Assembly,0.15
-Conductor and Cable Transmission,0.15
-Misc. Assembly Units Transmission,0.15
-Site Preparation (Clearing and Grubbing) Distribution,0.2
-Wood Pole: Foundation Installation,0.15
-Wood Pole: Structure Costs,0.15
-Wood Pole: Top Assembly,0.15
-Conductor and Cable Distribution,0.15
-Misc. Assembly Units Distribution,0.15
-Interconnection Fee Per MW,0.15
-Fuel cell building DC cabling (small),0.15
-Fuel cell building DC cabling (medium),0.15
-Fuel cell building AC cabling (small),0.15
-Fuel cell building AC cabling (medium),0.15
-Fuel cell building AC cabling (large),0.15
-FCB-substation bulk cabling,0.15
-Fuel cell building DC conduit (small),0.15
-Fuel cell building DC conduit (medium),0.15
-Fuel cell building DC grounding (small),0.15
-Fuel cell building DC grounding (medium),0.15
-Fuel cell building DC grounding conduit (small),0.15
-Fuel cell building DC grounding conduit (medium),0.15
-Junction/Combiner Boxes,0.15
-Inverter House,0.15
-On-site Transmission,0.15
-PV Combining Switchgear (PVCS),0.15
-On-site transformer & Substation,0.15
-Instrumentation and Control,0.15
-Fuel cell building foundation and structure,0.15
-Fuel cell building stack racks,0.15
-Forklift H2 storage tank,0.15
-Forklift,0.15
-Foundation for inverters and coolers,0.15
-Trenches,0.15
-Hydrogen pipe (very small),0.15
-Hydrogen pipe (small),0.15
-Hydrogen pipe (medium),0.15
-Hydrogen pipe (large),0.15
-Water pipe (medium),0.15
-Air pipe (small),0.15
 Air duct,0.15
-Coolant interpad-FCB large,0.15
-Coolant FCB medium,0.15
-Coolant FCB small,0.15
-Coolant FCB very small,0.15
-Coolant radpad-interpad-FCB large,0.15
-Coolant radpad medium,0.15
-Coolant radpad small,0.15
-Hydrogen shutoff valve flange,0.15
-Coolant FCB shutoff valve flange,0.15
-Hydrogen shutoff valve,0.15
-Coolant FCB shutoff valve,0.15
-Hydrogen small reducing tee connectors,0.15
-Coolant FCB small reducing tee connectors,0.15
-Coolant FCB air relief valve,0.15
-Hydrogen FCB pressure relief valve,0.15
-Hydrogen medium reducing tee connectors,0.15
-Coolant FCB medium reducing tee connectors,0.15
-Hydrogen large reducing tee connectors,0.15
-Coolant FCB large reducing tee connectors,0.15
-Coolant FCB thermocouple,0.15
-Hydrogen flow meter,0.15
-FCB IR-UV camera,0.15
-Hydrogen sensors,0.15
-Ultrasonic gas leak detectors,0.15
+Air pipe (small),0.15
 Coolant  radpadshutoff valve flange,0.15
+Coolant FCB air relief valve,0.15
+Coolant FCB large reducing tee connectors,0.15
+Coolant FCB medium,0.15
+Coolant FCB medium reducing tee connectors,0.15
+Coolant FCB shutoff valve,0.15
+Coolant FCB shutoff valve flange,0.15
+Coolant FCB small,0.15
+Coolant FCB small reducing tee connectors,0.15
+Coolant FCB thermocouple,0.15
+Coolant FCB very small,0.15
+Coolant interpad-FCB large,0.15
+Coolant radpad large reducing tee connectors,0.15
+Coolant radpad medium,0.15
 Coolant radpad medium reducing tee connectors,0.15
 Coolant radpad shutoff valve,0.15
-Coolant radpad large reducing tee connectors,0.15
+Coolant radpad small,0.15
 Coolant radpad thermocouple,0.15
-Security Fencing,0.2
+Coolant radpad-interpad-FCB large,0.15
+FCB IR-UV camera,0.15
+FCB-substation bulk cabling,0.15
+Forklift,0.15
+Forklift H2 storage tank,0.15
+Foundation for inverters and coolers,0.15
+Fuel cell building AC cabling (large),0.15
+Fuel cell building AC cabling (medium),0.15
+Fuel cell building AC cabling (small),0.15
+Fuel cell building DC cabling (medium),0.15
+Fuel cell building DC cabling (small),0.15
+Fuel cell building DC conduit (medium),0.15
+Fuel cell building DC conduit (small),0.15
+Fuel cell building DC grounding (medium),0.15
+Fuel cell building DC grounding (small),0.15
+Fuel cell building DC grounding conduit (medium),0.15
+Fuel cell building DC grounding conduit (small),0.15
+Fuel cell building foundation and structure,0.15
+Fuel cell building stack racks,0.15
+Hydrogen FCB pressure relief valve,0.15
+Hydrogen flow meter,0.15
+Hydrogen large reducing tee connectors,0.15
+Hydrogen medium reducing tee connectors,0.15
+Hydrogen pipe (large),0.15
+Hydrogen pipe (medium),0.15
+Hydrogen pipe (small),0.15
+Hydrogen pipe (very small),0.15
+Hydrogen sensors,0.15
+Hydrogen shutoff valve,0.15
+Hydrogen shutoff valve flange,0.15
+Hydrogen small reducing tee connectors,0.15
+Instrumentation and Control,0.15
+Inverter House,0.15
+Junction/Combiner Boxes,0.15
 O & M Building,0.15
+On-site transformer & Substation,0.15
+On-site Transmission,0.15
+PV Combining Switchgear (PVCS),0.15
+Security Fencing,0.2
 Site preparation,0.2
+Trenches,0.15
+Ultrasonic gas leak detectors,0.15
+Water pipe (medium),0.15
+Fuel cell stack,0.15
+Inverter/MVT,0.15
+Cooling,0.15

@@ -1,0 +1,46 @@
+,Job Quantity,Labor Hours,Material Cost Per Unit,Equipment Cost Per Unit
+Fuel cell building foundation and structure,9493.7598,0.0,200.0,0.0
+Fuel cell building stack racks,922.0,0.25,300.0,0.0
+Forklift H2 storage tank,0.0,0.0,0.0,0.0
+Forklift,1.0,0.0,55000.0,0.0
+Foundation for inverters and coolers,21075.7162,0.14,4.6002745198463515,0.0
+Trenches,6729.00284,0.02,0.0,0.19625024327784893
+Hydrogen pipe (very small),480.0,5.7644711392,19.126955411258088,0.0
+Hydrogen pipe (small),504.0,2.8372559011047622,24.38590988505489,0.0
+Hydrogen pipe (medium),312.0,0.4171335265641026,119.3069427509784,0.0
+Hydrogen pipe (large),73.0,0.36040736000000007,472.56281293489826,0.0
+Water pipe (medium),312.0,0.220109424,119.3069427509784,0.0
+Air pipe (small),480.0,0.220109424,119.3069427509784,0.0
+Air duct,492.0,0.804471048,7.9613760000000005,0.0
+Coolant interpad-FCB large,120.0,5.734786819199999,5909.222621235061,0.0
+Coolant FCB medium,624.0,2.0790685234871793,1560.8039646784282,0.0
+Coolant FCB small,1008.0,2.881214185904762,119.3069427509784,0.0
+Coolant FCB very small,960.0,5.7647891392,40.03194321348381,0.0
+Coolant radpad-interpad-FCB large,120.0,6.526556985600001,7855.315789834677,0.0
+Coolant radpad medium,1122.0,0.9793063421176471,1130.3670082061076,0.0
+Coolant radpad small,84.0,2.8000162514285716,291.5228110333364,0.0
+Hydrogen shutoff valve flange,1920.0,1.5487499999999195,43.51,0.0
+Coolant FCB shutoff valve flange,3840.0,1.4749999999999617,125.79,0.0
+Hydrogen shutoff valve,960.0,0.19999999999997917,241.0,0.0
+Coolant FCB shutoff valve,1920.0,0.49999999999997397,607.63,0.0
+Hydrogen small reducing tee connectors,960.0,6.637499999999308,44.5,0.0
+Coolant FCB small reducing tee connectors,1920.0,5.309999999999723,50.18,0.0
+Coolant FCB air relief valve,240.0,11.181999999995341,300.0,0.0
+Hydrogen FCB pressure relief valve,240.0,2.269999999999054,300.0,0.0
+Hydrogen medium reducing tee connectors,240.0,6.637499999997234,50.18,0.0
+Coolant FCB medium reducing tee connectors,480.0,20.6459999999957,1958.84,0.0
+Hydrogen large reducing tee connectors,4.0,20.159999999496005,334.96,0.0
+Coolant FCB large reducing tee connectors,8.0,309.83579999612704,34350.12027,0.0
+Coolant FCB thermocouple,960.0,0.699999999999927,95.0,0.0
+Hydrogen flow meter,8.0,6.719999999916,-1.0,0.0
+FCB IR-UV camera,16.0,1.9999999999875002,6181.0,0.0
+Hydrogen sensors,8.0,1.999999999975,1830.0,0.0
+Ultrasonic gas leak detectors,4.0,1.99999999995,30000.0,0.0
+Coolant  radpadshutoff valve flange,88.0,4.709999999994647,314.53,0.0
+Coolant radpad medium reducing tee connectors,88.0,16.83299999998087,1428.64,0.0
+Coolant radpad shutoff valve,88.0,1.6999999999980682,1753.52,0.0
+Coolant radpad large reducing tee connectors,22.0,112.66756363585152,34350.12027,0.0
+Coolant radpad thermocouple,44.0,0.699999999998409,95.0,0.0
+Security Fencing,1678.5066633133154,0.1,26.834934699103716,1.4578589500640209
+O & M Building,1.0,0.0,370000.0,0.0
+Site preparation,1.0,0.0,3100000.0,0.0
