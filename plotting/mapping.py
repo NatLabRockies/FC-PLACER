@@ -1,13 +1,10 @@
 # import geometry
 # from ..helpers import conversions
-import copy
 import geopandas as gpd
-import itertools
 import math
 import pandas as pd
 import shapely
 from . import geometry
-
 
 
 def makePod(config, alignment): 
@@ -425,16 +422,3 @@ def makeSingleTransformerPad(config, yMax):
     
     # config['transformer'] = pad
     return pad, config
-
-def makeBuilding(config, buildingType):
-    building = {'dimensions_m': [0, 0, 0], 
-                'offset_m': [0, 0]}
-    
-    if 'dimensions_mm' in config[buildingType]:
-        building['dimensions_m'] = [x / 1000 for x in config[buildingType]['dimensions_mm']]
-    elif 'dimensions_ft' in config[buildingType]:
-        building['dimensions_m'] = [geometry.feetToMillimeters(x)/1000 for x in config[buildingType]['dimensions_ft']]
-
-    building['geometry'] = gpd.GeoSeries([shapely.box(0, 0, building['dimensions_m'][0], building['dimensions_m'][1])])
-    
-    return building, config

@@ -22,15 +22,31 @@
   linestyle = "-"
   hatch = ""
 
+[park]
+  fontcolor = "#000000"
+  color = "#ffffff"
+  edgecolor = "#ffffff"
+  linestyle = "-"
+  linewidth = 2
+
 [road]
   fontcolor = "#000000"
   color = "#888888"
   edgecolor = "#888888"
-  linewidth = 2
   linestyle = "-"
-  whiteline = "#ffffff"
-  yellowline = "#eedd33"
-  hatch = ""
+  linewidth = 2
+
+[roadmarking]
+  color = "#eedd33"
+  edgecolor = "#ffffff"
+  linestyle = "--"
+  linewidth = 2
+
+[stopbar]
+  color = "#ffffff"
+  edgecolor = "#ffffff"
+  linestyle = "-"
+  linewidth = 2
 
 [water]
   fontcolor = "#000000"

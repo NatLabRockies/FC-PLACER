@@ -1,5 +1,4 @@
 import geopandas as gpd
-import math
 import shapely
 from . import geometry
 
