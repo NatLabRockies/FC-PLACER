@@ -331,8 +331,8 @@ def makeCoolingPad(config, cool_count, yMax):
     # determine grid and maximum number of units from input parameters
     yUnitWithSpace = pad['unit']['dimensions_m'][1] + pad['unit']['spacing_m'][1]
     # determine number of units per direction
-    # yUnits = math.floor((yMax - pad['unit']['spacing_m'][1])/yUnitWithSpace) # enforce smaller than FCB
-    yUnits = math.ceil((yMax - pad['unit']['spacing_m'][1])/yUnitWithSpace) # allow bigger than FCB
+    yUnits = math.floor((yMax - pad['unit']['spacing_m'][1])/yUnitWithSpace) # enforce smaller than FCB
+    # yUnits = math.ceil((yMax - pad['unit']['spacing_m'][1])/yUnitWithSpace) # allow bigger than FCB
     xUnits = math.ceil(cool_count/yUnits)
     pad['grid'] = [xUnits, yUnits]
     pad['unitCount'] = cool_count
