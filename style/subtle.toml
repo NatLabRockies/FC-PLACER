@@ -73,9 +73,9 @@
   hatch = ""
 
 [invertertransformer]
-  fontcolor = "#869342"
-  color = "#869342"
-  edgecolor = "#aca82f"
+  fontcolor = "#c4aa16"
+  color = "#c4aa16"
+  edgecolor = "#c4aa16"
   linewidth = 2
   linestyle = "-"
   hatch = ""
