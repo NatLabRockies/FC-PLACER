@@ -87,9 +87,9 @@ def makeLabels(parameters):
         'style-cat': 'mixedpipe'
     }
 
-    parameters['labels']['dcCableS'] = {
-        'name': 'DC small\ncable(s)',
-        'xydata': [parameters['cable']['dc']['small'][0].centroid.x, parameters['cable']['dc']['small'].total_bounds[3]],
+    parameters['labels']['dcCableM'] = {
+        'name': 'DC medium\ncable(s)',
+        'xydata': [parameters['cable']['dc']['medium'][0].centroid.x, parameters['cable']['dc']['medium'].total_bounds[3]],
         'xytext': (0, 3),
         'h-align': 'center',
         'v-align': 'center',
@@ -97,9 +97,9 @@ def makeLabels(parameters):
         'style-cat': 'cable'
     }
 
-    parameters['labels']['dcCableM'] = {
-        'name': 'DC medium\ncable(s)',
-        'xydata': [parameters['cable']['dc']['medium'][0].centroid.x, parameters['cable']['dc']['medium'].total_bounds[1]],
+    parameters['labels']['acCableS'] = {
+        'name': 'AC small\ncable(s)',
+        'xydata': [parameters['cable']['ac']['small'][0].centroid.x, parameters['cable']['ac']['small'].total_bounds[1]],
         'xytext': (0, -3),
         'h-align': 'center',
         'v-align': 'center',
