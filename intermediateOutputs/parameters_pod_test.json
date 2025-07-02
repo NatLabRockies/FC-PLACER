@@ -1,0 +1,166 @@
+{
+    "general": {
+        "road": {
+            "lane_width_m": 3.5,
+            "lanecount": 2
+        },
+        "parking": {
+            "spots": 10,
+            "spot_dimensions_m": [
+                3,
+                6
+            ],
+            "spacing_m": 7.5
+        },
+        "pad": {
+            "spacing_mm": 9000
+        },
+        "layout": {
+            "x_pod_count": 4
+        }
+    },
+    "coolingPad": {
+        "dimensions_mm": [
+            24810.719999999998,
+            75425.808,
+            0
+        ],
+        "rating": {
+            "rating": 12600,
+            "unit": "kWe"
+        },
+        "offset_mm": [
+            9000,
+            9000
+        ],
+        "unit": {
+            "dimensions_mm": [
+                2401.824,
+                12237.72,
+                0.0
+            ],
+            "spacing_mm": [
+                999.7440000000001,
+                0.0,
+                0.0
+            ],
+            "dimensions_with_space_mm": [
+                3401.568,
+                12237.72,
+                0.0
+            ]
+        },
+        "grid": [
+            7,
+            6
+        ],
+        "maxCount": 42,
+        "area": {
+            "amount": 1871.36860306176,
+            "unit": "sqm"
+        }
+    },
+    "fuelCellBuilding": {
+        "dimensions_mm": [
+            75176,
+            65576,
+            0
+        ],
+        "offset_mm": [
+            42810.72,
+            9000
+        ],
+        "area": {
+            "amount": 1405.9494399999999,
+            "unit": "sqm"
+        },
+        "pod_grid": [
+            4,
+            10
+        ],
+        "stack_rack_dimensions_mm": [
+            3360,
+            32600,
+            1900
+        ]
+    },
+    "transformerPad": {
+        "dimensions_mm": [
+            4958.531169940222,
+            65576,
+            0
+        ],
+        "offset_mm": [
+            126986.72,
+            9000,
+            0
+        ],
+        "rating": {},
+        "unit": {
+            "dimensions_mm": [
+                3458.531169940222,
+                64076,
+                0
+            ],
+            "spacing_mm": [
+                [
+                    750,
+                    750,
+                    0
+                ],
+                [
+                    750,
+                    750,
+                    0
+                ],
+                0
+            ]
+        },
+        "grid": [
+            1,
+            1
+        ],
+        "maxCount": 1,
+        "area": {
+            "amount": 325.16064,
+            "unit": "sqm"
+        }
+    },
+    "controlBuilding": {
+        "dimensions_mm": [
+            30480.0,
+            25908.0,
+            3048.0
+        ],
+        "offset_mm": [
+            9000,
+            93425.808
+        ]
+    },
+    "securityGate": {
+        "dimensions_mm": [
+            4958.531169940222,
+            8000.0,
+            3048.0
+        ],
+        "offset_mm": [
+            126986.72,
+            119833.808
+        ]
+    },
+    "land": {
+        "dimensions_mm": [
+            140945.25116994022,
+            128333.808,
+            0
+        ],
+        "offset_mm": [
+            0,
+            0
+        ],
+        "area": {
+            "amount": 4.469652195871987,
+            "unit": "acre"
+        }
+    }
+}
