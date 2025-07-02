@@ -1,0 +1,193 @@
+# Evan Reznicek, Yijin Li
+# June 3, 2025
+# Cost analysis code rewrite for clean up/generalization
+import yaml
+import tomllib
+import json
+import pandas as pd
+import numpy as np
+import math
+
+import labor_cost_functions as lcf
+import financials as fin
+
+import equipment_cost as ec
+import electrical_bop_costs as ebop
+import structural_bop_costs as sbop
+import indirect_costs as ic
+
+
+
+
+class PEM_FC_Cost_Analysis:
+    def __init__(self, yaml_path, timeframe, project_year, deployment_scenario):
+        self.yaml_path = yaml_path
+        self.timeframe = timeframe
+        self.project_year = project_year
+        self.deployment_scenario = deployment_scenario
+
+    def load_inputs(self):
+        #Load the YAML file
+        with open(self.yaml_path, 'r') as file:
+            yaml_file = yaml.safe_load(file)
+
+        self.yaml_file = yaml_file
+        self.system_rating_kw_ac = yaml_file['system_rating_kw_ac']
+        self.transformer_efficiency = yaml_file['transformer_efficiency']
+        self.inverter_efficiency = yaml_file['inverter_efficiency']
+        self.stack_voltagedegradation_endoflife = yaml_file['stack_voltagedegradation_endoflife']
+        self.fuelcell_stack_efficiency_ratedpower_EOL_LHV = yaml_file['fuelcell_stack_efficiency_ratedpower_EOL_LHV']
+
+        # Load TOML yaml_file
+        with open(yaml_file['paths']['config_toml'], 'rb') as toml:
+            self.config = tomllib.load(toml)
+
+        self.fuelcellstack_unit_rating_kw_dc = self.config['fuel']['rack']['stack']['power'][self.timeframe]
+        self.inverter_unit_rating_kw_dc = self.config['inverter']['unit']['rating']['rating']
+        self.cooling_unit_rating_kw_dc = self.config['cooling']['unit']['rating']['rating']
+        self.paths = self.yaml_file['paths']
+
+        with open(self.paths['parameters_pod'], 'r') as f:
+            self.plant_layout_params = json.load(f)
+
+        # Load all relevant datasets
+        self.df_equipment_costs = pd.read_csv(self.paths['equipment_costs'], index_col=0)
+        self.df_pemfc_costs = pd.read_csv(self.paths['pemfc_costs'], index_col=0)
+        self.df_invtrans_costs = pd.read_csv(self.paths['invtrans_costs'], index_col=0)
+        self.df_inputs = pd.read_excel(self.paths['inputs_excel'], index_col=0)
+        self.df_state = pd.read_csv(self.paths['state_data'], header=[0,1], skip_blank_lines=True, index_col=[0])
+        self.df_utility = pd.read_csv(self.paths['utility_costs'], index_col=0)
+        self.df_hist_cost = pd.read_csv(self.paths['historical_cost_index']).set_index('Year')
+        self.df_labor = pd.read_excel(self.paths['labor_info_excel'], sheet_name='Labor', index_col=0)
+        self.df_labor_weight = pd.read_excel(self.paths['labor_info_excel'], sheet_name='Labor Weight', index_col=0)
+        self.df_epc = pd.read_excel(self.paths['overhead_excel'], sheet_name='EPC Overhead Only', index_col=0)
+        self.df_trans = pd.read_excel(self.paths['overhead_excel'], sheet_name='Transmission Line', index_col=0)
+        self.df_EPC_perc = pd.read_csv(self.paths['epc_percent'], index_col=0)
+        self.df_contingency_perc = pd.read_csv(self.paths['contigency_percent'], index_col=0)
+        self.df_plant_measurements = pd.read_csv(self.paths['measurements_pod'])
+        self.state_list = self.yaml_file['defaults']['states']
+        self.labor_data_year = self.yaml_file['defaults']['labor_data_year']
+        self.analysis_year = self.yaml_file['defaults']['analysis_year']
+        self.coeffs = self.yaml_file['cooling_unit_calc']['coeffs']
+        self.cooling_unit_cost = self.yaml_file['cooling_unit_calc']['cost']
+        self.pipe_schedules = pd.read_csv(self.paths['pipe_dimensions'],index_col = None,header = 0)
+
+    def inputs_processing(self):
+        self.inverter_rating_kw_ac = self.system_rating_kw_ac / self.transformer_efficiency
+        self.fuelcell_system_inverter_rating_kw_dc = (
+            self.inverter_rating_kw_ac / self.inverter_efficiency *
+            (1 + self.stack_voltagedegradation_endoflife)
+        )
+
+        self.n_fuelcellstack_units = math.ceil(
+            self.fuelcell_system_inverter_rating_kw_dc / self.fuelcellstack_unit_rating_kw_dc)
+        self.n_inverter_units = math.ceil(
+            self.fuelcell_system_inverter_rating_kw_dc / self.inverter_unit_rating_kw_dc)
+
+        self.n_cooling_units = np.round(
+            self.coeffs['a'] * self.fuelcell_stack_efficiency_ratedpower_EOL_LHV ** 3 +
+            self.coeffs['b'] * self.fuelcell_stack_efficiency_ratedpower_EOL_LHV ** 2 +
+            self.coeffs['c'] * self.fuelcell_stack_efficiency_ratedpower_EOL_LHV +
+            self.coeffs['d'], 0)
+
+
+        self.cooling_unit_rating_kw_dc = (
+            self.fuelcell_system_inverter_rating_kw_dc / self.n_cooling_units)
+
+        self.equipment_ratings = pd.DataFrame(
+            columns=['Equipment', 'Unit rating (kW/unit)', 'Number of units'],
+            data=[
+                ['Fuel cell stack', self.fuelcellstack_unit_rating_kw_dc, self.n_fuelcellstack_units],
+                ['Inverter/MVT', self.inverter_unit_rating_kw_dc, self.n_inverter_units],
+                ['Cooling', self.cooling_unit_rating_kw_dc, self.n_cooling_units]
+            ]
+        )
+
+        self.pemfc_cost_USDpkW = self.df_pemfc_costs.loc[self.project_year,'Future PEMFC cost ' + self.deployment_scenario + ' deployment & LR ($/kW)']
+        self.inverter_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Future inverter cost ' + self.deployment_scenario + ' deployment & LR ($/kW)']
+        self.transformer_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Future transformer cost ' + self.deployment_scenario + ' deployment & LR ($/kW)']
+
+        self.df_equipment_costs.loc['Fuel cell stack','Cost ($/kWnet)']=self.pemfc_cost_USDpkW
+        self.df_equipment_costs.loc['Inverter/MVT','Cost ($/kWnet)']=self.inverter_cost_USDpkW + self.transformer_cost_USDpkW
+        self.df_equipment_costs.loc['Cooling','Cost ($/kWnet)'] = self.n_cooling_units*self.cooling_unit_cost/self.fuelcell_system_inverter_rating_kw_dc
+
+    def cost_model(self):
+        self.df_cpi, self.df_spi, self.labor_install_data = lcf.get_national_datasets(paths=self.paths)
+
+        hist_cost_index = fin.calculate_hist_cost_index(self.analysis_year, self.df_hist_cost)
+        steel_inflation = self.df_spi.loc[self.analysis_year, 'spi'] / self.df_spi.loc[2012, 'spi']
+        inflation = fin.calculate_inflation(self.df_cpi,self.analysis_year)
+
+        df_equipment_costs_total = pd.DataFrame(columns=self.state_list)
+        df_final = pd.DataFrame(columns=self.state_list)
+
+        for state in self.state_list:
+            sales_tax = self.df_state.loc[state, ('Sales Tax', 'Utility')]
+            poi = round(self.system_rating_kw_ac / 1000, 2)
+            print('Sales Tax', sales_tax)
+
+            # Equipment cost
+            for eq in ['Fuel cell stack', 'Inverter/MVT','Cooling']:
+                unit_cost = ec.calculate_equipment_cost_per_kW(self.equipment_ratings, self.df_equipment_costs, self.system_rating_kw_ac, eq)
+                df_equipment_costs_total.loc[eq, state] = unit_cost * self.system_rating_kw_ac
+                df_final.loc[f'{eq} cost', state] = unit_cost
+            # BOS + Labor
+
+            struct_bos, df_struct, df_pipe, df_valves = sbop.get_structural_bos(
+                self.df_utility, self.system_rating_kw_ac, self.paths, self.df_state, state,
+                hist_cost_index, self.df_plant_measurements,
+                self.equipment_ratings, self.plant_layout_params, self.config,
+                self.fuelcell_stack_efficiency_ratedpower_EOL_LHV,self.pipe_schedules)
+            df_final.loc['Structural BOS', state] = struct_bos
+
+            elec_bos, df_elec, df_cable, df_ground = ebop.get_electrical_bos(self.paths,
+                self.df_utility, hist_cost_index, self.df_state, state,
+                self.equipment_ratings, self.df_inputs, self.system_rating_kw_ac,
+                self.df_plant_measurements, self.plant_layout_params)
+            df_final.loc['Electrical BOS', state] = elec_bos
+
+            install_cost, df_install, df_wage = lcf.calculate_install_cost(
+                df_elec, df_struct, self.df_utility, self.df_labor, self.df_labor_weight,
+                self.df_state, state, self.system_rating_kw_ac)
+            df_final.loc['Install Labor & Equipment', state] = install_cost
+
+            # Bare cost
+            # Combine all material cost data vertically and rename the column
+            df_equipment_costs_total['Material Cost'] = df_equipment_costs_total[state]
+        
+            df_material_cost = pd.concat([
+                df_struct[['Material Cost']],
+                df_elec[['Material Cost']],
+                df_equipment_costs_total[['Material Cost']]
+            ], axis=0)
+
+            df_material_cost.columns = ['Material Cost']  # Ensure uniform column name
+
+            # Combine with labor and equipment costs side by side
+            df_bare_cost = pd.concat([df_material_cost, df_install[['Labor Cost', 'Equipment Cost']]], axis=1)
+            df_bare_cost_sum = df_bare_cost.sum(axis=1)
+
+            df_bare_cost_sum.to_csv('Results/testing/df_bare_cost_sum.csv')
+            # EPC + Misc
+            epc_cost, epc_kw = ic.calculate_total_EPC_cost(self.df_EPC_perc, df_bare_cost_sum, self.system_rating_kw_ac)
+            df_final.loc['EPC Costs', state] = epc_kw
+
+            land_cost = ic.calculate_land_acq_cost(self.df_inputs, self.df_plant_measurements, self.system_rating_kw_ac)
+            permit_cost = ic.calculate_permitting_cost(state, self.df_state, self.df_inputs, self.system_rating_kw_ac, inflation)
+            trans_cost, other_eng = ic.calculate_transmission_interconnection_cost()
+
+            _, contingency = ic.calculate_total_contingency_cost(self.df_contingency_perc, df_bare_cost_sum, epc_cost, self.system_rating_kw_ac)
+            sales_tax_cost = ic.calculate_sales_tax_cost(df_bare_cost, other_eng, land_cost, self.system_rating_kw_ac,sales_tax)
+
+            df_final.loc['Land Acquisition', state] = land_cost
+            df_final.loc['Permitting Fee (if any)', state] = permit_cost
+            df_final.loc['Transmission and Interconnection', state] = trans_cost
+            df_final.loc['Contingency', state] = contingency
+            df_final.loc['Sale Tax (if any)', state] = sales_tax_cost
+
+            df_final.loc['Total System Cost', state] = df_final.loc[:, state].sum()
+
+        # Export
+        result_path = f"{self.paths['output_directory']}/costs_per_kw_{self.deployment_scenario}deployment_{self.project_year}.csv"
+        df_final.to_csv(result_path)
+        print(f"Cost model completed. Results saved to {result_path}")
