@@ -25,7 +25,7 @@ scenario_kW = 100000
     dimensions_ft = [100, 85, 10]
 
 [gate]
-    dimensions_ft = [15, 9, 10]
+    dimensions_ft = [15, 25, 10]
 
 [fuel]
     [fuel.rack]
@@ -73,6 +73,7 @@ scenario_kW = 100000
 
         [cooling.pipe.small]
             diameter_in = 1
+            small_pipe_length_m = 0.5
 
 
 [inverter]

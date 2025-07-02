@@ -232,7 +232,7 @@ def computeFCBSmallPipe(config, fuelCellBuilding):
     #pipeSmFCB = config['fuel']['podrack']['grid'][0]*config['fuel']['podrack']['grid'][1]*gridPerPod[1]*config['fuel']['rack']['dimensions_mm'][2]*2
     pipeSmFCB = config['fuel']['rack']['dimensions_mm'][2]/1000
     #pipeSmFCB = math.ceil(pipeSmFCB/1000)
-    pipeSmFCB_tot = 2*config['fuel']['podrack']['grid'][0]*config['fuel']['podrack']['grid'][1]*gridPerPod[1]*pipeSmFCB
+    pipeSmFCB_tot = config['fuel']['podrack']['grid'][0]*config['fuel']['podrack']['grid'][1]*gridPerPod[1]*pipeSmFCB
     return pipeSmFCB, pipeSmFCB_tot
 
 def computeFCBMedPipe(config, fuelCellBuilding):
@@ -240,7 +240,7 @@ def computeFCBMedPipe(config, fuelCellBuilding):
     # - One pipe full length of fuel cell columns for each pod
     #     -Basically full building length minus spacing
     #pipeMedFCB = podColCount*(fuelCellBuilding['dimensions_mm'][1]-config['fuel']['rack']['spacing_mm'])*2# times 2 to put one pipe over each columns of fuel cells # already converted to meters\n",
-    pipeMedFCB = (fuelCellBuilding['dimensions_mm'][1]-config['fuel']['rack']['spacing_mm'])
+    pipeMedFCB = (fuelCellBuilding['dimensions_mm'][1]-2*config['fuel']['rack']['spacing_mm'])
     pipeMedFCB = math.ceil(pipeMedFCB/1000)
     pipeMedFCB_tot = config['general']['layout']['x_pod_count']*2*pipeMedFCB
     return pipeMedFCB, pipeMedFCB_tot
