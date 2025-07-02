@@ -390,7 +390,7 @@ def addCables(sizePodY, spacePodY, config, fuelCellBuilding, transformerPad, lan
     transSpace = transformerPad['unit']['spacing_mm'][0]/1000
     # roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
     gridPerPod = config['fuel']['podrack']['grid_per_pod']
-    podGrid = fuelCellBuilding['pod_grid']
+    podGrid = fuelCellBuilding['podGrid']
     forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
     sizeInvTransX = config['invertertransformer']['unit']['dimensions_mm'][0]/1000
     sizeInvTransY = config['invertertransformer']['unit']['dimensions_mm'][1]/1000

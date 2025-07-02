@@ -54,7 +54,7 @@
             "amount": 881.0982399999999,
             "unit": "sqm"
         },
-        "pod_grid": [
+        "podGrid": [
             4,
             10
         ],

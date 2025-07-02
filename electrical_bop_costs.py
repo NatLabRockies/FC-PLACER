@@ -8,7 +8,7 @@ import helper
 def compute_cable_sizing_and_costs(
     paths,
     equipment_ratings,
-    layout_params,
+    plant_layout_params,
     material_lv='Aluminum',
     temp_lv='90 deg C',
     material_mv='Copper',
@@ -81,10 +81,10 @@ def compute_cable_sizing_and_costs(
     inverter_current_ADC= min(inverter_DC_input_power_MVA*1e6/voltage_system_DC,inverter_max_current_ADC)
 
     mvt_current_AAC = inverter_current_ADC*voltage_system_DC*efficiency_inverter_mvt_system/mvt_VAC # Need to check this against max AC current specs for mvt product pages
-    current_ac_medium_cable_AAC = 2 * layout_params['fuelCellBuilding']['pod_grid'][1] * mvt_current_AAC
-    current_ac_large_cable_AAC = math.ceil(layout_params['fuelCellBuilding']['pod_grid'][0] / 2) * current_ac_medium_cable_AAC
+    current_ac_medium_cable_AAC = 2 * plant_layout_params['fuelCellBuilding']['podGrid'][1] * mvt_current_AAC
+    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['podGrid'][0] / 2) * current_ac_medium_cable_AAC
     max_num_stacks_per_inverter = np.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
-    stacks_per_inverter = layout_params['leftPod']['grid'][0]*layout_params['leftPod']['grid'][1]*layout_params['leftPod']['grid'][2]
+    stacks_per_inverter = plant_layout_params['fuelCellBuilding']['nStacks']/len(plant_layout_params['fuelCellBuilding']['invTrans'])
     if stacks_per_inverter > max_num_stacks_per_inverter:
         print('WARNING: Number of stacks per inverter exceeds limit')
 
@@ -141,7 +141,8 @@ def compute_cable_sizing_and_costs(
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
 
-def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements,plant_layout_params):
+# TODO: this doesn't seem to be used
+def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements, plant_layout_params):
 
     size_factor = 1
     
@@ -174,7 +175,7 @@ def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equip
     return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
 
 
-def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params,equipment_ratings,df_utility, hist_cost_index, df_state, state,paths):
+def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state,paths):
         
     cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = compute_cable_sizing_and_costs(paths,equipment_ratings,plant_layout_params)
 
@@ -259,7 +260,8 @@ def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_pa
     #df_ground = df_cond_wire#['Job Quantity']
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
-    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = compute_cable_sizing_and_costs(paths,equipment_ratings,plant_layout_params)
+    # TODO: this seems to be missing a function name
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = (paths,equipment_ratings,plant_layout_params)
 
     #groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter,df_cable_design
 

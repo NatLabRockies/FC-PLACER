@@ -67,23 +67,31 @@ def calculate_foundation_inverter_cooling(df_utility, df_plant_measurements, df_
     df_fou_inv['Equipment Cost Per Unit'] = lcf.calculate_equipment_bare_cost('Foundation for inverters and coolers', df_state, df_utility, state)*hist_cost_index
     
     return df_fou_inv
-def calculate_trenches_costs(df_utility,df_plant_measurements, plant_layout_params, df_state, hist_cost_index, state):
+def calculate_trenches_costs(df_utility,df_plant_measurements, config, df_state, hist_cost_index, state):
     df_trenches = pd.DataFrame(index=['Trenches'])
     
     
     # Only AC cables are buried
-# AC cable trench length
+    # AC cable trench length
     cable_trench_length_ft = (
         helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (big) total length (m)', 'Value'].values[0]) +
         helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (medium) total length (m)', 'Value'].values[0]) +
         helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (small) total length (m)', 'Value'].values[0])
     )
 
+    # TODO: Discuss: do we have to keep cooling pad and FCB separate for the trench or can we restructure this to have 
+    # - h2 trenches (large and medium)
+    # - cooling trenches for the full length of (large)
+    # - cooling trenches for cooling pad (medium)
+    # - cooling pipe trenches for FCB (medium)
+    # New measurements file just has one length for large cooling pipes
+    # also: do the medium cooling pipes and h2 pipes in the FCB have to be separate or could they share a trench?
+    
     # Cooling pad pipe trench length
     cooling_pad_pipe_trench_length_ft = (
         helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad medium pipe total length (m)', 'Value'].values[0]) +
         2 * helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad large pipe length (one side) (m)', 'Value'].values[0]) +
-        2 * helper.m_to_ft(plant_layout_params['general']['pad']['spacing_mm'] / 1000)
+        2 * helper.m_to_ft(config['general']['pad']['spacing_mm'] / 1000)
     )
 
     # FCB pipe trench length
@@ -106,21 +114,21 @@ def calculate_trenches_costs(df_utility,df_plant_measurements, plant_layout_para
     
     return df_trenches
 
-def calculate_piping_cost(df_utility, paths, df_plant_measurements,plant_layout_params, config,df_state, hist_cost_index, state,stack_efficiency_LHV,pipe_schedules):
+def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plant_layout_params, df_state, hist_cost_index, state,stack_efficiency_LHV,pipe_schedules):
 
     # Hydrogen piping costs
     hydrogen_pipe_names = ['Hydrogen pipe (very small)','Hydrogen pipe (small)','Hydrogen pipe (medium)','Hydrogen pipe (large)']
 
-    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,df_plant_measurements,plant_layout_params,stack_efficiency_LHV)
+    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,plant_layout_params,stack_efficiency_LHV)
 
-    small_pipe_length_m = 0.5
+    small_pipe_length_m = config['cooling']['pipe']['small']['small_pipe_length_m']
 
     hydrogen_pipe_lengths_by_size_m = {}
-    #hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
-    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    #hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB very small hydrogen pipe total length (m)','Value'].values.tolist()[0] # new property in measurements file
     hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]
     hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (medium)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]
-    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (large)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB large pipe length (one side) (m)','Value'].values.tolist()[0]
+    hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (large)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]  # has its own property in measurements file
 
     # Water extraction piping
     water_air_pipe_names = ['Water pipe (medium)','Air pipe (small)','Air duct']
@@ -129,7 +137,8 @@ def calculate_piping_cost(df_utility, paths, df_plant_measurements,plant_layout_
 
     water_air_pipe_lengths_by_size_m = {}
     water_air_pipe_lengths_by_size_m['Air pipe (small)'] = hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)']
-    water_air_pipe_lengths_by_size_m['Air duct'] = (plant_layout_params['pipes']['fcb_smallpipe_length_onerun_m']+2)*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*3
+    # TODO: Yijin & Andy discuss update: -- can remove plant_layout_params from function once updated
+    water_air_pipe_lengths_by_size_m['Air duct'] = (plant_layout_params['pipes']['fcb_smallpipe_length_onerun_m']+2)*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*3
     water_air_pipe_lengths_by_size_m['Water pipe (medium)'] = hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (medium)']
 
 
@@ -137,17 +146,16 @@ def calculate_piping_cost(df_utility, paths, df_plant_measurements,plant_layout_
     coolant_pipe_names = ['Coolant interpad-FCB large','Coolant FCB medium','Coolant FCB small','Coolant FCB very small','Coolant radpad-interpad-FCB large','Coolant radpad medium','Coolant radpad small']
     coolant_pipe_lengths = {}
 
-    coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB large pipe length (one side) (m)','Value'].values.tolist()[0]\
-                                + df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad large pipe length (one side) (m)','Value'].values.tolist()[0]\
-                                #+ plant_layout_params['general']['pad']['spacing_mm']/1000 # Not needed because cooling pad pipe includes this spacing
+    coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for coolant total length (m)','Value'].values.tolist()[0] # new property in measurements file
     coolant_pipe_lengths['Coolant FCB medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium coolant pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant FCB small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small coolant pipe total length (m)','Value'].values.tolist()[0] # x 2 to account for both hot and cold
-    coolant_pipe_lengths['Coolant FCB very small'] = 2*small_pipe_length_m*plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2] # x 2 to account for both hot and cold
-    coolant_pipe_lengths['Coolant interpad-FCB large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large']
+    # coolant_pipe_lengths['Coolant FCB very small'] = 2*small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2] # x 2 to account for both hot and cold
+    coolant_pipe_lengths['Coolant FCB very small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB very small coolant pipe total length (m)','Value'].values.tolist()[0] # new property in measurements file
+    coolant_pipe_lengths['Coolant interpad-FCB large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] # TODO: not sure what this is?
     coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
 
-    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = coolant_steel_pipeline_cost_analysis(pipe_schedules,plant_layout_params,coolant_pipe_names,stack_efficiency_LHV)
+    coolant_pipe_dn,coolant_pipe_schedule,coolant_pipe_cost_per_m = coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_params,df_plant_measurements,coolant_pipe_names,stack_efficiency_LHV)
 
     # Aggregate all pipe types
     pipe_dn = hydrogen_pipe_dn.copy()
@@ -217,12 +225,12 @@ def get_structural_bos(
 
     df_trenches = calculate_trenches_costs(
         df_utility, df_plant_measurements,
-        plant_layout_params, df_state, hist_cost_index, state
+        config, df_state, hist_cost_index, state
     )
 
     df_piping, pipe_DN, pipe_schedule, pipe_lengths_m, pipe_costs_per_m = calculate_piping_cost(
-        df_utility, paths, df_plant_measurements,
-        plant_layout_params, config, df_state, hist_cost_index, state, stack_efficiency_LHV,pipe_schedules
+        df_utility, paths, config, df_plant_measurements, plant_layout_params, 
+        df_state, hist_cost_index, state, stack_efficiency_LHV,pipe_schedules
     )
 
     df_pipe_design = pd.DataFrame.from_dict([
@@ -296,7 +304,8 @@ def get_structural_bos(
 
     return structural_bos, df_structural_bos, df_pipe_design, df_vfi_foroutput
 
-def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
+# TODO: this doesn't seem to be used
+def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
 
     # Cable ampacity
     cable_info_dir = 'input_data/'
@@ -355,7 +364,8 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     mvt_current_AAC = inverter_current_ADC*voltage_system_DC*efficiency_inverter_mvt_system/mvt_VAC # Need to check this against max AC current specs for mvt product pages
 
     max_num_stacks_per_inverter = math.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
-    stacks_per_inverter = plant_layout_params['leftPod']['grid'][0]*plant_layout_params['leftPod']['grid'][1]*plant_layout_params['leftPod']['grid'][2]
+    # stacks_per_inverter = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    stacks_per_inverter = plant_layout_params['fuelCellBuilding']['nStacks']/len(plant_layout_params['fuelCellBuilding']['invtrans'])
 
     if stacks_per_inverter > max_num_stacks_per_inverter:
         print('WARNING: Number of stacks per inverter exceeds limit')
@@ -465,8 +475,8 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     cost_conduit_per_m['DC Medium'] = conduit_medium_cost_per_m
 
     # Calculate medium and large AC cable current
-    current_ac_medium_cable_AAC = 2*plant_layout_params['fuelCellBuilding']['pod_grid'][1] * mvt_current_AAC
-    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['pod_grid'][0]/2)*current_ac_medium_cable_AAC
+    current_ac_medium_cable_AAC = 2*plant_layout_params['fuelCellBuilding']['podGrid'][1] * mvt_current_AAC
+    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['podGrid'][0]/2)*current_ac_medium_cable_AAC
 
     # Find AC cable size that can support required current
     if mvt_current_AAC < ampacity_max_gauge_price_medvoltage:
@@ -797,19 +807,24 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
 
     return(dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule)
 
-def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,df_plant_measurements,plant_layout_params,stack_efficiency_LHV):
+def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,plant_layout_params,stack_efficiency_LHV):
 
     #cost_method = 'HDSAM'
     cost_method = 'Per kg'
 
-    medium_pipe_length_m = plant_layout_params['pipes']['fcb_medpipe_length_onerun_m']
-    stacks_per_medium_pipe = plant_layout_params['fuelCellBuilding']['pod_grid'][1]*plant_layout_params['leftPod']['grid'][1]*plant_layout_params['leftPod']['grid'][2]
+    df_plant_measurements['pipes']['warm']['medium']
+    # medium_pipe_length_m = plant_layout_params['pipes']['fcb_medpipe_length_onerun_m']
+    medium_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]
+    stacks_per_medium_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     
-    large_pipe_length_m = plant_layout_params['pipes']['fcb_largepipe_length_onerun_m']
-    stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*plant_layout_params['leftPod']['grid'][0]*plant_layout_params['leftPod']['grid'][1]*plant_layout_params['leftPod']['grid'][2]
+    # large_pipe_length_m = plant_layout_params['pipes']['fcb_largepipe_length_onerun_m']
+    large_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]
+    # stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['nStacks'] # previous version was essentially just number of stacks
     
-    small_pipe_length_m = plant_layout_params['pipes']['fcb_smallpipe_length_onerun_m']
-    stacks_per_small_pipe = plant_layout_params['leftPod']['grid'][2]
+    # small_pipe_length_m = plant_layout_params['pipes']['fcb_smallpipe_length_onerun_m']
+    small_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]
+    stacks_per_small_pipe = config['fuel']['podrack']['grid_per_pod'][2]
 
     pipe_info_dir = 'input_data/'
     steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
@@ -919,17 +934,17 @@ def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,df_plant_measurements,p
             outer_diameter_medium_inch = outer_diameter_medium*0.0393701
             outer_diameter_small_inch = outer_diameter_small*0.0393701
 
-            pipe_length_large_mi = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB big pipe length per type (m)','Value'].values.tolist()[0]*0.000621371
-            pipe_length_medium_mi = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium pipe length per type (m)','Value'].values.tolist()[0]*0.000621371
-            pipe_length_small_mi = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small pipe length per type (m)','Value'].values.tolist()[0]*0.000621371
+            pipe_length_large_mi = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]*0.000621371
+            pipe_length_medium_mi = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]*0.000621371
+            pipe_length_small_mi = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]*0.000621371
 
             cost_total_large_USD.append(cpi_ratio*anl_coefs['Material'][0]*(outer_diameter_large_inch**anl_coefs['Material'][1])*(pipe_length_large_mi**anl_coefs['Material'][2]+small_positive)*outer_diameter_large_inch*pipe_length_large_mi)
             cost_total_medium_USD.append(cpi_ratio*anl_coefs['Material'][0]*(outer_diameter_medium_inch**anl_coefs['Material'][1])*(pipe_length_medium_mi**anl_coefs['Material'][2]+small_positive)*outer_diameter_medium_inch*pipe_length_medium_mi)
             cost_total_small_USD.append(cpi_ratio*anl_coefs['Material'][0]*(outer_diameter_small_inch**anl_coefs['Material'][1])*(pipe_length_small_mi**anl_coefs['Material'][2]+small_positive)*outer_diameter_small_inch*pipe_length_small_mi)
 
-            cost_per_meter_large.append(cost_total_large_USD[j]/df_plant_measurements.loc[df_plant_measurements['Property']=='FCB big pipe length per type (m)','Value'].values.tolist()[0])
-            cost_per_meter_medium.append(cost_total_medium_USD[j]/df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium pipe length per type (m)','Value'].values.tolist()[0])
-            cost_per_meter_small.append(cost_total_small_USD[j]/df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small pipe length per type (m)','Value'].values.tolist()[0])
+            cost_per_meter_large.append(cost_total_large_USD[j]/df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0])
+            cost_per_meter_medium.append(cost_total_medium_USD[j]/df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0])
+            cost_per_meter_small.append(cost_total_small_USD[j]/df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0])
 
         else:
             # Calculate inner diameters
@@ -949,7 +964,7 @@ def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,df_plant_measurements,p
             cost_per_meter_small.append(density_steel*area_c_small*steel_cost_per_kg)
 
             # Calculate total cost
-            cost_total_large_USD.append(cost_per_meter_large[j]*df_plant_measurements.loc[df_plant_measurements['Property']=='FCB large pipe length (one side) (m)','Value'].values.tolist()[0])
+            cost_total_large_USD.append(cost_per_meter_large[j]*df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0])
             cost_total_medium_USD.append(cost_per_meter_medium[j]*df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0])
             cost_total_small_USD.append(cost_per_meter_small[j]*df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0])
             
@@ -1031,19 +1046,19 @@ def water_steel_pipeline_cost_analysis(paths):
 
     return pipe_dn,pipe_schedule,pipe_cost_per_meter
 
-def coolant_steel_pipeline_cost_analysis(pipe_schedules,plant_layout_params,pipe_names,stack_efficiency_LHV):
+def coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_params,df_plant_measurements,pipe_names,stack_efficiency_LHV):
 
     fuelcell_pipe_length_medium_m = plant_layout_params['pipes']['fcb_medpipe_length_onerun_m']
-    stacks_per_medium_pipe = plant_layout_params['fuelCellBuilding']['pod_grid'][1]*plant_layout_params['leftPod']['grid'][1]*plant_layout_params['leftPod']['grid'][2]
+    stacks_per_medium_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     
     fuelcell_pipe_length_large_m  = plant_layout_params['pipes']['fcb_largepipe_length_onerun_m']
-    stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]*plant_layout_params['leftPod']['grid'][0]*plant_layout_params['leftPod']['grid'][1]*plant_layout_params['leftPod']['grid'][2]
+    stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     
     fuelcell_pipe_length_small_m = plant_layout_params['pipes']['fcb_smallpipe_length_onerun_m']
-    stacks_per_small_pipe = plant_layout_params['leftPod']['grid'][2]
+    stacks_per_small_pipe = config['fuel']['podrack']['grid_per_pod'][2]
 
     coolant_flowrate_kgphr_total = -211802135*stack_efficiency_LHV**3 + 433960111*stack_efficiency_LHV**2 - 305307997*stack_efficiency_LHV + 75249240
-   
+
     m_dot_coolant_per_stack_kgpsec = coolant_flowrate_kgphr_total/3600/stacks_per_large_pipe
 
     #m_dot_coolant_per_stack_kgpsec = 0.7 # Based on preliminary estimate; should eventually be calculate d from process modeling or at least stack size and efficiency and coolant requirements
@@ -1051,10 +1066,14 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,plant_layout_params,pipe
     m_dot_fcb_medium_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_medium_pipe
     m_dot_large_pipe_kgpsec = m_dot_coolant_per_stack_kgpsec*stacks_per_large_pipe
 
-    interpad_pipe_length_large_m = plant_layout_params['general']['pad']['spacing_mm']*0.001
-    coolingpad_pipe_length_medium_m = plant_layout_params['pipes']['radpad_medpipe_length_onerun_m']
+    interpad_pipe_length_large_m = config['general']['pad']['spacing_mm']*0.001
+    # TODO: Yijin and Andy discuss
     coolingpad_pipe_length_large_m = plant_layout_params['pipes']['radpad_largepipe_length_onerun_m'] # Contains interpad spacing
-    coolingpad_pipe_length_small_m = plant_layout_params['pipes']['radpad_smallpipe_length_onerun_m']
+    # coolingpad_pipe_length_medium_m = plant_layout_params['pipes']['radpad_medpipe_length_onerun_m']
+    # coolingpad_pipe_length_small_m = plant_layout_params['pipes']['radpad_smallpipe_length_onerun_m']
+    coolingpad_pipe_length_medium_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
+    coolingpad_pipe_length_small_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
+    
 
     num_coolingpad_rows = plant_layout_params['coolingPad']['grid'][0]
     m_dot_coolingpad_per_row_kgpsec = m_dot_large_pipe_kgpsec/num_coolingpad_rows # Might need to round for partial rows

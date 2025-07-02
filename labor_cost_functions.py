@@ -195,9 +195,9 @@ def calculate_pipe_labor_cost(plant_layout_params,config,pipe_labor_hours,pipe_l
                                        + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*helper.m_to_ft(pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive']))
 
 
-    number_of_rows = plant_layout_params['fuelCellBuilding']['pod_grid'][0]
-    number_of_pods = plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]
-    number_of_stacks_per_pod = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    number_of_rows = plant_layout_params['fuelCellBuilding']['podGrid'][0]
+    number_of_pods = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]
+    number_of_stacks_per_pod = config['fuel']['podrack']['gridPerPod'][0]*config['fuel']['podrack']['gridPerPod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     number_of_stacks = number_of_pods*number_of_stacks_per_pod
     
 
@@ -232,8 +232,8 @@ def calculate_pipe_labor_cost(plant_layout_params,config,pipe_labor_hours,pipe_l
 def calculate_valves_fittings_instr_cost(paths,plant_layout_params,config,pipe_DN):
 
     # Important quantities
-    number_of_rows = plant_layout_params['fuelCellBuilding']['pod_grid'][0]
-    number_of_pods = plant_layout_params['fuelCellBuilding']['pod_grid'][0]*plant_layout_params['fuelCellBuilding']['pod_grid'][1]
+    number_of_rows = plant_layout_params['fuelCellBuilding']['podGrid'][0]
+    number_of_pods = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]
     number_of_stacks_per_pod = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     number_of_stacks = number_of_pods*number_of_stacks_per_pod
     number_of_cooler_rows = plant_layout_params['coolingPad']['grid'][0]
