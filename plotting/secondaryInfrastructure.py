@@ -1,8 +1,4 @@
-# import geometry
-# from ..helpers import conversions
 import geopandas as gpd
-import math
-import pandas as pd
 import shapely
 from . import geometry
 
