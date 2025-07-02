@@ -1,7 +1,26 @@
+"""
+File: labels.py
+Author: Andy Berres
+Date: June 2025
+Description: Create labels for all the structures to annotate the map 
+"""
+
+
 import geopandas as gpd
 import shapely
 
+
 def makeLabels(geometries):
+    """
+    Make labels for all relevant structures and add them to the geometries dictionary.
+
+    Args:
+        geometries (dict): dictionary containing geometry data
+
+    Returns:
+        geometries (dict): updated dictionary with labels data
+    """
+
     geometries['labels'] = {}
 
     geometries['labels']['fence'] = {

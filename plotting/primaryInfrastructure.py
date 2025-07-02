@@ -1,3 +1,11 @@
+"""
+File: primaryInfrastructure.py
+Author: Andy Berres
+Date: June 2025
+Description: Create geometry for all the primary components for the plant, i.e. fuel stacks, cooling, inverters, and transformers, as well as their pads and buildings.
+"""
+
+
 import geopandas as gpd
 import math
 import pandas as pd
@@ -125,19 +133,20 @@ def makePod(config, alignment):
     pod['geometry']['geoseries'] = geoPolys 
     return pod
 
+
 def addPod(config, gridX, gridY, alignment):
     """
-        Makes a pod and moves it to the appropriate location. 
-        This requires offsets for the Fuel Cell Building and the pod relative to others within the building (gridX/gridY).
-        This function also alternates between left-oriented (stacks on left) and right-oriented (stacks on right) pods
-        Starts with left to minimize cabling (which is between inverter-transformers)
+    Makes a pod and moves it to the appropriate location in relation to the building. 
+    This requires offsets for the Fuel Cell Building and the pod relative to others within the building (gridX/gridY).
+    This function also alternates between left-oriented (stacks on left) and right-oriented (stacks on right) pods
+    Starts with left to minimize cabling (which is between inverter-transformers)
 
     Args:
         config (dict): content of config file as dictionary
         gridX/gridY (int): x/y-position on grid for the pod
 
     Returns:
-        pod (dict): dictionary containing dimensions, grid, and geometry for a pod in the correct within the fuel cell building.
+        pod (dict): dictionary containing dimensions, grid, and geometry for a pod in the correct within the fuel cell building
         
     """
 
@@ -181,15 +190,16 @@ def addPod(config, gridX, gridY, alignment):
     pod['geometry']['stacks'] = pod['geometry']['stacks'].translate(xoff=offsetStackX, yoff=offsetY)
     return pod
 
+
 def makeFuelCellBuilding(config):
     """
-        Makes the fuel cell building as well as the associated invertertransformers and fuel stacks within.
+    Makes the fuel cell building as well as the associated invertertransformers and fuel stacks within.
 
     Args:
         config (dict): content of config file as dictionary
 
     Returns:
-        fuelCellBuilding (dict): dictionary containing dimensions, grid, and geometry for a pod in the correct within the fuel cell building.
+        fuelCellBuilding (dict): dictionary containing dimensions, grid, and geometry for a pod in the correct within the fuel cell building
         config (dict): updated config
         
     """
@@ -268,11 +278,13 @@ def makeFuelCellBuilding(config):
 
     return fuelCellBuilding, config
 
+
 def addUnits(pad): 
-    """Create all units that go on a pad based on pad configuration.
+    """
+    Create all units that go on a pad based on pad configuration.
 
     Args:
-        pad (dict): dictionary containing dimensions, grid, and spacing requirements for pad and units.
+        pad (dict): dictionary containing dimensions, grid, and spacing requirements for pad and units
 
     Returns:
         pad (dict): updated dictionary with added geometry for all the units
@@ -297,9 +309,10 @@ def addUnits(pad):
     pad['unit']['geometry'] = gpd.GeoSeries(pd.concat(unitList, ignore_index=True))
     return pad
 
-def makeCoolingPad(config, cool_count, yMax):
-    """Makes the cooling pad as well as the associated units within.
 
+def makeCoolingPad(config, cool_count, yMax):
+    """
+    Makes the cooling pad as well as the associated units within.
 
     Args:
         config (dict): content of config file as dictionary
@@ -307,7 +320,7 @@ def makeCoolingPad(config, cool_count, yMax):
         yMax (int): y-dimension of fuel cell building
 
     Returns:
-        pad (dict): dictionary containing dimensions, grid, and geometry for a units in the correct within the cooling pad.
+        pad (dict): dictionary containing dimensions, grid, and geometry for a units in the correct within the cooling pad
         config (dict): updated config
     """
     pad = { 'dimensions_m': [0, 0, 0], 
@@ -370,8 +383,10 @@ def makeCoolingPad(config, cool_count, yMax):
         
     return pad, config
 
+
 def makeSingleTransformerPad(config, yMax):   
-    """Makes the transformer pad as well as the associated unit within.
+    """
+    Makes the transformer pad as well as the associated unit within.
     This function assumes a single transformer element (grid = [1,1]). 
     For other arrangements, a modified version of makeCoolingPad() will be needed.
 
@@ -380,7 +395,7 @@ def makeSingleTransformerPad(config, yMax):
         yMax (int): y-dimension of fuel cell building
 
     Returns:
-        _type_: _description_
+        pad (dict): dictionary containing dimensions, grid, and geometry for a units in the correct within the transformer pad
     """
     if config['transformer']['unit']['grid'] != [1, 1]:
         print("Warning: the configured transformer grid is not 1x1. Quitting.")
@@ -418,5 +433,4 @@ def makeSingleTransformerPad(config, yMax):
     # add pad area in square meters
     pad['area'] = {'amount': pad['dimensions_m'][0] * pad['dimensions_m'][1], 'unit': 'sqm'}
     
-    # config['transformer'] = pad
-    return pad, config
+    return pad

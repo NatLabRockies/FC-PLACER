@@ -1,10 +1,26 @@
+"""
+File: computeMeasurements.py
+Author: Andy Berres
+Date: July 2025
+Description: 
+    Compute all measurements that are needed as inputs for cost computation code.
+"""
+
 import geopandas as gpd
 import math
 import pandas as pd
-import shapely
-from . import geometry
 
-def makeMeasurementsFile(config, geometries):
+def makeMeasurements(config, geometries):
+    """Compute all measurements that are needed as inputs for cost computation code, 
+    using geopandas functions to determine areas and lengths.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        df: dataframe containing verbose descriptions of variables, as well as the values corresponding to them
+    """
     countX, countY, countZ = config['fuel']['podrack']['grid_per_pod'] # stacks per direction
     stackZ = config['fuel']['rack']['stack']['dimensions_mm'][2]/1000
     stackSpaceX = config['fuel']['rack']['stack']['spacing_mm'][0]/1000
@@ -96,6 +112,7 @@ def makeMeasurementsFile(config, geometries):
     properties.append('FCB very small hydrogen pipe total length (m)')
     values.append(fcbVerySmallPipe)
 
-    df = pd.DataFrame.from_dict({'Property': properties, 'ValueNew': values})
-    df['ValueNew'] = df['ValueNew'].apply(math.ceil)
+    df = pd.DataFrame.from_dict({'Property': properties, 'Value': values})
+    df['Value'] = df['Value'].apply(math.ceil)
+    
     return df

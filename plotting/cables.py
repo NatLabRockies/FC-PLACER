@@ -1,9 +1,28 @@
+"""
+File: cables.py
+Author: Andy Berres
+Date: June 2025
+Description: Create geometry for various sizes of cables required for the plant.
+"""
+
+
 import geopandas as gpd
 import math
 import shapely
 from . import geometry
 
+
 def makeLargeCables(config, geometries):
+    """Create geometry for large cables required for the plant.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        acLargeCables (GeoSeries): geometries for large AC cables (transformer pad to West-most fuel cell building)
+    """
+
     transSpace = geometry.x2m(config['transformer']['unit'])['spacing_m']
 
     acLargeCables = []
@@ -30,6 +49,17 @@ def makeLargeCables(config, geometries):
 
 
 def makeMediumCables(config, geometries):
+    """Create geometry for medium cables required for the plant.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        acMediumCables (GeoSeries): geometries for medium AC cables (large AC cable to North-most inverter-transformer, shared pair-wise by inverter-transformers)
+        dcMediumCables (GeoSeries): geometries for medium DC cables (inverter-transformer to nearest stack in pod)
+    """
+
     invTransMeters = geometry.x2m(config['invertertransformer']['unit'])
     sizeInvTrans = invTransMeters['dimensions_m']
     spaceToFCB = invTransMeters['spacing_to_building_m']
@@ -66,6 +96,16 @@ def makeMediumCables(config, geometries):
 
 
 def makeSmallCables(config, geometries):
+    """Create geometry for small cables required for the plant.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        acSmallCables(GeoSeries): geometries for small AC cables (medium AC cables to inverter-transformers)
+    """
+
     invTransMeters = geometry.x2m(config['invertertransformer']['unit'])
     sizeInvTrans = invTransMeters['dimensions_m']
     invTransBounds = geometries['fuelCellBuilding']['invtrans'].bounds
@@ -77,6 +117,5 @@ def makeSmallCables(config, geometries):
             cable = shapely.LineString([[invTransBounds['maxx'].unique()[i],    y - 0.5 * sizeInvTrans[1]],
                                         [invTransBounds['minx'].unique()[i+1],  y - 0.5 * sizeInvTrans[1]]])
             acSmallCables.append(cable)
-
 
     return gpd.GeoSeries(acSmallCables)

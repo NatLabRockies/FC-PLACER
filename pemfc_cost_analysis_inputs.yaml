@@ -38,7 +38,7 @@ paths:
 
   # System Geometry
   config_toml: "input_data/system_geometry/config.toml"
-  parameters_pod: "input_data/system_geometry/parameters_pod.json"
+  parameters_pod: "input_data/system_geometry/parameters_pod.pickle"
   measurements_pod: "input_data/system_geometry/measurements_pod_100000_kW_v3.csv"
 
   # Output

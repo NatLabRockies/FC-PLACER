@@ -1,8 +1,28 @@
+"""
+File: secondaryInfrastructure.py
+Author: Andy Berres
+Date: June 2025
+Description: Create geometry for all the secondary components for the plant, i.e. control building, roads (including marking), parking, security gate, and (optional) pond.
+"""
+
+
 import geopandas as gpd
 import shapely
 from . import geometry
 
+
 def makeBuilding(config, buildingType):
+    """
+    Make a building as defined in config.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        buildingType (str): building type as named in config
+
+    Returns:
+        building (GeoSeries): geometry for the building
+    """
+
     building = {'dimensions_m': [0, 0, 0], 
                 'offset_m': [0, 0]}
     
@@ -13,9 +33,22 @@ def makeBuilding(config, buildingType):
 
     building['geometry'] = gpd.GeoSeries([shapely.box(0, 0, building['dimensions_m'][0], building['dimensions_m'][1])])
 
-    return building, config
+    return building
 
-def makeParking(config, parameters):
+
+def makeParking(config, geometries):
+    """
+    Make a parking lot next to the control building.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        parkPolys (GeoSeries): geometry for the surface of the parking lot
+        parkLines (GeoSeries): geometry for line markings for the parking lot
+    """
+
     spacing_m = config['general']['pad']['spacing_mm']/1000
     roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
     roadMargin = (spacing_m - roadWidth) / 2
@@ -24,9 +57,9 @@ def makeParking(config, parameters):
     nSpots = config['general']['parking']['spots']
     xPark = nSpots/2 * parkingSpot[0]
     
-    controlEast = parameters['controlBuilding'].total_bounds[2]
-    controlNorth = parameters['controlBuilding'].total_bounds[3]
-    controlSouth = parameters['controlBuilding'].total_bounds[1]
+    controlEast = geometries['controlBuilding'].total_bounds[2]
+    controlNorth = geometries['controlBuilding'].total_bounds[3]
+    controlSouth = geometries['controlBuilding'].total_bounds[1]
     
     # box definition of polygon: xmin, ymin, xmax, ymax
     parkPad = shapely.box(  controlEast + roadMargin,               controlSouth,
@@ -62,30 +95,42 @@ def makeParking(config, parameters):
             
     return gpd.GeoSeries(parkPolys), gpd.GeoSeries(parkLines)
 
-def makeRoads(config, parameters):
+
+def makeRoads(config, geometries):
+    """
+    Make a road surfaces around all elements of the plant.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        roadPolys (GeoSeries): geometry for the surface of all roads
+    """
+    
     spacing_m = config['general']['pad']['spacing_mm']/1000
     roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
     roadMargin = (spacing_m - roadWidth) / 2
-    landWest = parameters['land'].total_bounds[0]
-    landSouth = parameters['land'].total_bounds[1]
-    landEast = parameters['land'].total_bounds[2]
-    landNorth = parameters['land'].total_bounds[3]
-    coolEast = parameters['coolingPad']['pad'].total_bounds[2]
-    fcbEast = parameters['fuelCellBuilding']['building'].total_bounds[2]
-    parkEast = parameters['parking']['pad'].total_bounds[2]
+    landWest = geometries['land'].total_bounds[0]
+    landSouth = geometries['land'].total_bounds[1]
+    landEast = geometries['land'].total_bounds[2]
+    landNorth = geometries['land'].total_bounds[3]
+    coolEast = geometries['coolingPad']['pad'].total_bounds[2]
+    fcbEast = geometries['fuelCellBuilding']['building'].total_bounds[2]
+    parkEast = geometries['parking']['pad'].total_bounds[2]
     spacing_m = config['general']['pad']['spacing_mm']/1000
 
     roadPolys = []
 
-    if parameters['fuelCellBuilding']['building'].total_bounds[3] > parameters['coolingPad']['pad'].total_bounds[3]:
-        ringY = parameters['fuelCellBuilding']['building'].total_bounds[3] 
+    if geometries['fuelCellBuilding']['building'].total_bounds[3] > geometries['coolingPad']['pad'].total_bounds[3]:
+        ringY = geometries['fuelCellBuilding']['building'].total_bounds[3] 
     else:
-        ringY = parameters['coolingPad']['pad'].total_bounds[3]
+        ringY = geometries['coolingPad']['pad'].total_bounds[3]
 
-    landWest = parameters['land'].total_bounds[0]
-    landSouth = parameters['land'].total_bounds[1]
-    landEast = parameters['land'].total_bounds[2]
-    landNorth = parameters['land'].total_bounds[3]
+    landWest = geometries['land'].total_bounds[0]
+    landSouth = geometries['land'].total_bounds[1]
+    landEast = geometries['land'].total_bounds[2]
+    landNorth = geometries['land'].total_bounds[3]
 
     # Make road surface
     mainRingExt = [ (landWest + roadMargin,  landSouth + roadMargin),
@@ -126,8 +171,21 @@ def makeRoads(config, parameters):
     
     roadPolys = [mainRingPoly, sec2ringPoly, coolFCBPoly, transFCBPoly, park2ringPoly]
     return gpd.GeoSeries(roadPolys)
-    
+
+
 def makeRoadMarkings(config, parameters):
+    """
+    Make a road markings for all roads at the plant.
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        dashedLines (GeoSeries): geometry for dashed lines for all roads
+        stopBars (GeoSeries): geometry for stop bars
+    """
+
     spacing_m = config['general']['pad']['spacing_mm']/1000
     roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
     roadMargin = (spacing_m - roadWidth) / 2
@@ -195,16 +253,25 @@ def makeRoadMarkings(config, parameters):
 
     return gpd.GeoSeries(dashedLines), gpd.GeoSeries(stopBars)
 
-def makePond(parameters, s, t):
-    """ Make a Pond
-    s: x scaling
-    t: y scaling
+
+def makePond(geometries, s, t):
     """
-    controlBounds = parameters['controlBuilding'].total_bounds
+    Make a pond on the property.
+
+    Args:
+        geometries (dict): Dictionary containing geometry data.
+        s (num): x scaling
+        t (num): y scaling
+
+    Returns:
+        pond (GeoSeries): geometry for the pond
+    """
+
+    controlBounds = geometries['controlBuilding'].total_bounds
     y = controlBounds[1] + 0.5 * (controlBounds[3] - controlBounds[1])
-    fcbBounds = parameters['fuelCellBuilding']['building'].total_bounds
+    fcbBounds = geometries['fuelCellBuilding']['building'].total_bounds
     x = fcbBounds[0] + 0.5 * (fcbBounds[2] - fcbBounds[0])
     poly = shapely.Polygon([(x-s*32, y), (x-s*20, y+t*5), (x, y-t*2), (x+s*20, y+t*2), (x+s*30, y-t*6), (x-s*5, y-t*2), (x-s*15, y-t*8), (x-s*30, y)])
     dilated = poly.buffer(30)
-    eroded = dilated.buffer(-20)
-    return gpd.GeoSeries(eroded)
+    pond = dilated.buffer(-20)
+    return gpd.GeoSeries(pond)

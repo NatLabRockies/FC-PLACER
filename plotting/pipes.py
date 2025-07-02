@@ -1,8 +1,27 @@
+"""
+File: pipes.py
+Author: Andy Berres
+Date: June 2025
+Description: Create geometry for various sizes of pipes required for the plant.
+"""
+
+
 import geopandas as gpd
 import shapely
 from . import geometry
 
+
 def addLargePipes(config, geometries):
+    """_summary_
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        _type_: _description_
+    """
+
     roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
     forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
     coolDims = geometry.x2m(config['cooling']['unit'])['dimensions_m']
@@ -30,6 +49,16 @@ def addLargePipes(config, geometries):
 
 
 def addMediumPipes(config, geometries):
+    """_summary_
+
+    Args:
+        config (dict): content of config file as dictionary (sizes and spacing)
+        geometries (dict): Dictionary containing geometry data.
+
+    Returns:
+        _type_: _description_
+    """
+
     forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
     coolSpace = geometry.x2m(config['cooling']['pipe'])['spacing_m']
     stackBounds = geometries['fuelCellBuilding']['stacks'].bounds

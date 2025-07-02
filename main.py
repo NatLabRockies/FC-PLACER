@@ -5,6 +5,7 @@ import yaml
 import tomllib
 import json
 import pandas as pd
+import pickle
 import numpy as np
 import math
 
@@ -47,8 +48,8 @@ class PEM_FC_Cost_Analysis:
         self.cooling_unit_rating_kw_dc = self.config['cooling']['unit']['rating']['rating']
         self.paths = self.yaml_file['paths']
 
-        with open(self.paths['parameters_pod'], 'r') as f:
-            self.plant_layout_params = json.load(f)
+        with open(self.paths['parameters_pod'], 'rb') as f:
+            self.plant_layout_params = pickle.load(f)
 
         # Load all relevant datasets
         self.df_equipment_costs = pd.read_csv(self.paths['equipment_costs'], index_col=0)
