@@ -72,9 +72,6 @@ def makeMeasurements(config, geometries):
     properties.append('Large pipe for hydrogen supply to system total length (m)')
     values.append(geometries['pipes']['h2']['large'].length.sum())
 
-    properties.append('Large pipe for coolant (one side) (m)') # TODO: remove
-    values.append(geometries['pipes']['cold']['large'].length.sum())
-
     properties.append('Large pipe for coolant total length (m)') 
     values.append(geometries['pipes']['cold']['large'].length.sum() + geometries['pipes']['warm']['large'].length.sum())
 
@@ -114,5 +111,14 @@ def makeMeasurements(config, geometries):
 
     df = pd.DataFrame.from_dict({'Property': properties, 'Value': values})
     df['Value'] = df['Value'].apply(math.ceil)
-    
-    return df
+
+    pipes = {
+        "h2_supply_pipe_length_m": geometries['pipes']['h2']['large'].length.sum(),
+        "fcb_smallpipe_length_onerun_m": rackZ,
+        "fcb_medpipe_length_onerun_m": geometries['pipes']['mixed']['medium'].length[0],
+        "radpad_smallpipe_length_onerun_m": config['cooling']['unit']['spacing_mm'][0] / 1000 / 2,
+        "radpad_medpipe_length_onerun_m": geometries['pipes']['cold']['medium'].length[0],
+        "radpad_interpad_fcb_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum()
+    }
+
+    return df, pipes

@@ -51,6 +51,10 @@ class PEM_FC_Cost_Analysis:
         with open(self.paths['parameters_pod'], 'rb') as f:
             self.plant_layout_params = pickle.load(f)
 
+        with open(self.paths['pipe_params'], 'rb') as f:
+            self.pipe_params = json.load(f)
+
+        
         # Load all relevant datasets
         self.df_equipment_costs = pd.read_csv(self.paths['equipment_costs'], index_col=0)
         self.df_pemfc_costs = pd.read_csv(self.paths['pemfc_costs'], index_col=0)
@@ -137,7 +141,7 @@ class PEM_FC_Cost_Analysis:
             struct_bos, df_struct, df_pipe, df_valves = sbop.get_structural_bos(
                 self.df_utility, self.system_rating_kw_ac, self.paths, self.df_state, state,
                 hist_cost_index, self.df_plant_measurements,
-                self.equipment_ratings, self.plant_layout_params, self.config,
+                self.equipment_ratings, self.plant_layout_params, self.pipe_params, self.config,
                 self.fuelcell_stack_efficiency_ratedpower_EOL_LHV,self.pipe_schedules)
             df_final.loc['Structural BOS', state] = struct_bos
 
