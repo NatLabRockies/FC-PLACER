@@ -268,7 +268,7 @@ def makeFuelCellBuilding(config):
     # total_bounds uses minx, miny, maxx, maxy
     fuelCellBuilding['dimensions_m'][0] = allFCBBounds[2] - allFCBBounds[0]
     fuelCellBuilding['dimensions_m'][1] = allFCBBounds[3] - allFCBBounds[1]
-    fuelCellBuilding['dimensions_m'][2] = pod['dimensions_m'][2] + pod['spacing_m'][2]
+    fuelCellBuilding['dimensions_m'][2] = pod['dimensions_m'][2] + config['fuel']['rack']['headroom_m']
 
     fuelCellBuilding['area_sqm'] = allFCBPolys.area.sum()
     fuelCellBuilding['geometry'] = allFCBPolys
