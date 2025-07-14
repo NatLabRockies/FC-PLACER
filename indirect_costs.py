@@ -1,17 +1,15 @@
 import pandas as pd
 import numpy as np
-import electrical_bop_costs as ebop
-
-
+from helpers import conversions
 
 def calculate_total_EPC_cost(EPC_table, df_bare_cost, project_size):
     df_EPC_cost = df_bare_cost.mul(EPC_table['EPC_perc'], axis=0)
     EPC_cost_per_kW = df_EPC_cost.sum().sum() / project_size
     return df_EPC_cost, EPC_cost_per_kW
+
 def calculate_land_acq_cost(df_inputs,df_plant_measurements,project_size):
     # Should change this to dollars per acre
-    m2_per_acre = 4046.86
-    total_land_acres = df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0]/m2_per_acre
+    total_land_acres = conversions.sqm2acres(df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0])
     land_acq_cost_perkW = df_inputs.loc['Land Acquisition ($/acre)', 'Value A']*total_land_acres/project_size
     return land_acq_cost_perkW
 
@@ -48,8 +46,9 @@ def calculate_total_contingency_cost(Contingency_table, df_bare_cost, df_EPC_cos
 def calculate_sales_tax_cost(df_bare_cost, other_eng, land_acq_cost, project_size,sales_tax):
 
     material_cost = df_bare_cost['Material Cost'].sum()+(land_acq_cost*project_size)
-    equipment_cost = df_bare_cost['Equipment Cost'].sum()+other_eng
-    total_tax = (material_cost+equipment_cost)*sales_tax
+    #equipment_cost = df_bare_cost['Equipment Cost'].sum()+other_eng
+    #total_tax = (material_cost+equipment_cost)*sales_tax
+    total_tax = material_cost*sales_tax
     tax_per_kilowatt = total_tax/(project_size)  
     return tax_per_kilowatt
 

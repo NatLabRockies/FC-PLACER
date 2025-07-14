@@ -12,3 +12,15 @@ def xymm2sqm(dims_mm):
 
 def sqm2acres(sqm):
     return sqm * 0.00024710538
+
+def sqm_to_sqft(area_sqm):
+    """
+    Convert area from square meters to square feet.
+    """
+    return area_sqm * 10.7639
+
+def m_to_ft(ft):
+    """
+    Convert meters to feet.
+    """
+    return ft * 3.28084

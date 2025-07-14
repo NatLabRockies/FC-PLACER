@@ -1,5 +1,5 @@
 import pandas as pd
-import helper
+from helpers import conversions
 
 def get_national_datasets(paths):
 
@@ -192,12 +192,12 @@ def calculate_site_prep_NETL_cost(project_size):
 
 def calculate_pipe_labor_cost(plant_layout_params,config,pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_DN,pipe_length):
     shop_field_handling_hours_per_meter = (pipe_labor_hours.loc[pipe_DN,'Shop handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Shop handling SS additive']\
-                                       + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*helper.m_to_ft(pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive']))
+                                       + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*conversions.m_to_ft(pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive']))
 
 
     number_of_rows = plant_layout_params['fuelCellBuilding']['podGrid'][0]
     number_of_pods = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]
-    number_of_stacks_per_pod = config['fuel']['podrack']['gridPerPod'][0]*config['fuel']['podrack']['gridPerPod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    number_of_stacks_per_pod = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     number_of_stacks = number_of_pods*number_of_stacks_per_pod
     
 

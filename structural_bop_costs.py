@@ -3,13 +3,13 @@ import numpy as np
 import pandas as pd
 import math
 import labor_cost_functions as lcf
-import helper 
+from helpers import conversions
 from scipy.optimize import fsolve
 
 def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, df_utility):
     # Calculate area in square feet
     fuelcellbuilding_area_sqm = df_plant_measurements.loc[df_plant_measurements['Property'] == 'Fuel cell building area (m2)', 'Value'].values[0]
-    fuelcellbuilding_area_sqft = helper.sqm_to_sqft(fuelcellbuilding_area_sqm)
+    fuelcellbuilding_area_sqft = conversions.sqm_to_sqft(fuelcellbuilding_area_sqm)
 
     # Number of stack racks
     n_racks = equipment_ratings.loc[equipment_ratings['Equipment'] == 'Fuel cell stack', 'Number of units'].values[0]
@@ -59,7 +59,7 @@ def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, d
 
 
 def calculate_foundation_inverter_cooling(df_utility, df_plant_measurements, df_state, hist_cost_index, state):
-    cooling_pad_area_sqft = helper.sqm_to_sqft(df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad area (m2)','Value'].values.tolist()[0])
+    cooling_pad_area_sqft = conversions.sqm_to_sqft(df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad area (m2)','Value'].values.tolist()[0])
     df_fou_inv = pd.DataFrame(index=['Foundation for inverters and coolers'])
     df_fou_inv['Job Quantity'] = cooling_pad_area_sqft
     df_fou_inv['Labor Hours'] = df_utility.loc['Foundation for inverters and coolers','Labor Hours']
@@ -74,9 +74,9 @@ def calculate_trenches_costs(df_utility,df_plant_measurements, config, df_state,
     # Only AC cables are buried
     # AC cable trench length
     cable_trench_length_ft = (
-        helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (big) total length (m)', 'Value'].values[0]) +
-        helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (medium) total length (m)', 'Value'].values[0]) +
-        helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (small) total length (m)', 'Value'].values[0])
+        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (big) total length (m)', 'Value'].values[0]) +
+        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (medium) total length (m)', 'Value'].values[0]) +
+        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (small) total length (m)', 'Value'].values[0])
     )
 
     # TODO: Discuss: do we have to keep cooling pad and FCB separate for the trench or can we restructure this to have 
@@ -89,23 +89,19 @@ def calculate_trenches_costs(df_utility,df_plant_measurements, config, df_state,
     
     # Cooling pad pipe trench length
     cooling_pad_pipe_trench_length_ft = (
-        helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad medium pipe total length (m)', 'Value'].values[0]) +
-        2 * helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad large pipe length (one side) (m)', 'Value'].values[0]) +
-        2 * helper.m_to_ft(config['general']['pad']['spacing_mm'] / 1000)
+        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Large pipe for coolant total length (m)', 'Value'].values[0]) +
+        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad medium pipe total length (m)', 'Value'].values[0]) +
+        2 * conversions.m_to_ft(config['general']['pad']['spacing_mm'] / 1000)
     )
 
     # FCB pipe trench length
     FCB_pipe_trench_length_ft = (
-        helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium hydrogen pipe total length (m)', 'Value'].values[0]) +
-        2 * helper.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB large pipe length (one side) (m)', 'Value'].values[0])
-    )
+        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium coolant pipe total length (m)', 'Value'].values[0]) )
     # Hydrogen delivery pipe
-    h2_delivery_pipe_trench_length_ft = helper.m_to_ft(
-    df_plant_measurements.loc[
-        df_plant_measurements['Property'] == 'Large pipe for hydrogen supply to system total length (m)', 'Value'
-    ].values[0]
-)
-    # Probably need to add other trenches as well
+    h2_delivery_pipe_trench_length_ft = (
+    conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Large pipe for hydrogen supply to system total length (m)', 'Value'].values[0])+
+    conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium hydrogen pipe total length (m)', 'Value'].values[0])
+                        )
 
     df_trenches['Job Quantity']=cable_trench_length_ft + cooling_pad_pipe_trench_length_ft + h2_delivery_pipe_trench_length_ft+ FCB_pipe_trench_length_ft
     df_trenches['Labor Hours'] = df_utility.loc['Trenches','Labor Hours']
@@ -119,7 +115,7 @@ def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plan
     # Hydrogen piping costs
     hydrogen_pipe_names = ['Hydrogen pipe (very small)','Hydrogen pipe (small)','Hydrogen pipe (medium)','Hydrogen pipe (large)']
 
-    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,plant_layout_params,stack_efficiency_LHV)
+    h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,pipe_params,plant_layout_params,stack_efficiency_LHV)
 
     small_pipe_length_m = config['cooling']['pipe']['small']['small_pipe_length_m']
 
@@ -151,7 +147,7 @@ def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plan
     coolant_pipe_lengths['Coolant FCB small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small coolant pipe total length (m)','Value'].values.tolist()[0] # x 2 to account for both hot and cold
     # coolant_pipe_lengths['Coolant FCB very small'] = 2*small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2] # x 2 to account for both hot and cold
     coolant_pipe_lengths['Coolant FCB very small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB very small coolant pipe total length (m)','Value'].values.tolist()[0] # new property in measurements file
-    coolant_pipe_lengths['Coolant interpad-FCB large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] # TODO: not sure what this is?
+    coolant_pipe_lengths['Coolant interpad-FCB large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] # TODO: not sure what this is? same length
     coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
 
@@ -233,6 +229,7 @@ def get_structural_bos(
         df_utility, paths, config, df_plant_measurements, plant_layout_params, pipe_params,
         df_state, hist_cost_index, state, stack_efficiency_LHV,pipe_schedules
     )
+  
 
     df_pipe_design = pd.DataFrame.from_dict([
         pipe_DN, pipe_schedule, pipe_costs_per_m, pipe_lengths_m
@@ -304,234 +301,6 @@ def get_structural_bos(
     structural_bos = df_structural_bos['Material Cost'].sum() / project_size
 
     return structural_bos, df_structural_bos, df_pipe_design, df_vfi_foroutput
-
-# TODO: this doesn't seem to be used
-def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
-
-    # Cable ampacity
-    cable_info_dir = 'input_data/'
-
-    cable_ampacities_lv = pd.read_csv(paths['low_voltage'],index_col = None,header = 0)
-    cable_ampacities_lv = cable_ampacities_lv.set_index('Size AWG or kcmil')
-
-    cable_ampacities_mv = pd.read_csv(paths['medium_voltage'],index_col = None,header = 0)
-    cable_ampacities_mv = cable_ampacities_mv.set_index('Size AWG or kcmil')
-
-    material_LV = 'Aluminum'
-    temp_LV = '90 deg C'
-    material_temp_LV = material_LV + ' ' + temp_LV
-    material_MV = 'Copper'
-    temp_MV = '90 deg C'
-    material_temp_MV = material_MV + ' ' + temp_MV
-    ampacity_amps_lv = cable_ampacities_lv.loc[:,material_temp_LV]
-    ampacity_amps_mv = cable_ampacities_mv.loc[:,material_temp_MV]
-
-    # Aluminum https://www.wireandcableyourway.com/solar-pv-wire
-    # Copper https://www.wireandcableyourway.com/solar-photovoltaic-pv-wire
-    cable_costs_lowvoltage = pd.read_csv(paths['low_voltage_prices'],index_col = None,header = 0)
-    cable_costs_lowvoltage = cable_costs_lowvoltage.set_index('Size AWG or kcmil')
-    cable_costs_lowvoltage = cable_costs_lowvoltage[[material_LV+' OD [in]',material_LV+' price']]
-    cable_costs_lowvoltage = cable_costs_lowvoltage.dropna()
-    max_gauge_price_lowvoltage = cable_costs_lowvoltage.index.tolist()[-1]
-    ampacity_max_gauge_price_lowvoltage = ampacity_amps_lv.loc[max_gauge_price_lowvoltage]
-
-
-    # https://www.wireandcableyourway.com/type-mv-105-epr-pvc-power-cable-shielded-25-35kv-sold-by-the-foot
-    cable_costs_medvoltage = pd.read_csv(paths['medium_voltage_prices'],index_col = None,header=0)
-    cable_costs_medvoltage = cable_costs_medvoltage.set_index('Size AWG or kcmil')
-    cable_costs_medvoltage = cable_costs_medvoltage[[material_MV+' OD [in]',material_MV+' price']]
-    cable_costs_medvoltage = cable_costs_medvoltage.dropna()
-    max_gauge_price_medvoltage = cable_costs_medvoltage.index.tolist()[-1]
-    ampacity_max_gauge_price_medvoltage = ampacity_amps_mv.loc[max_gauge_price_medvoltage]
-
-    # Determine fuel cell cable costing
-
-    # Fuel cell stack and inverter voltages
-    fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
-    fuelcell_stack_VDC_min = 500
-    fuelcell_stack_VDC_max = 750 # Eventually should be an input
-    inverter_stack_VDC_max = 1500 # Eventually should be an input
-    inverter_AC_output_power_MVA = 2.98
-    efficiency_inverter_mvt_system = 0.976
-    inverter_max_current_ADC = 3700
-    mvt_VAC = 34500
-
-    num_stacks_in_series = np.floor(inverter_stack_VDC_max/fuelcell_stack_VDC_max)
-    voltage_system_DC = num_stacks_in_series*fuelcell_stack_VDC_min
-
-    inverter_DC_input_power_MVA = inverter_AC_output_power_MVA/efficiency_inverter_mvt_system
-    inverter_current_ADC= min(inverter_DC_input_power_MVA*1000000/voltage_system_DC,inverter_max_current_ADC)
-
-    mvt_current_AAC = inverter_current_ADC*voltage_system_DC*efficiency_inverter_mvt_system/mvt_VAC # Need to check this against max AC current specs for mvt product pages
-
-    max_num_stacks_per_inverter = math.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
-    # stacks_per_inverter = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
-    stacks_per_inverter = plant_layout_params['fuelCellBuilding']['nStacks']/len(plant_layout_params['fuelCellBuilding']['invtrans'])
-
-    if stacks_per_inverter > max_num_stacks_per_inverter:
-        print('WARNING: Number of stacks per inverter exceeds limit')
-
-    # Calculate current per small and medium DC cables
-    current_dc_small_cable_ADC = num_stacks_in_series*fuelcell_stack_power_kW*1000/voltage_system_DC
-    #current_dc_medium_cable_ADC = current_dc_small_cable_ADC*plant_layout_params['fuel']['podrack']['grid_per_pod'][1]*plant_layout_params['fuel']['podrack']['grid_per_pod'][2]
-    current_dc_medium_cable_ADC = stacks_per_inverter*fuelcell_stack_power_kW*1000/voltage_system_DC #Seems to give same value but it might be a more accurate definition
-    if current_dc_medium_cable_ADC > inverter_max_current_ADC:
-        print('WARNING: total DC current exceeds inverter limit')
-
-    # Find DC cable size that can support required current. Assume 1000 kcmil is largest cable size
-    if current_dc_small_cable_ADC < ampacity_max_gauge_price_lowvoltage:
-        
-        num_conductors_dc_small = 1
-        for gauge in ampacity_amps_lv.index.tolist():
-            if ampacity_amps_lv.loc[gauge] > current_dc_small_cable_ADC:
-                min_cable_gauge_small = gauge
-                break
-    else:
-        min_cable_gauge_small = max_gauge_price_lowvoltage
-        num_conductors_dc_small = math.ceil(current_dc_small_cable_ADC/ampacity_amps_lv.loc[min_cable_gauge_small])
-
-    if current_dc_medium_cable_ADC < ampacity_max_gauge_price_lowvoltage:
-        num_conductors_dc_medium = 1
-        for gauge in ampacity_amps_lv.index.tolist():
-            if ampacity_amps_lv.loc[gauge] > current_dc_small_cable_ADC:
-                min_cable_gauge_medium = gauge
-                break
-
-    else:
-        min_cable_gauge_medium = max_gauge_price_lowvoltage
-        # BUG here:
-        num_conductors_dc_medium = math.ceil(current_dc_medium_cable_ADC/ampacity_amps_lv.loc[min_cable_gauge_medium])
-
-    # Cable gauge for reporting out
-    cable_gauge = {}
-    cable_gauge['DC Small'] = min_cable_gauge_small
-    cable_gauge['DC Medium'] = min_cable_gauge_medium
-    
-    # Calculate total conductor cost per meter for small and medium DC cables
-    cost_conductor_DC_small_per_meter = helper.m_to_ft(cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' price'])
-    cost_conductor_DC_medium_per_meter = helper.m_to_ft(cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV + ' price'])
-
-    diameter_conductor_DC_small_in = cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' OD [in]']
-    diameter_conductor_DC_medium_in = cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV+ ' OD [in]']
-
-    cost_allconductors_DC_small_per_meter = num_conductors_dc_small*cost_conductor_DC_small_per_meter
-    cost_allconductors_DC_medium_per_meter = num_conductors_dc_medium*cost_conductor_DC_medium_per_meter
-
-    # Calculate conduit diameter
-    if num_conductors_dc_small == 1:
-        diameter_conduit_small_min_in = diameter_conductor_DC_small_in
-    elif num_conductors_dc_small == 2:
-        diameter_conduit_small_min_in = 2*diameter_conductor_DC_small_in
-    elif num_conductors_dc_small >= 3:
-        diameter_conduit_small_min_in = (4/3*math.sin(60/180*math.pi)+1)*diameter_conductor_DC_small_in
-
-    if num_conductors_dc_medium == 1:
-        diameter_conduit_medium_min_in = diameter_conductor_DC_medium_in
-    if num_conductors_dc_medium == 2:
-        diameter_conduit_medium_min_in = 2*diameter_conductor_DC_medium_in
-    if num_conductors_dc_medium >=3:
-        diameter_conduit_medium_min_in = (4/3*math.sin(60/180*math.pi)+1)*diameter_conductor_DC_medium_in
-
-    # Number of cables to report out
-    number_of_cables = {}
-    number_of_cables['DC Small'] = num_conductors_dc_small
-    number_of_cables['DC Medium'] = num_conductors_dc_medium
-
-    conduit_sizes_prices = pd.read_csv(paths['grainger_conduit_sizes_prices'],index_col = None,header = 0)
-    conduit_sizes_prices = conduit_sizes_prices.set_index('Trade Size')
-    for trade_size in conduit_sizes_prices.index.tolist():
-        if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_small_min_in:
-            conduit_small_trade_size = trade_size
-            conduit_small_cost_per_m = helper.m_to_ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
-            break
-
-    for trade_size in conduit_sizes_prices.index.tolist():
-        if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_medium_min_in:
-            conduit_medium_trade_size = trade_size
-            conduit_medium_cost_per_m = helper.m_to_ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
-            break
-
-    num_conduit_dc_small = math.ceil(num_conductors_dc_small/3)
-    num_conduit_dc_medium = math.ceil(num_conductors_dc_medium/3)
-
-    conduit_trade_size = {}
-    conduit_trade_size['DC Small'] = conduit_small_trade_size
-    conduit_trade_size['DC Medium'] = conduit_medium_trade_size
-
-    # Number of conduit to report out
-    number_of_conduit = {}
-    number_of_conduit['DC Small'] = num_conduit_dc_small
-    number_of_conduit['DC Medium'] = num_conduit_dc_medium
-
-    cost_conduit_allconductors_dc_small_per_m = num_conduit_dc_small*conduit_small_cost_per_m
-    cost_conduit_allconductors_dc_medium_per_m = num_conduit_dc_medium*conduit_medium_cost_per_m
-
-    #Cost conductors to report out
-    cost_conductors_per_m = {}
-    cost_conductors_per_m['DC Small'] = cost_allconductors_DC_small_per_meter
-    cost_conductors_per_m['DC Medium'] = cost_allconductors_DC_medium_per_meter
-
-    cost_conduit_per_m = {}
-    cost_conduit_per_m['DC Small'] = conduit_small_cost_per_m
-    cost_conduit_per_m['DC Medium'] = conduit_medium_cost_per_m
-
-    # Calculate medium and large AC cable current
-    current_ac_medium_cable_AAC = 2*plant_layout_params['fuelCellBuilding']['podGrid'][1] * mvt_current_AAC
-    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['podGrid'][0]/2)*current_ac_medium_cable_AAC
-
-    # Find AC cable size that can support required current
-    if mvt_current_AAC < ampacity_max_gauge_price_medvoltage:
-        num_conductors_ac_small = 1
-        for gauge in ampacity_amps_mv.index.tolist():
-            if ampacity_amps_mv.loc[gauge] > mvt_current_AAC:
-                min_cable_gauge_ac_small = gauge
-                break
-    else:
-        min_cable_gauge_ac_small = max_gauge_price_medvoltage
-        num_conductors_ac_small = math.ceil(mvt_current_AAC/ampacity_amps_mv.loc[min_cable_gauge_ac_small])
-
-    if current_ac_medium_cable_AAC < ampacity_max_gauge_price_medvoltage:
-        num_conductors_ac_med = 1
-        for gauge in ampacity_amps_mv.index.tolist():
-            if ampacity_amps_mv.loc[gauge] > current_ac_medium_cable_AAC:
-                min_cable_gauge_ac_med = gauge
-                break
-    else:
-        min_cable_gauge_ac_med = max_gauge_price_medvoltage
-        num_conductors_ac_med = math.ceil(current_ac_medium_cable_AAC/ampacity_amps_mv.loc[min_cable_gauge_ac_med])
-
-    if current_ac_large_cable_AAC < ampacity_max_gauge_price_medvoltage:
-        num_conductors_ac_large = 1
-        for gauge in ampacity_amps_mv.index.tolist():
-            if ampacity_amps_mv.loc[gauge] > current_ac_large_cable_AAC:
-                min_cable_gauge_ac_large = gauge
-                break
-    else:
-        min_cable_gauge_ac_large = max_gauge_price_medvoltage
-        num_conductors_ac_large = math.ceil(current_ac_large_cable_AAC/ampacity_amps_mv.loc[min_cable_gauge_ac_large])
-
-    cable_gauge['AC Small'] = min_cable_gauge_ac_small
-    cable_gauge['AC Medium'] = min_cable_gauge_ac_med
-    cable_gauge['AC Large'] = min_cable_gauge_ac_large
-
-    number_of_cables['AC Small'] = num_conductors_ac_small
-    number_of_cables['AC Medium'] = num_conductors_ac_med
-    number_of_cables['AC Large'] = num_conductors_ac_large
-
-    # Costs for AC cables
-    cost_conductor_AC_small_per_meter = helper.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper price'])
-    cost_conductor_AC_medium_per_meter = helper.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper price'])
-    cost_conductor_AC_large_per_meter = helper.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper price'])
-
-    cost_allconductors_AC_small_per_meter = num_conductors_ac_small*cost_conductor_AC_small_per_meter
-    cost_allconductors_AC_medium_per_meter = num_conductors_ac_med*cost_conductor_AC_medium_per_meter
-    cost_allconductors_AC_large_per_meter = num_conductors_ac_large*cost_conductor_AC_large_per_meter
-
-    cost_conductors_per_m['AC Small'] = cost_allconductors_AC_small_per_meter
-    cost_conductors_per_m['AC Medium'] = cost_allconductors_AC_medium_per_meter
-    cost_conductors_per_m['AC Large'] = cost_allconductors_AC_large_per_meter
-
-    return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
 def get_diameter_of_pipe(L:float,m_dot:float,p_inlet:float,p_outlet:float):
     '''
@@ -765,7 +534,7 @@ def get_dn_schedule_of_pipe_hydrogen(pipe_schedules,pipe_inner_diameter,design_p
             if inner_diameter_min_viable_schedule > pipe_inner_diameter:
                 break
             
-    return(dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule)
+    return dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule
 
 def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,design_pressure_asme):
 
@@ -780,9 +549,11 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
 
     # Isolate the nominal diameter options
     dn_options = pipe_schedules['DN'].to_list()
+    print(type(dn_options), type(dn_options[0]))
+ 
     
     for dn in dn_options:
-
+        print('\t dn',dn)
         # Clean up table leaving what is actually needed
         pipe_schedules_DN = pipe_schedules.loc[(pipe_schedules['DN'] == dn)].drop(labels = ['DN','Outer diameter [mm]'], axis = 1).transpose().reset_index()
         pipe_schedules_DN = pipe_schedules_DN.rename(columns = {pipe_schedules_DN.columns[0]:'Schedule',pipe_schedules_DN.columns[1]:'Wall thickness [mm]'}).dropna()
@@ -794,37 +565,45 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
             continue
         else:
             thickness_eq7 = design_pressure_asme*pipe_outer_diameter/(2*yield_strength*weld_strength_factor +design_pressure_asme*y) + add_thickness
+            print('\t thickness_eq7',thickness_eq7)
             if max(pipe_schedules_DN['Wall thickness [mm]']) >= thickness_eq7:
                 schedule_minviable=pipe_schedules_DN.loc[pipe_schedules_DN["Wall thickness [mm]"] == min(pipe_schedules_DN.loc[pipe_schedules_DN['Wall thickness [mm]'] >= thickness_eq7,'Wall thickness [mm]']),'Schedule'].to_list()[0]
+                print('\t\t schedule_minviable',schedule_minviable)
                 thickness_of_schedule = pipe_schedules_DN.loc[pipe_schedules_DN['Schedule']==schedule_minviable,'Wall thickness [mm]'].to_list()[0]
+                print('\t\t thickness_of_schedule',thickness_of_schedule)
             else:
+                # TODO: verify and change back to continue
                 continue
-                
+     
             inner_diameter_min_viable_schedule = pipe_outer_diameter-2*thickness_of_schedule
             
             if inner_diameter_min_viable_schedule > pipe_inner_diameter:
                 break
-    []
+    
+        print()
+    
 
     return(dn,pipe_outer_diameter,schedule_minviable,thickness_of_schedule)
+    
 
-def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,plant_layout_params,stack_efficiency_LHV):
+def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,pipe_params,plant_layout_params,stack_efficiency_LHV):
 
     #cost_method = 'HDSAM'
     cost_method = 'Per kg'
 
-    df_plant_measurements['pipes']['warm']['medium']
-    # medium_pipe_length_m = pipe_params['fcb_medpipe_length_onerun_m']
-    medium_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]
+    #df_plant_measurements['pipes']['warm']['medium']
+    medium_pipe_length_m = pipe_params['fcb_medpipe_length_onerun_m']
+    #medium_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]
     stacks_per_medium_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     
-    # large_pipe_length_m = pipe_params['fcb_largepipe_length_onerun_m']
-    large_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]
+    #large_pipe_length_m = pipe_params['fcb_largepipe_length_onerun_m']
+    large_pipe_length_m = pipe_params['h2_supply_pipe_length_m']
+    #large_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for hydrogen supply to system total length (m)','Value'].values.tolist()[0]
     # stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['nStacks'] # previous version was essentially just number of stacks
     
-    # small_pipe_length_m = pipe_params['fcb_smallpipe_length_onerun_m']
-    small_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]
+    small_pipe_length_m = pipe_params['fcb_smallpipe_length_onerun_m']
+    #small_pipe_length_m = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]
     stacks_per_small_pipe = config['fuel']['podrack']['grid_per_pod'][2]
 
     pipe_info_dir = 'input_data/'
@@ -1052,7 +831,8 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_para
     fuelcell_pipe_length_medium_m = pipe_params['fcb_medpipe_length_onerun_m']
     stacks_per_medium_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     
-    fuelcell_pipe_length_large_m  = pipe_params['fcb_largepipe_length_onerun_m']
+    #fuelcell_pipe_length_large_m  = pipe_params['fcb_largepipe_length_onerun_m']
+    fuelcell_pipe_length_large_m  = pipe_params['radpad_interpad_fcb_largepipe_length_onerun_m']
     stacks_per_large_pipe = plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     
     fuelcell_pipe_length_small_m = pipe_params['fcb_smallpipe_length_onerun_m']
@@ -1069,7 +849,8 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_para
 
     interpad_pipe_length_large_m = config['general']['pad']['spacing_mm']*0.001
     # TODO: Yijin and Andy discuss
-    coolingpad_pipe_length_large_m = pipe_params['radpad_largepipe_length_onerun_m'] # Contains interpad spacing
+    #coolingpad_pipe_length_large_m = pipe_params['radpad_largepipe_length_onerun_m'] # Contains interpad spacing
+    coolingpad_pipe_length_large_m = pipe_params['radpad_interpad_fcb_largepipe_length_onerun_m'] 
     # coolingpad_pipe_length_medium_m = pipe_params['radpad_medpipe_length_onerun_m']
     # coolingpad_pipe_length_small_m = pipe_params['radpad_smallpipe_length_onerun_m']
     coolingpad_pipe_length_medium_m = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
