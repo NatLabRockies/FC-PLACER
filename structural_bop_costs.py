@@ -142,12 +142,14 @@ def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plan
     coolant_pipe_names = ['Coolant interpad-FCB large','Coolant FCB medium','Coolant FCB small','Coolant FCB very small','Coolant radpad-interpad-FCB large','Coolant radpad medium','Coolant radpad small']
     coolant_pipe_lengths = {}
 
-    coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for coolant total length (m)','Value'].values.tolist()[0] # new property in measurements file
+    # coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for coolant total length (m)','Value'].values.tolist()[0] # new property in measurements file
+    coolant_pipe_lengths['Coolant cold large'] = pipe_params['cold_largepipe_length_onerun_m']
     coolant_pipe_lengths['Coolant FCB medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium coolant pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant FCB small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small coolant pipe total length (m)','Value'].values.tolist()[0] # x 2 to account for both hot and cold
     # coolant_pipe_lengths['Coolant FCB very small'] = 2*small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2] # x 2 to account for both hot and cold
     coolant_pipe_lengths['Coolant FCB very small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB very small coolant pipe total length (m)','Value'].values.tolist()[0] # new property in measurements file
-    coolant_pipe_lengths['Coolant interpad-FCB large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] # TODO: not sure what this is? same length
+    # coolant_pipe_lengths['Coolant warm large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] # TODO: not sure what this is? same length
+    coolant_pipe_lengths['Coolant warm large'] = pipe_params['warm_largepipe_length_onerun_m']
     coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
 
