@@ -187,7 +187,7 @@ def makeLabels(geometries):
     }
     geometries['labels']['invTrans'] = {
         'name': 'Inverter/\nMVTs',
-        'xydata': [geometries['fuelCellBuilding']['invtrans'][2 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['fuelCellBuilding']['building'].total_bounds[1]],
+        'xydata': [geometries['fuelCellBuilding']['invTrans'][2 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['fuelCellBuilding']['building'].total_bounds[1]],
         'xytext': (0, -1.5),
         'h-align': 'center',
         'v-align': 'center',

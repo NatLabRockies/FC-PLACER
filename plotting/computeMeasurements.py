@@ -65,7 +65,7 @@ def makeMeasurements(config, geometries):
         for pair in range(countY):
             dcCableSm += stackSpaceX # connect pair
             dcCableSm += (shelf + 1) * stackZ + (shelf + 0.5) * stackSpaceZ # route cable up the shelf to mid-unit
-    dcCableSm *= len(geometries['fuelCellBuilding']['invtrans']) # multiply by number of pods
+    dcCableSm *= len(geometries['fuelCellBuilding']['invTrans']) # multiply by number of pods
     properties.append('DC cable (small) total length (m)') # hydrogen, coolant delivery or extraction
     values.append(dcCableSm)
 

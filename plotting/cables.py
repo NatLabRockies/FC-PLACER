@@ -33,7 +33,7 @@ def makeLargeCables(config, geometries):
     
     # add AC cable from substation to fuel cell building
     # go to the midpoint of the leftmost fork towards invertertransformers
-    invTransBounds = geometries['fuelCellBuilding']['invtrans'].bounds
+    invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
     leftEnd = invTransBounds['maxx'].min() + 0.5 * (invTransBounds['minx'].unique()[1] - invTransBounds['maxx'].min())
     ac2fcb = shapely.LineString([   [geometries['transformerPad']['units'].total_bounds[0], geometries['transformerPad']['units'].total_bounds[1] + transSpace[1]],
                                     [leftEnd,                                               geometries['transformerPad']['units'].total_bounds[1] + transSpace[1]]]) 
@@ -66,12 +66,12 @@ def makeMediumCables(config, geometries):
     spaceToFCB = invTransMeters['spacing_to_building_m']
     forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
     transSpace = geometry.x2m(config['transformer']['unit'])['spacing_m']
-    invTransBounds = geometries['fuelCellBuilding']['invtrans'].bounds
+    invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
 
     # add medium AC cables between invertertransformers and large supply line
     # go to the midpoint of the leftmost fork towards invertertransformers
     acMediumCables = []
-    invTransBounds = geometries['fuelCellBuilding']['invtrans'].bounds
+    invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
     for i in range(len(invTransBounds['maxx'].unique()))[::2]:
         midpointX = invTransBounds['maxx'].unique()[i] + 0.5 * (invTransBounds['minx'].unique()[i+1] - invTransBounds['maxx'].unique()[i])
         midPointYMax = invTransBounds['maxy'].unique()[-1] - 0.5 * sizeInvTrans[1]
@@ -108,7 +108,7 @@ def makeSmallCables(config, geometries):
 
     invTransMeters = geometry.x2m(config['invertertransformer']['unit'])
     sizeInvTrans = invTransMeters['dimensions_m']
-    invTransBounds = geometries['fuelCellBuilding']['invtrans'].bounds
+    invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
         
     # add small AC cables between invertertransformers and supply line
     acSmallCables = []
