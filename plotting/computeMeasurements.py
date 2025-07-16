@@ -118,7 +118,9 @@ def makeMeasurements(config, geometries):
         "fcb_medpipe_length_onerun_m": geometries['pipes']['mixed']['medium'].length[0],
         "radpad_smallpipe_length_onerun_m": config['cooling']['unit']['spacing_mm'][0] / 1000 / 2,
         "radpad_medpipe_length_onerun_m": geometries['pipes']['cold']['medium'].length[0],
-        "radpad_interpad_fcb_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum()
+        "radpad_interpad_fcb_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum(),
+        "cold_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum(),
+        "warm_largepipe_length_onerun_m": geometries['pipes']['warm']['large'].length.sum()
     }
 
     return df, pipes
