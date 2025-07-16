@@ -22,8 +22,6 @@ def calculate_permitting_cost(state, df_state, df_inputs, project_size, other_in
         blm_cost = df_state.loc[state, ('BLM Cost', 'Utility')]*(1-df_inputs.loc['Environment Permit Reduction', 'Value B'])
     else:
         blm_cost = df_state.loc[state, ('BLM Cost', 'Utility')]*(1-df_inputs.loc['Environment Permit Reduction', 'Value C'])
-    
-    #uncertainty_coeff = stat.mean(df_inputs.loc['Permitting Cost', A], df_inputs.loc['Permitting Cost', B], df_inputs.loc['Permitting Cost', C])
     #NEED RAN INPUT ON UNCERTAINTY TAB
     uncertainty_coeff = df_inputs.loc['Permitting Cost', 'Value D']
     permitting_cost = (interconnection + blm_cost)/(project_size)*uncertainty_coeff*other_inflation
@@ -46,8 +44,6 @@ def calculate_total_contingency_cost(Contingency_table, df_bare_cost, df_EPC_cos
 def calculate_sales_tax_cost(df_bare_cost, other_eng, land_acq_cost, project_size,sales_tax):
 
     material_cost = df_bare_cost['Material Cost'].sum()+(land_acq_cost*project_size)
-    #equipment_cost = df_bare_cost['Equipment Cost'].sum()+other_eng
-    #total_tax = (material_cost+equipment_cost)*sales_tax
     total_tax = material_cost*sales_tax
     tax_per_kilowatt = total_tax/(project_size)  
     return tax_per_kilowatt
@@ -62,8 +58,6 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
 
     df_indirect_costs = df_indirect_costs.rename(columns={'United States':'Total Cost ($)'})
 
-    #df_plant_total_overnight_cost = df_plant_total_overnight_cost.rename(columns = {'United States':'Total Cost ($)'})
-
     df_fcb_aggregated= pd.DataFrame(index=['Fuel cell building'])
     df_fcb_aggregated['Total Cost ($)']= df_structural_bos.loc[['Fuel cell building foundation and structure',
                                                                 'Fuel cell building stack racks'],
@@ -76,14 +70,7 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                                     'Material Cost'].sum()
     df_maintenance_building = pd.DataFrame(index=['Maintenance and control building'])
     df_maintenance_building['Total Cost ($)'] = df_structural_bos.loc[['O & M Building'],'Material Cost'].sum()
-    df_siteprep_aggregated = pd.DataFrame(index=['Site Preparation'])
-    # df_siteprep_aggregated['Total Cost ($)'] = df_structural_bos.loc[['Site Preparation (Geotechnical Investigation)',
-    #                                                  'Site Preparation (Clearing and Grubbing)',
-    #                                                  'Site Preparation (Soil Stripping and stockpiling)',
-    #                                                  'Site Preparation (Grading)',
-    #                                                  'Site Preparation (Compaction)',
-    #                                                  'Preconstruction Surveys'],'Material Cost'].sum()
-    
+    df_siteprep_aggregated = pd.DataFrame(index=['Site Preparation'])    
     df_siteprep_aggregated['Total Cost ($)'] = df_structural_bos.loc['Site preparation','Material Cost']
     df_piping = pd.DataFrame(index=['Piping'])
     df_piping['Total Cost ($)'] = df_structural_bos.loc[['Hydrogen pipe (very small)',
@@ -126,16 +113,8 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                                         'Coolant radpad thermocouple',
                                                                         ],'Material Cost'].sum() 
 
-    # df_accessroads_parking = pd.DataFrame(index=['Access Roads and Parking'])
-    # df_accessroads_parking['Total Cost ($)']=df_structural_bos.loc['Access Roads and Parking','Material Cost']
     df_security_fencing = pd.DataFrame(index=['Security Fencing'])
     df_security_fencing['Total Cost ($)'] = df_structural_bos.loc['Security Fencing','Material Cost']
-    #df_const_management = pd.DataFrame(index=['Construction management'])
-    #df_const_management['Total Cost ($)'] = df_structural_bos.loc[['Temporary Office','Storage Box'],'Material Cost'].sum()
-    
-    
-
-    #df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_valves_fittings_instr,df_accessroads_parking,df_security_fencing,df_const_management],axis=0)
     df_structural_bos_aggregated = pd.concat([df_fcb_aggregated,df_coolingpad_foundation,df_forklift_aggregated,df_maintenance_building,df_siteprep_aggregated,df_piping,df_valves_fittings_instr,df_security_fencing],axis=0)
     
     df_sbos_total = pd.DataFrame(index=['Total Structural BOS Cost'])
@@ -177,20 +156,12 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_ebos_total['Total Cost ($)'] = df_electrical_bos_aggregated.loc[:,'Total Cost ($)'].sum()
     df_electrical_bos_aggregated = pd.concat([df_electrical_bos_aggregated,df_ebos_total],axis=0)
 
-    # df_transmission = pd.DataFrame(index=['Transmission Line'])
-    # df_transmission['Total Cost ($)'] = df_final.loc['Transmission Line (if any)','United States']*project_size
-    # df_interconnect = pd.DataFrame(index=['Interconnection Fee'])
-    # df_interconnect['Total Cost ($)'] = df_final.loc['Interconnection Fee','United States']*project_size
-
     df_transmission_interconnection = pd.DataFrame(index = ['Transmission and Interconnection'])
     df_transmission_interconnection['Total Cost ($)'] = df_final.loc['Transmission and Interconnection','United States']*project_size
 
     df_install_labor_equip = pd.DataFrame(index = ['Install Labor & Equipment'])
     df_install_labor_equip['Total Cost ($)']=df_final.loc['Install Labor & Equipment','United States']*project_size
-    # df_epc_overhead = pd.DataFrame(index=['EPC Overhead'])
-    # df_epc_overhead['Total Cost ($)'] = df_final.loc['Epc Overhead','United States']*project_size
 
-    #df_indirect_costs = pd.concat([df_install_labor_equip,df_epc_overhead,df_indirect_costs],axis=0)
     df_indirect_costs = pd.concat([df_install_labor_equip,df_indirect_costs],axis = 0)
     df_indirect_costs = df_indirect_costs.drop(index='Total')
     df_indirect_total = pd.DataFrame(index=['Total Indirect Cost'])
@@ -200,8 +171,7 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_equipment_costs['Total Cost ($/kW)'] = df_equipment_costs['Total Cost ($)']/project_size
     df_structural_bos_aggregated['Total Cost ($/kW)'] = df_structural_bos_aggregated['Total Cost ($)']/project_size
     df_electrical_bos_aggregated['Total Cost ($/kW)'] = df_electrical_bos_aggregated['Total Cost ($)']/project_size
-    # df_interconnect['Total Cost ($/kW)'] = df_interconnect['Total Cost ($)']/project_size
-    # df_transmission['Total Cost ($/kW)'] = df_transmission['Total Cost ($)']/project_size
+
     df_transmission_interconnection['Total Cost ($/kW)'] = df_transmission_interconnection['Total Cost ($)']/project_size
     df_indirect_costs['Total Cost ($/kW)'] = df_indirect_costs['Total Cost ($)']/project_size
 

@@ -59,7 +59,6 @@ def calculate_average_wage_by_state(state, df_labor, df_state):
 
     return df_wage
 
-
 def calculate_install_cost(
     df_electrical_bos,
     df_structural_bos,
@@ -106,8 +105,6 @@ def calculate_install_cost(
 
     return install_cost, df_install, df_wage
 
-
-
 def create_cost_entry_df(cost_category_name,job_quantity,labor_hours,material_cost,equipment_cost):
     df_out = pd.DataFrame(index=[cost_category_name])
     df_out['Job Quantity']=job_quantity
@@ -116,7 +113,6 @@ def create_cost_entry_df(cost_category_name,job_quantity,labor_hours,material_co
     df_out['Equipment Cost Per Unit'] = equipment_cost
 
     return df_out
-
 
 def calculate_material_bare_cost(category, df_state, df_utility, state):
     material_location_factor = float(df_state.loc[state, ('Location Factor', 'Material')])/100
@@ -132,28 +128,6 @@ def calculate_equipment_bare_cost(category, df_state, df_utility, state):
 
 def calculate_preconstruction_survey_costs(df_utility, df_state, df_plant_measurements, state, hist_cost_index):
     df_pre_sur = pd.DataFrame(index=['Preconstruction Surveys'])
-    # if df_inputs.loc['Tracker?', A]:
-    #     #NEED RAN INPUT ON NUMBERS
-    #     average = 6.7*(num_modules/(3436*project_size))
-    # else:
-    #     average = 5.8*(num_modules/(3436*project_size))
-        
-    # if df_inputs.loc['Fixed Acreage ?', A]:
-    #     pre_job = df_inputs.loc['Fixed Acreage ?', B]
-    # else:
-    #     if df_inputs.loc['Thin Film?', A]:
-    #         #NEED RAN INPUT ON THE NUMBERS
-    #         pre_job = average*project_size*(295/81.25*0.72/1.94)
-    #     else:
-    #         pre_job = average*project_size
-    
-    # if df_inputs.loc['Environment Saving?', A].lower()=='no':
-    #     env = 1
-    # elif df_inputs.loc['Environment Saving?', A].lower()=='yes - low cast':
-    #     env = 1-df_inputs.loc['Environment Land Acquisition', B]
-    # else:
-    #     env = 1-df_inputs.loc['Environment Land Acquisition', C]
-    
     plant_acreage = df_plant_measurements.loc[df_plant_measurements['Property']=='Total plant area (m2)','Value'].values.tolist()[0]*0.000247105 # convert from m2 to acres
 
     df_pre_sur['Job Quantity'] = plant_acreage
@@ -177,10 +151,10 @@ def calculate_security_fencing_costs(df_utility, df_pre_sur, df_state, hist_cost
 def calculate_om_building_costs(project_size):
     om_building_cost_per_kw = 3.7
     df_om_build = pd.DataFrame(index=['O & M Building'])
-    df_om_build['Job Quantity'] = 1#float(df_utility.loc['O & M Building','Job Quantity'])
-    df_om_build['Labor Hours'] = 0#loat(df_utility.loc['O & M Building','Labor Hours'])
-    df_om_build['Material Cost Per Unit'] = om_building_cost_per_kw*project_size#calculate_material_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
-    df_om_build['Equipment Cost Per Unit'] = 0#calculate_equipment_bare_cost('O & M Building', df_state, df_utility, state)*hist_cost_index
+    df_om_build['Job Quantity'] = 1
+    df_om_build['Labor Hours'] = 0
+    df_om_build['Material Cost Per Unit'] = om_building_cost_per_kw*project_size
+    df_om_build['Equipment Cost Per Unit'] = 0
     return df_om_build
 
 def calculate_site_prep_NETL_cost(project_size):
@@ -227,8 +201,6 @@ def calculate_pipe_labor_cost(plant_layout_params,config,pipe_labor_hours,pipe_l
 
     return pipe_total_labor_hours_per_meter
 
-
-
 def calculate_valves_fittings_instr_cost(paths,plant_layout_params,config,pipe_DN):
 
     # Important quantities
@@ -257,8 +229,6 @@ def calculate_valves_fittings_instr_cost(paths,plant_layout_params,config,pipe_D
         []
         pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
         pipe_size = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Pipe size']
-
-        #job_quantity_valve_fitting_instr[cost_category] = bos_quantities_FCB.loc[cost_category,'Number per stack']*number_of_stacks+bos_quantities_FCB.loc[cost_category,'Number per pod']*number_of_pods + bos_quantities_FCB.loc[cost_category,'Number per row']*number_of_rows
         job_quantity_valve_fitting_instr[cost_category] = bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Number per stack']*number_of_stacks+bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Number per pod']*number_of_pods + bos_cost_categories_pipe_sizes_FCB.loc[cost_category,'Number per row']*number_of_rows
         material_costs_valve_fitting_instr[cost_category] = costs_valve_fitting_instr.loc[pipe_DN[pipe_size],cost_category]
 
@@ -270,14 +240,13 @@ def calculate_valves_fittings_instr_cost(paths,plant_layout_params,config,pipe_D
             (bos_quantities_FCB_component.loc[fcb_task_category,'Number per stack']*number_of_stacks + bos_quantities_FCB_component.loc[fcb_task_category,'Number per pod']*number_of_pods + bos_quantities_FCB_component.loc[fcb_task_category,'Number per row']*number_of_rows)\
             *labor_hours.loc[pipe_DN[pipe_size],fcb_task_category]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],fcb_task_category])
 
-        labor_hours_valve_fitting_instr[cost_category] = fcb_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)#labor_hours.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_FCB.loc[cost_category,'Task']])
+        labor_hours_valve_fitting_instr[cost_category] = fcb_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)
         df_vfi = create_cost_entry_df(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
     for cost_category in bos_cost_categories_pipe_sizes_coolingpad.index.tolist():
         pipe_size_dict[cost_category] = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Pipe size']
         pipe_size = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Pipe size']
-        #job_quantity_valve_fitting_instr[cost_category] = bos_quantities_coolingpad.loc[cost_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad.loc[cost_category,'Number per row']*number_of_cooler_rows
         job_quantity_valve_fitting_instr[cost_category] = bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Number per cooler']*number_of_coolers + bos_cost_categories_pipe_sizes_coolingpad.loc[cost_category,'Number per row']*number_of_cooler_rows
         material_costs_valve_fitting_instr[cost_category] = costs_valve_fitting_instr.loc[pipe_DN[pipe_size],cost_category]
 
@@ -289,7 +258,7 @@ def calculate_valves_fittings_instr_cost(paths,plant_layout_params,config,pipe_D
             (bos_quantities_coolingpad_component.loc[coolingpad_task_category,'Number per cooler']*number_of_coolers + bos_quantities_coolingpad_component.loc[coolingpad_task_category,'Number per row']*number_of_rows)\
             *labor_hours.loc[pipe_DN[pipe_size],coolingpad_task_category]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],coolingpad_task_category])
 
-        labor_hours_valve_fitting_instr[cost_category] = coolingpad_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)#labor_hours.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']]*(1+labor_hours_material_additives.loc[pipe_DN[pipe_size],bos_quantities_coolingpad.loc[cost_category,'Task']])
+        labor_hours_valve_fitting_instr[cost_category] = coolingpad_labor_hours_task_category/(job_quantity_valve_fitting_instr[cost_category]+1e-10)
         df_vfi = create_cost_entry_df(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 

@@ -1,24 +1,24 @@
 ,0
-Fuel cell building foundation and structure,1898751.96
+Fuel cell building foundation and structure,3151669.92
 Fuel cell building stack racks,284206.5
 Forklift H2 storage tank,0.0
 Forklift,55000.0
-Foundation for inverters and coolers,167768.48665437297
-Trenches,4550.489807567336
+Foundation for inverters and coolers,161342.21673655993
+Trenches,5238.277150495603
 Hydrogen pipe (very small),70079.08296254555
-Hydrogen pipe (small),39235.646812590276
-Hydrogen pipe (medium),18013.0023022341
-Hydrogen pipe (large),14430.267832419031
-Water pipe (medium),16537.685822234103
+Hydrogen pipe (small),35390.599206514235
+Hydrogen pipe (medium),16104.807784284014
+Hydrogen pipe (large),38423.95696341144
+Water pipe (medium),14629.491304284013
 Air pipe (small),25442.59357266785
-Air duct,13416.191126784
-Coolant interpad-FCB large,300158.8718585789
-Coolant FCB medium,420712.7997914797
-Coolant FCB small,117806.8929026025
+Air duct,12761.742779136002
+Coolant interpad-FCB large,1027045.2011170071
+Coolant FCB medium,373306.1663081816
+Coolant FCB small,88600.91569731085
 Coolant FCB very small,148193.00796114578
-Coolant radpad-interpad-FCB large,395851.6420305925
-Coolant radpad medium,533679.474463445
-Coolant radpad small,15439.999213600102
+Coolant radpad-interpad-FCB large,1576950.9094443317
+Coolant radpad medium,608264.276713866
+Coolant radpad small,33151.02455424661
 Hydrogen shutoff valve flange,154905.5999999963
 Coolant FCB shutoff valve flange,618969.5999999965
 Hydrogen shutoff valve,235967.99999999953
@@ -29,33 +29,33 @@ Coolant FCB air relief valve,136408.31999997317
 Hydrogen FCB pressure relief valve,85075.19999999455
 Hydrogen medium reducing tee connectors,50275.19999998406
 Coolant FCB medium reducing tee connectors,1178085.1199999503
-Hydrogen large reducing tee connectors,3275.1999999516165
-Coolant FCB large reducing tee connectors,334289.43575925636
+Hydrogen large reducing tee connectors,3311.487999950709
+Coolant FCB large reducing tee connectors,85377.71519893278
 Coolant FCB thermocouple,107327.99999999831
-Hydrogen flow meter,1282.2399999838722
+Hydrogen flow meter,1306.4319999835695
 FCB IR-UV camera,99951.9999999934
 Hydrogen sensors,15167.9999999934
 Ultrasonic gas leak detectors,120263.9999999934
-Coolant  radpadshutoff valve flange,37626.1599999887
-Coolant radpad medium reducing tee connectors,161271.6159999596
-Coolant radpad shutoff valve,157900.15999999593
-Coolant radpad large reducing tee connectors,815191.1195397296
-Coolant radpad thermocouple,4919.19999999832
-Security Fencing,51518.05865582865
+Coolant  radpadshutoff valve flange,18974.591999977412
+Coolant radpad medium reducing tee connectors,551377.6799999223
+Coolant radpad shutoff valve,7257.59999999136
+Coolant radpad large reducing tee connectors,85377.7151996951
+Coolant radpad thermocouple,4695.59999999832
+Security Fencing,52616.448921406634
 O & M Building,370000.0
 Site preparation,3100000.0
-Fuel cell building DC cabling (small),12268.050000000001
-Fuel cell building DC cabling (medium),6334.4
-Fuel cell building AC cabling (small),3787.6800000000003
-Fuel cell building AC cabling (medium),11495.399999999998
-Fuel cell building AC cabling (large),26674.199999999997
+Fuel cell building DC cabling (small),11791.2
+Fuel cell building DC cabling (medium),5546.88
+Fuel cell building AC cabling (small),5365.88
+Fuel cell building AC cabling (medium),10838.519999999999
+Fuel cell building AC cabling (large),30167.249999999996
 FCB-substation bulk cabling,2540.3999999999996
-Fuel cell building DC conduit (small),31529.07528
-Fuel cell building DC conduit (medium),43378.66051000001
-Fuel cell building DC grounding (small),76707.15
-Fuel cell building DC grounding (medium),6334.4
-Fuel cell building DC grounding conduit (small),95968.17528
-Fuel cell building DC grounding conduit (medium),57420.16051
+Fuel cell building DC conduit (small),30303.563519999996
+Fuel cell building DC conduit (medium),37985.63785200001
+Fuel cell building DC grounding (small),80351.3489664
+Fuel cell building DC grounding (medium),19138.7868552
+Fuel cell building DC grounding conduit (small),92237.96351999999
+Fuel cell building DC grounding conduit (medium),50281.437852
 Junction/Combiner Boxes,9404.616431924882
 Inverter House,10296.0
 On-site Transmission,10296.0

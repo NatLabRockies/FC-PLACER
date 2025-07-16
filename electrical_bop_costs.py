@@ -175,7 +175,6 @@ def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equip
 
 
 def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
-
     # Cable ampacity
     cable_info_dir = 'input_data/'
 
@@ -234,7 +233,7 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
 
     max_num_stacks_per_inverter = math.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
     # stacks_per_inverter = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
-    stacks_per_inverter = plant_layout_params['fuelCellBuilding']['nStacks']/len(plant_layout_params['fuelCellBuilding']['invtrans'])
+    stacks_per_inverter = plant_layout_params['fuelCellBuilding']['nStacks']/len(plant_layout_params['fuelCellBuilding']['invTrans'])
 
     if stacks_per_inverter > max_num_stacks_per_inverter:
         print('WARNING: Number of stacks per inverter exceeds limit')
@@ -420,8 +419,6 @@ def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, e
     df_cable_design['Total cable cost ($)'] = df_cable_design['Total cable cost ($/m)']*df_cable_design['Total cable length (m)']
     df_cable_design['Total conduit cost ($)'] = df_cable_design['Total conduit cost ($/m)']*df_cable_design['Total conduit length (m)']
 
-    ### TO DO!!!! Clean up formatting of the est of this function
-
     # Fuel cell building DC small cables
     df_FCB_cabling_dc_small = pd.DataFrame(index=['Fuel cell building DC cabling (small)'])
     df_FCB_cabling_dc_small['Job Quantity'] = cabling_lengths['DC Small'] # meters
@@ -483,13 +480,9 @@ def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, e
     return df_cond_wire,df_cable_design
 
 def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state):
-    #df_ground = df_cond_wire#['Job Quantity']
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
     ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params)
-
-    #groundcable_cost__DC_small_per_meter,groundcable_cost_DC_medium_per_meter,groundcable_cost_AC_small_per_meter,groundcable_cost_AC_medium_per_meter,groundcable_cost_AC_large_per_meter,grounding_conduit_cost_DC_small_per_meter,grounding_conduit_cost_DC_medium_per_meter,df_cable_design
-
     ground_cabling_lengths = {}
     ground_cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
     ground_cabling_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0]
@@ -581,21 +574,6 @@ def calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state,
 
 def calculate_inverter_house_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index):
     df_inv_house = pd.DataFrame(index=['Inverter House'])
-    # inverter_1000 = df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
-    # inverter_1500 = df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'500CP-US 600V']-1
-    # if df_inputs.loc['System VDC','Value A'] == 600.0:
-    #     inverter_factor = 1
-    # elif df_inputs.loc['System VDC','Value A'] == 1000.0:
-    #     inverter_factor = 1+inverter_1000
-    # else:
-    #     inverter_factor = 1+inverter_1500
-    
-    # if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', 'Value A']:
-    #     df_inv_house['Job Quantity'] = 1
-    # else:
-    #     #NEED RAN INPUT ON NUMBER
-    #     df_inv_house['Job Quantity'] = project_size/1.1*inverter_factor
-
     num_inverters = equipment_ratings.loc[equipment_ratings['Equipment']=='Inverter/MVT','Number of units'].values.tolist()[0]
     # Need to check this calculation in the future
     df_inv_house['Job Quantity'] = num_inverters
@@ -631,28 +609,9 @@ def calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, sta
 
 def calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size):
     df_onsite_subs =pd.DataFrame(index=['On-site transformer & Substation'])
-    #NEED RAN INPUT ON NUMBER
-    # if df_inputs.loc['System VDC', 'Value A']==1500:
-    #     if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', 'Value A']:
-    #         df_onsite_subs['Job Quantity'] = 0.3*0 + 0.7*0.75
-    #     else:
-    #         df_onsite_subs['Job Quantity'] = 0.3*(df_inv_calc.loc[('Inverter','Inverter #'),'SC 2500']/df_inv_calc.loc[('Inverter','Inverter #'),'720CP-US']) + 0.7*1
-    # else:
-    #     if df_inputs.loc['Medium Voltage DC Plant (MWDC) ?', 'Value A']:
-    #         df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*0.75
-    #     else:
-    df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*1
-            
+    df_onsite_subs['Job Quantity'] = 0.3*1 + 0.7*1   
     df_onsite_subs['Labor Hours'] = df_utility.loc['On-site transformer & Substation', 'Labor Hours']
-    #NEED RAN INPUT ON NUMBER
-#    substation_cost_factor = stat.mean([df_inputs.loc['Substation Cost', 'Value A'], df_inputs.loc['Substation Cost', B], df_inputs.loc['Substation Cost', C]])
-    #substation_cost_factor = df_inputs.loc['Substation Cost', 'Value D']
-
     df_onsite_subs['Material Cost Per Unit'] = 42.49*project_size
-    # df_onsite_subs['Material Cost Per Unit'] = ((1240674.0-247620.0)/19.0+2540000.0/27.0)/2.0*project_size/1000*size_factor*hist_cost_index* \
-    #                                     substation_cost_factor* \
-    #                                     float(df_state.loc[state, ('Location Factor', 'Material')])/100
-    
     df_onsite_subs['Equipment Cost Per Unit'] = lcf.calculate_equipment_bare_cost('On-site transformer & Substation', df_state, df_utility, state)*hist_cost_index
     
     return df_onsite_subs
@@ -667,8 +626,6 @@ def calculate_site_prep_transmission_costs(df_inputs, df_utility, df_state, stat
         transmission_len = df_trans.loc[trans_max,'Mile']
     else:
         transmission_len = (poi-trans_min)*(df_trans.loc[trans_max,'Mile']-df_trans.loc[trans_min,'Mile'])/(trans_max-trans_min)+df_trans.loc[trans_min,'Mile']
-    
-#     transmission_line_factor = stat.mean([df_inputs.loc['Transmission line distance (mode=0.5 mile)', 'Value A'], df_inputs.loc['Transmission line distance (mode=0.5 mile)', B], df_inputs.loc['Transmission line distance (mode=0.5 mile)', C]])
     transmission_line_factor = df_inputs.loc['Transmission line distance (mode=0.5 mile)', 'Value D']
     
     if df_inputs.loc['Transmission?', 'Value A']:
@@ -745,7 +702,6 @@ def calculate_conductor_cable_transmission_costs(transmission_len, df_inputs, df
 
 def calculate_misc_assembly_transmission_costs(df_utility):
     df_misc_trans =pd.DataFrame(index=['Misc. Assembly Units Transmission'])
-    
     df_misc_trans['Job Quantity']=float(df_utility.loc['Misc. Assembly Units Transmission', 'Job Quantity'])
     df_misc_trans['Labor Hours'] = float('nan')
     df_misc_trans['Material Cost Per Unit'] = float('nan')
@@ -825,7 +781,6 @@ def calculate_conductor_cable_distribution_costs(transmission_len, df_inputs, df
 
 def calculate_misc_assembly_dist_costs(df_utility):
     df_misc_dist =pd.DataFrame(index=['Misc. Assembly Units Distribution'])
-    
     df_misc_dist['Job Quantity']=float(df_utility.loc['Misc. Assembly Units Distribution', 'Job Quantity'])
     df_misc_dist['Labor Hours'] = float('nan')
     df_misc_dist['Material Cost Per Unit'] = float('nan')
@@ -834,23 +789,15 @@ def calculate_misc_assembly_dist_costs(df_utility):
     return df_misc_dist
 
 def calculate_interconnection_fee_costs(df_inputs):
-
     df_intercon_fee = pd.DataFrame(index=['Interconnection Fee Per MW'])
-    df_intercon_fee['Job Quantity'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Job Quantity'])
-    df_intercon_fee['Labor Hours'] = 0#float(df_utility.loc['Interconnection Fee Per MW','Labor Hours'])
-    
-    # intercon_cost_factor = stat.mean([df_inputs.loc['Interconnection Fee Factor', A], df_inputs.loc['Interconnection Fee Factor', B], df_inputs.loc['Interconnection Fee Factor', C]])
-    #intercon_cost_factor = df_inputs.loc['Interconnection Fee Factor', 'Value D']
-    
-    df_intercon_fee['Material Cost Per Unit'] = 0#calculate_material_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation*poi*df_inputs.loc['Interconnection Fee Factor', D] \
-                                            #*stat.mean([float(df_inputs.loc['Interconnection Fee Factor', A]), float(df_inputs.loc['Interconnection Fee Factor', B]), float(df_inputs.loc['Interconnection Fee Factor', C])])
-    
-    df_intercon_fee['Equipment Cost Per Unit'] = 0#calculate_equipment_bare_cost('Interconnection Fee Per MW', df_state, df_utility, state)*other_inflation
+    df_intercon_fee['Job Quantity'] = 0
+    df_intercon_fee['Labor Hours'] = 0
+    df_intercon_fee['Material Cost Per Unit'] = 0
+    df_intercon_fee['Equipment Cost Per Unit'] = 0
     return df_intercon_fee
 
 def calculate_instrumentation_and_control_cost(project_size):
     instr_control_cost_per_kw = 20.3
     instr_control_total_cost = instr_control_cost_per_kw*project_size
     df_instr_control = lcf.create_cost_entry_df('Instrumentation and Control',1,0,instr_control_total_cost,0)
-
     return df_instr_control

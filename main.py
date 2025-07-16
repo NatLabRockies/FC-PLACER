@@ -138,14 +138,14 @@ class PEM_FC_Cost_Analysis:
                 df_final.loc[f'{eq} cost', state] = unit_cost
             # BOS + Labor
 
-            struct_bos, df_struct, df_pipe, df_valves = sbop.get_structural_bos(
+            struct_bos, df_struct, df_pipe_design,df_valves_fittings_instr = sbop.get_structural_bos(
                 self.df_utility, self.system_rating_kw_ac, self.paths, self.df_state, state,
                 hist_cost_index, self.df_plant_measurements,
                 self.equipment_ratings, self.plant_layout_params, self.pipe_params, self.config,
                 self.fuelcell_stack_efficiency_ratedpower_EOL_LHV,self.pipe_schedules)
             df_final.loc['Structural BOS', state] = struct_bos
 
-            elec_bos, df_elec, df_cable, df_ground = ebop.get_electrical_bos(self.paths,
+            elec_bos, df_elec, df_cable_design, df_ground_cable_design = ebop.get_electrical_bos(self.paths,
                 self.df_utility, hist_cost_index, self.df_state, state,
                 self.equipment_ratings, self.df_inputs, self.system_rating_kw_ac,
                 self.df_plant_measurements, self.plant_layout_params)
@@ -183,16 +183,59 @@ class PEM_FC_Cost_Analysis:
 
             _, contingency = ic.calculate_total_contingency_cost(self.df_contingency_perc, df_bare_cost_sum, epc_cost, self.system_rating_kw_ac)
             sales_tax_cost = ic.calculate_sales_tax_cost(df_bare_cost, other_eng, land_cost, self.system_rating_kw_ac,sales_tax)
-
+            # Assign costs to df_final
             df_final.loc['Land Acquisition', state] = land_cost
             df_final.loc['Permitting Fee (if any)', state] = permit_cost
             df_final.loc['Transmission and Interconnection', state] = trans_cost
             df_final.loc['Contingency', state] = contingency
             df_final.loc['Sale Tax (if any)', state] = sales_tax_cost
-
             df_final.loc['Total System Cost', state] = df_final.loc[:, state].sum()
+   
+            # Output file name
+            results_file_name = f'Results/testing/cost_table_results_{self.deployment_scenario}deployment_{self.project_year}.xlsx'
 
-        # Export
-        result_path = f"{self.paths['output_directory']}/costs_per_kw_{self.deployment_scenario}deployment_{self.project_year}.csv"
-        df_final.to_csv(result_path)
-        print(f"Cost model completed. Results saved to {result_path}")
+            # Create Excel writer
+            writer = pd.ExcelWriter(results_file_name, engine='xlsxwriter')
+            workbook = writer.book
+            header_format = workbook.add_format({'bold': True, 'underline': True})
+
+            # === Sheet 1: Costs per kW ===
+            worksheet = workbook.add_worksheet('Costs per kW')
+            writer.sheets['Costs per kW'] = worksheet
+            worksheet.write_string(0, 0, 'Cost by category ($USD/kWnet)', header_format)
+            df_final.to_excel(writer, sheet_name='Costs per kW', startrow=1, startcol=0, index=True)
+
+            # === Sheet 2: Plant design details ===
+            worksheet = workbook.add_worksheet('Plant design details')
+            writer.sheets['Plant design details'] = worksheet
+            startrow = 0
+
+            worksheet.write_string(startrow, 0, 'Plant-wide measurements', header_format)
+            startrow += 1
+            self.df_plant_measurements.to_excel(writer, sheet_name='Plant design details', startrow=startrow, startcol=0, index=True)
+            startrow += self.df_plant_measurements.shape[0] + 2
+
+            worksheet.write_string(startrow, 0, 'Pipe design details', header_format)
+            startrow += 1
+            df_pipe_design.to_excel(writer, sheet_name='Plant design details', startrow=startrow, startcol=0, index=True)
+            startrow += df_pipe_design.shape[0] + 2
+
+            worksheet.write_string(startrow, 0, 'Valve, fitting, and instr design details', header_format)
+            startrow += 1
+            df_valves_fittings_instr.to_excel(writer, sheet_name='Plant design details', startrow=startrow, startcol=0, index=True)
+            startrow += df_valves_fittings_instr.shape[0] + 2
+
+            worksheet.write_string(startrow, 0, 'Electric cable design details', header_format)
+            startrow += 1
+            df_cable_design.to_excel(writer, sheet_name='Plant design details', startrow=startrow, startcol=0, index=True)
+            startrow += df_cable_design.shape[0] + 2
+
+            worksheet.write_string(startrow, 0, 'Electrical grounding design details', header_format)
+            startrow += 1
+            df_ground_cable_design.to_excel(writer, sheet_name='Plant design details', startrow=startrow, startcol=0, index=True)
+
+            # Save the Excel file
+            writer._save()
+            print(f"Cost model completed. Results saved to {results_file_name}")
+
+

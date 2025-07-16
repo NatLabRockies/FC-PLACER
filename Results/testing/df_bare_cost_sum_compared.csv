@@ -1,0 +1,67 @@
+,OLD,New,Differences
+Fuel cell building foundation and structure,1898751.96,3151669.92,66%
+Fuel cell building stack racks,284206.5,284206.5,0%
+Forklift H2 storage tank,0,0,#DIV/0!
+Forklift,55000,55000,0%
+Foundation for inverters and coolers,167768.4867,161342.2167,-4%
+Trenches,4550.489808,5238.27715,15%
+Hydrogen pipe (very small),70079.08296,70079.08296,0%
+Hydrogen pipe (small),39235.64681,35390.59921,-10%
+Hydrogen pipe (medium),18013.0023,16104.80778,-11%
+Hydrogen pipe (large),14430.26783,38423.95696,166%
+Water pipe (medium),16537.68582,14629.4913,-12%
+Air pipe (small),25442.59357,25442.59357,0%
+Air duct,13416.19113,12761.74278,-5%
+Coolant interpad-FCB large,300158.8719,1027045.201,242%
+Coolant FCB medium,420712.7998,373306.1663,-11%
+Coolant FCB small,117806.8929,88600.9157,-25%
+Coolant FCB very small,148193.008,148193.008,0%
+Coolant radpad-interpad-FCB large,395851.642,1576950.909,298%
+Coolant radpad medium,533679.4745,608264.2767,14%
+Coolant radpad small,15439.99921,33151.02455,115%
+Hydrogen shutoff valve flange,154905.6,154905.6,0%
+Coolant FCB shutoff valve flange,618969.6,618969.6,0%
+Hydrogen shutoff valve,235968,235968,0%
+Coolant FCB shutoff valve,1189689.6,1189689.6,0%
+Hydrogen small reducing tee connectors,195648,195648,0%
+Coolant FCB small reducing tee connectors,341030.4,341030.4,0%
+Coolant FCB air relief valve,136408.32,136408.32,0%
+Hydrogen FCB pressure relief valve,85075.2,85075.2,0%
+Hydrogen medium reducing tee connectors,50275.2,50275.2,0%
+Coolant FCB medium reducing tee connectors,1178085.12,1178085.12,0%
+Hydrogen large reducing tee connectors,3275.2,3311.488,1%
+Coolant FCB large reducing tee connectors,334289.4358,85377.7152,-74%
+Coolant FCB thermocouple,107328,107328,0%
+Hydrogen flow meter,1282.24,1306.432,2%
+FCB IR-UV camera,99952,99952,0%
+Hydrogen sensors,15168,15168,0%
+Ultrasonic gas leak detectors,120264,120264,0%
+Coolant  radpadshutoff valve flange,37626.16,18974.592,-50%
+Coolant radpad medium reducing tee connectors,161271.616,551377.68,242%
+Coolant radpad shutoff valve,157900.16,7257.6,-95%
+Coolant radpad large reducing tee connectors,815191.1195,85377.7152,-90%
+Coolant radpad thermocouple,4919.2,4695.6,-5%
+Security Fencing,51518.05866,52616.44892,2%
+O & M Building,370000,370000,0%
+Site preparation,3100000,3100000,0%
+Fuel cell building DC cabling (small),12268.05,11791.2,-4%
+Fuel cell building DC cabling (medium),6334.4,5546.88,-12%
+Fuel cell building AC cabling (small),3787.68,5365.88,42%
+Fuel cell building AC cabling (medium),11495.4,10838.52,-6%
+Fuel cell building AC cabling (large),26674.2,30167.25,13%
+FCB-substation bulk cabling,2540.4,2540.4,0%
+Fuel cell building DC conduit (small),31529.07528,30303.56352,-4%
+Fuel cell building DC conduit (medium),43378.66051,37985.63785,-12%
+Fuel cell building DC grounding (small),76707.15,80351.34897,5%
+Fuel cell building DC grounding (medium),6334.4,19138.78686,202%
+Fuel cell building DC grounding conduit (small),95968.17528,92237.96352,-4%
+Fuel cell building DC grounding conduit (medium),57420.16051,50281.43785,-12%
+Junction/Combiner Boxes,9404.616432,9404.616432,0%
+Inverter House,10296,10296,0%
+On-site Transmission,10296,10296,0%
+PV Combining Switchgear (PVCS),11481.03457,11481.03457,0%
+On-site transformer & Substation,4251280,4251280,0%
+Instrumentation and Control,2030000,2030000,0%
+Fuel cell stack,36649500,36649500,0%
+Inverter/MVT,11810877.37,11810877.37,0%
+Cooling,7770000,7770000,0%

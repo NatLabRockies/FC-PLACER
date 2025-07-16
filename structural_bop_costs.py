@@ -549,11 +549,9 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
 
     # Isolate the nominal diameter options
     dn_options = pipe_schedules['DN'].to_list()
-    print(type(dn_options), type(dn_options[0]))
  
     
     for dn in dn_options:
-        print('\t dn',dn)
         # Clean up table leaving what is actually needed
         pipe_schedules_DN = pipe_schedules.loc[(pipe_schedules['DN'] == dn)].drop(labels = ['DN','Outer diameter [mm]'], axis = 1).transpose().reset_index()
         pipe_schedules_DN = pipe_schedules_DN.rename(columns = {pipe_schedules_DN.columns[0]:'Schedule',pipe_schedules_DN.columns[1]:'Wall thickness [mm]'}).dropna()
@@ -565,12 +563,9 @@ def get_dn_schedule_of_pipe_coolant_water(pipe_schedules,pipe_inner_diameter,des
             continue
         else:
             thickness_eq7 = design_pressure_asme*pipe_outer_diameter/(2*yield_strength*weld_strength_factor +design_pressure_asme*y) + add_thickness
-            print('\t thickness_eq7',thickness_eq7)
             if max(pipe_schedules_DN['Wall thickness [mm]']) >= thickness_eq7:
                 schedule_minviable=pipe_schedules_DN.loc[pipe_schedules_DN["Wall thickness [mm]"] == min(pipe_schedules_DN.loc[pipe_schedules_DN['Wall thickness [mm]'] >= thickness_eq7,'Wall thickness [mm]']),'Schedule'].to_list()[0]
-                print('\t\t schedule_minviable',schedule_minviable)
                 thickness_of_schedule = pipe_schedules_DN.loc[pipe_schedules_DN['Schedule']==schedule_minviable,'Wall thickness [mm]'].to_list()[0]
-                print('\t\t thickness_of_schedule',thickness_of_schedule)
             else:
                 # TODO: verify and change back to continue
                 continue
@@ -607,8 +602,8 @@ def hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measure
     stacks_per_small_pipe = config['fuel']['podrack']['grid_per_pod'][2]
 
     pipe_info_dir = 'input_data/'
-    steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
-    steel_cost_per_kg = 20 # Yijin to put in inputs
+    #steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
+    steel_cost_per_kg = 20 # SS 304
     density_steel = 7840
 
     dn_verysmall = 8
@@ -789,8 +784,8 @@ def water_steel_pipeline_cost_analysis(paths):
     pipe_info_dir = 'input_data/'
 
     density_steel = 7840
-    steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
-    steel_cost_per_kg = 20 # Yijin to put in inputs
+    #steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
+    steel_cost_per_kg = 20 # SS 304
 
 
     # Air ducting sizing  based on https://www.cedengineering.com/userfiles/M06-032%20-%20HVAC%20-%20How%20to%20Size%20and%20Design%20Ducts%20-%20US.pdf
@@ -888,8 +883,8 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_para
 
     density_steel = 7840
     #steel_cost_per_kg = 9.5 # SS 316, https://www.savoypipinginc.com/blog/live-stock-and-current-price.html
-    steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
-    steel_cost_per_kg = 20 # Yijin
+    #steel_cost_per_kg = 50 # SS 316, seamless pipe https://www.pipingnow.com/Catalog/pipe/seamless-pipe
+    steel_cost_per_kg = 20 # SS 304
 
     pipe_lengths = [fuelcell_pipe_length_large_m+interpad_pipe_length_large_m,fuelcell_pipe_length_medium_m,fuelcell_pipe_length_small_m,0.5,fuelcell_pipe_length_large_m+coolingpad_pipe_length_large_m,coolingpad_pipe_length_medium_m,coolingpad_pipe_length_small_m]
     pipe_flowrates = [m_dot_large_pipe_kgpsec,m_dot_fcb_medium_pipe_kgpsec,m_dot_fcb_small_pipe_kgpsec,m_dot_coolant_per_stack_kgpsec,m_dot_large_pipe_kgpsec,m_dot_coolingpad_per_row_kgpsec,m_dot_coolingpad_per_cooler_kgpsec]
