@@ -15,14 +15,14 @@ Coolant FCB small,Civil,AG,,0.1,2,0
 Coolant FCB small reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB thermocouple,Civil,AG,,0.1,0,0
 Coolant FCB very small,Civil,AG,,0.1,2,0
-Coolant interpad-FCB large,Civil,AH,,0.1,2,0
+Coolant cold large,Civil,AH,,0.1,2,0
 Coolant radpad large reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant radpad medium,Civil,AU,,0.1,2,0
 Coolant radpad medium reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant radpad shutoff valve,Civil,AG,,0.1,0,0
 Coolant radpad small,Civil,AU,,0.1,2,0
 Coolant radpad thermocouple,Civil,AG,,0.1,0,0
-Coolant radpad-interpad-FCB large,Civil,AI,,0.1,2,0
+Coolant warm large,Civil,AI,,0.1,2,0
 FCB IR-UV camera,Electrical,T,,0.1,0,0
 FCB-substation bulk cabling,Electrical,AN,,0.33,4.82,0
 FCB-substation bulk grounding,Electrical,AR,,2.63,55,0

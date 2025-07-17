@@ -7,7 +7,8 @@ yaml_path = 'pemfc_cost_analysis_inputs.yaml'
 timeframe = 'current'
 # Scenario definitions
 #project_years = list(range(2025,2051,1))
-project_years = list(range(2025,2027,1))
+project_years = list(range(2025,2025,1))
+project_years = [2025]
 
 deployment_scenarios = [
                         'low',

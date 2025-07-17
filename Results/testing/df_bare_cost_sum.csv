@@ -12,11 +12,11 @@ Hydrogen pipe (large),38423.95696341144
 Water pipe (medium),14629.491304284013
 Air pipe (small),25442.59357266785
 Air duct,12761.742779136002
-Coolant interpad-FCB large,1027045.2011170071
+Coolant cold large,508664.7893101188
 Coolant FCB medium,373306.1663081816
 Coolant FCB small,88600.91569731085
 Coolant FCB very small,148193.00796114578
-Coolant radpad-interpad-FCB large,1576950.9094443317
+Coolant warm large,794057.0832671777
 Coolant radpad medium,608264.276713866
 Coolant radpad small,33151.02455424661
 Hydrogen shutoff valve flange,154905.5999999963
@@ -63,5 +63,5 @@ PV Combining Switchgear (PVCS),11481.03457106274
 On-site transformer & Substation,4251280.0
 Instrumentation and Control,2030000.0
 Fuel cell stack,36649500.0
-Inverter/MVT,11810877.367028244
+Inverter/MVT,12139920.0
 Cooling,7770000.0

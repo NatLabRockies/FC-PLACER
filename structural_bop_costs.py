@@ -139,7 +139,9 @@ def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plan
 
 
     # Coolant piping costs
-    coolant_pipe_names = ['Coolant interpad-FCB large','Coolant FCB medium','Coolant FCB small','Coolant FCB very small','Coolant radpad-interpad-FCB large','Coolant radpad medium','Coolant radpad small']
+    #coolant_pipe_names = ['Coolant interpad-FCB large','Coolant FCB medium','Coolant FCB small','Coolant FCB very small','Coolant radpad-interpad-FCB large','Coolant radpad medium','Coolant radpad small']
+    coolant_pipe_names = ['Coolant cold large','Coolant FCB medium','Coolant FCB small','Coolant FCB very small','Coolant warm large','Coolant radpad medium','Coolant radpad small']
+    
     coolant_pipe_lengths = {}
 
     # coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Large pipe for coolant total length (m)','Value'].values.tolist()[0] # new property in measurements file
