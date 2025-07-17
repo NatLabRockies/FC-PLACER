@@ -86,12 +86,11 @@ def makeMeasurements(config, geometries):
     values.append(geometries['pipes']['mixed']['medium'].length.sum())
 
     properties.append('Cooling pad small pipe total length (m)') 
-    # connect each unit to warm and cool pipes (margin = half the spacing between units)
-    # warm pipes on top
-    smallWarm = config['cooling']['unit']['dimensions_mm'][2] + config['cooling']['unit']['spacing_mm'][2]
-    # cool pipes on bottom
-    smallCool = config['cooling']['unit']['spacing_mm'][2] + config['cooling']['pipe']['trench_depth_mm']
-    values.append(len(geometries['coolingPad']['units']) * (smallWarm + smallCool) / 1000)
+    # connect each unit to warm and cool pipes 
+    # using an average height as the warm pipe inlet and cold pipe outlet are in different locations w.r.t. the cooling unit
+    # adding trench depth to include underground portion of pipe (0 if above ground)
+    smallPipeHeight = config['cooling']['pipe']['avg_small_pipe_above_ground_mm'] + config['cooling']['pipe']['trench_depth_mm']
+    values.append(len(geometries['coolingPad']['units']) * smallPipeHeight / 1000)
 
     # One vertical pipe for each pair of fuel cell columns (one column = all stacks that are aligned vertically),
     # so three vertical pipes per pod, and each runs along the entire height of the rack

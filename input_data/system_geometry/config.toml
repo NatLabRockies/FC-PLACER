@@ -19,7 +19,7 @@ scenario_kW = 100000
 
 [storage]
     dimensions_ft = [100, 85, 0]
-    spacing_ft = 1                                              # put in regulation distance from other structures (has H2 tank)
+    spacing_ft = 1                # TODO: put in regulation distance from other structures (has H2 tank)
 
 [control]
     dimensions_ft = [100, 85, 10]
@@ -36,7 +36,7 @@ scenario_kW = 100000
 
         [fuel.rack.stack]
             dimensions_mm = [1430, 700, 400]
-            spacing_mm = [500, 400, 100] # 50cm back to back, 20cm side to side, 10cm above                 ## TODO reset!
+            spacing_mm = [500, 400, 100] # 50cm back to back, 20cm side to side, 10cm above
             weight_per_stack = {'weight' = 0, 'unit' = 'kg'}
             power = {'current' = 125, 'future' = 154, 'unit' = 'kWnet'}
 
@@ -57,14 +57,15 @@ scenario_kW = 100000
 [cooling]
     [cooling.unit]
         dimensions_mm = [2400, 12240, 2400]
-        dimensions_with_space_mm = [3400, 1224, 3400] # altered y space ## not using this, I'll just go straight with spacing
+        dimensions_with_space_mm = [3400, 12240, 3400] # altered y space ## not using this, I'll just go straight with spacing
         spacing_mm = [1000, 0, 1000]
         rating = {'rating' = 2520, 'unit' = 'kWe/unit'}
         thermal_rating = {'rating' = 2494, 'unit' = 'kWth/unit'}
-        cells_per_unit = 46                                     # guess?
+        cells_per_unit = 46
 
     [cooling.pipe]
         spacing_mm = 50
+        avg_small_pipe_above_ground_mm = 3250 # avg height from ground to cold or warm coolant intake
         trench_depth_mm = 0
 
         [cooling.pipe.big]
