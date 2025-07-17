@@ -56,15 +56,16 @@ scenario_kW = 100000
 
 [cooling]
     [cooling.unit]
-        dimensions_ft = [7.88, 40.15, 0]
-        dimensions_with_space_ft = [11.16, 40.15, 0]               # altered y space ## not using this, I'll just go straight with spacing
-        spacing_mm = [1000, 0, 0]
+        dimensions_mm = [2400, 12240, 2400]
+        dimensions_with_space_mm = [3400, 1224, 3400] # altered y space ## not using this, I'll just go straight with spacing
+        spacing_mm = [1000, 0, 1000]
         rating = {'rating' = 2520, 'unit' = 'kWe/unit'}
         thermal_rating = {'rating' = 2494, 'unit' = 'kWth/unit'}
         cells_per_unit = 46                                     # guess?
 
     [cooling.pipe]
         spacing_mm = 50
+        trench_depth_mm = 0
 
         [cooling.pipe.big]
             diameter_in = 4
@@ -74,7 +75,8 @@ scenario_kW = 100000
 
         [cooling.pipe.small]
             diameter_in = 1
-            small_pipe_length_m = 0.5
+            small_pipe_length_m = 0.5 # may want to update this
+            very_small_pipe_length_m = 0.5 # connections of stacks to vertical pipes
 
 
 [inverter]

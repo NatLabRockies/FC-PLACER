@@ -117,10 +117,10 @@ def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plan
 
     h2_intermediate_pressure_bar_mincost,hydrogen_pipe_dn,hydrogen_pipe_schedule,hydrogen_pipe_cost_per_meter = hydrogen_steel_pipeline_cost_analysis(pipe_schedules,config,df_plant_measurements,pipe_params,plant_layout_params,stack_efficiency_LHV)
 
-    small_pipe_length_m = config['cooling']['pipe']['small']['small_pipe_length_m']
+    # very_small_pipe_length_m = config['cooling']['pipe']['small']['very_small_pipe_length_m'] #TODO: this doesn't seem to be used
 
     hydrogen_pipe_lengths_by_size_m = {}
-    #hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    #hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = very_small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
     hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (very small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB very small hydrogen pipe total length (m)','Value'].values.tolist()[0] # new property in measurements file
     hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (small)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB small hydrogen pipe total length (m)','Value'].values.tolist()[0]
     hydrogen_pipe_lengths_by_size_m['Hydrogen pipe (medium)'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB medium hydrogen pipe total length (m)','Value'].values.tolist()[0]

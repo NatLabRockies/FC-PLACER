@@ -77,7 +77,8 @@ def makePod(config, alignment):
         # - offset for stacks within rack
         # - offset for spacing around/between stacks
         # - spacing for invertertransformer between rack and invertertransformer
-        offsetX =   gridPerPod[0] * sizeStack[0] + \
+        offsetX =   forkLiftSpace + \
+                    gridPerPod[0] * sizeStack[0] + \
                     (gridPerPod[0] - 1) * spaceStack[0] + \
                     forkLiftSpace + spaceToFCB
 
@@ -119,10 +120,12 @@ def makePod(config, alignment):
     geoPolys = gpd.GeoSeries(pd.concat([pod['geometry']['inverterTransformers'], 
                                         pod['geometry']['stacks']], ignore_index=True))
     podBounds = geoPolys.total_bounds
+
     # total_bounds uses minx, miny, maxx, maxy
     pod['dimensions_m'][0] = podBounds[2] - podBounds[0]
     pod['dimensions_m'][1] = podBounds[3] - podBounds[1]
     pod['dimensions_m'][2] = sizeRackZ
+    print(alignment, podBounds, pod['dimensions_m'])
 
     pod['spacing_m'][0] = 0
     pod['spacing_m'][1] = max(spaceInvTrans[1], spaceStack[1])
@@ -161,19 +164,18 @@ def addPod(config, gridX, gridY, alignment):
     forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
 
     # X offsets for each inverter-transformer consist of:
-    # - offset for left-most forklift space
     # - offset for number of pods left of current
     # - offset for spacing between pods
-    offsetInvTransX =   forkLiftSpace + \
-                        gridX * podDimX + \
+    print('gridX {}: {}*{} + {}*{} + {}*{}'.format(gridX, gridX, podDimX, math.floor((gridX + 1) / 2), podSpaceInvTransX, math.floor(gridX / 2), forkLiftSpace))
+    offsetInvTransX =   gridX * podDimX + \
                         (gridX + 1) * podSpaceStacksX + \
                         math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
                         math.floor(gridX / 2) * forkLiftSpace
     # X offsets for each stack consist of:
-    # - offset for left-most forklift space
+    # - offset for forklift space in building
     # - offset for number of pods left of current
     # - offset for spacing between pods
-    offsetStackX =  2 * forkLiftSpace + \
+    offsetStackX =  forkLiftSpace + \
                     gridX * podDimX + \
                     gridX * podSpaceStacksX + \
                     math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
@@ -205,8 +207,6 @@ def makeFuelCellBuilding(config):
     """
     fuelCellBuilding = {'dimensions_m': [0, 0, 0],          # building dimensions (minimum) # TODO update after individual geos
                         'offset_mm': [0, 0],                # building offset
-                        'area': 0,                          # TODO: rename for clarity (see below)
-                        'building_area': 0,                 # total building area
                         'geometry': None,                   # building geometry
                         'pods': {
                             'dimensions_m': None,           # individual pod dims
@@ -220,8 +220,6 @@ def makeFuelCellBuilding(config):
     equipment.set_index('Equipment', inplace=True)
     
     gridPerPod = config['fuel']['podrack']['grid_per_pod']
-    # fcb_count = config['fuel']['rack']['stack']['count']
-    # invtrans_count = config['invertertransformer']['unit']['count']
     podGrid = config['fuel']['podrack']['grid']
     
     forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
@@ -235,8 +233,8 @@ def makeFuelCellBuilding(config):
     rackList = []
     for gridX in range(podGrid[0]):
         # figure out if we need a left (even columns) or right pod (odd columns)
-        # for fewer AC cable trees: start even with left pod and restart building merge and make right pods on odd 
-        # for fewer buildings: start even with right pod and restart building merge and make left pods on even
+        # for fewer AC cable trees: start with left pod and restart building merge and make right pods on odd 
+        # for fewer buildings: start with right pod and restart building merge and make left pods on even
         if gridX % 2 == 0: # 0 for fewer AC cable trees, 1 for fewer buildings
             alignment = 'left'
         else:
@@ -247,9 +245,8 @@ def makeFuelCellBuilding(config):
             invTransList.append(pod['geometry']['inverterTransformers'])
             stackList.append(pod['geometry']['stacks'])
             rackList.append(pod['geometry']['stacks'])
-            rackGeo = gpd.GeoSeries(pd.concat(rackList, ignore_index=True))  
-        # buildingGeo = gpd.GeoSeries([shapely.box(0, 0, rackBounds[2] + forkLiftSpace, rackBounds[3] + forkLiftSpace)])
-        # union = [fcbGeo.unary_union]
+            rackGeo = gpd.GeoSeries(pd.concat(rackList, ignore_index=True))
+        
         # for each column of racks, create a building
         # merge overlapping buildings
         if gridX % 2 == 0 or gridX == 0 or gridX == podGrid[0] - 1: # 0 for fewer AC cable trees, 1 for fewer buildings

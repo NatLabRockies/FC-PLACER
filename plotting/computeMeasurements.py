@@ -87,13 +87,17 @@ def makeMeasurements(config, geometries):
 
     properties.append('Cooling pad small pipe total length (m)') 
     # connect each unit to warm and cool pipes (margin = half the spacing between units)
-    values.append(2 * len(geometries['coolingPad']['units']) * config['cooling']['unit']['spacing_mm'][0] / 1000 / 2)
+    # warm pipes on top
+    smallWarm = config['cooling']['unit']['dimensions_mm'][2] + config['cooling']['unit']['spacing_mm'][2]
+    # cool pipes on bottom
+    smallCool = config['cooling']['unit']['spacing_mm'][2] + config['cooling']['pipe']['trench_depth_mm']
+    values.append(len(geometries['coolingPad']['units']) * (smallWarm + smallCool) / 1000)
 
     # One vertical pipe for each pair of fuel cell columns (one column = all stacks that are aligned vertically),
     # so three vertical pipes per pod, and each runs along the entire height of the rack
     fcbSmallPipe = cols * rackZ
     # for each stack add a very small horizontal pipe to connect to the vertical small pipe
-    fcbVerySmallPipe = len(geometries['fuelCellBuilding']['stacks']) * countZ * config['cooling']['pipe']['small']['small_pipe_length_m']
+    fcbVerySmallPipe = len(geometries['fuelCellBuilding']['stacks']) * countZ * config['cooling']['pipe']['small']['very_small_pipe_length_m']
 
     properties.append('FCB small coolant pipe total length (m)')
     # for each stack, add 2x the small pipe length (cool + warm)
@@ -113,7 +117,7 @@ def makeMeasurements(config, geometries):
     df['Value'] = df['Value'].apply(math.ceil)
 
     pipes = {
-        "h2_supply_pipe_length_m": geometries['pipes']['h2']['large'].length.sum(),
+        "h2_supply_pipe_length_m": geometries['pipes']['h2']['large'].length.sum(), # should just be land boundary to FCB
         "fcb_smallpipe_length_onerun_m": rackZ,
         "fcb_medpipe_length_onerun_m": geometries['pipes']['mixed']['medium'].length[0],
         "radpad_smallpipe_length_onerun_m": config['cooling']['unit']['spacing_mm'][0] / 1000 / 2,
