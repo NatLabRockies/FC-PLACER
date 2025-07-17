@@ -75,12 +75,13 @@ def makePod(config, alignment):
     if alignment == 'left': # left-oriented pods
         # X offsets for the inverter-transformer consist of:
         # - offset for stacks within rack
-        # - offset for spacing around/between stacks
-        # - spacing for invertertransformer between rack and invertertransformer
-        offsetX =   forkLiftSpace + \
-                    gridPerPod[0] * sizeStack[0] + \
+        # - offset for spacing between stacks
+        # - another forkLiftSpace on the other side of rack
+        # - spacing between FCB and inverterTransformer
+        offsetX =   gridPerPod[0] * sizeStack[0] + \
                     (gridPerPod[0] - 1) * spaceStack[0] + \
-                    forkLiftSpace + spaceToFCB
+                    forkLiftSpace + \
+                    spaceToFCB
 
     elif alignment == 'right': # right-oriented pods
         # right-oriented pods start with the inverter-transformer and don't need an offset for it
@@ -99,6 +100,7 @@ def makePod(config, alignment):
             # - offset for spacing between stacks
             offsetX =   rackX * sizeStack[0] + \
                         rackX * spaceStack[0]
+            
             # if right-aligned pod, add
             # - width of invertertransformer
             # - offset for spacing for invertertransformer
@@ -125,7 +127,6 @@ def makePod(config, alignment):
     pod['dimensions_m'][0] = podBounds[2] - podBounds[0]
     pod['dimensions_m'][1] = podBounds[3] - podBounds[1]
     pod['dimensions_m'][2] = sizeRackZ
-    print(alignment, podBounds, pod['dimensions_m'])
 
     pod['spacing_m'][0] = 0
     pod['spacing_m'][1] = max(spaceInvTrans[1], spaceStack[1])
@@ -159,27 +160,17 @@ def addPod(config, gridX, gridY, alignment):
     podDimX =  pod['dimensions_m'][0]
     podDimY =  pod['dimensions_m'][1]
     podSpaceInvTransX =  pod['spacing_x_inv_trans_m']
-    podSpaceStacksX =  pod['spacing_x_stack_m']
     podSpaceY =  pod['spacing_m'][1]
     forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
 
-    # X offsets for each inverter-transformer consist of:
-    # - offset for number of pods left of current
-    # - offset for spacing between pods
-    print('gridX {}: {}*{} + {}*{} + {}*{}'.format(gridX, gridX, podDimX, math.floor((gridX + 1) / 2), podSpaceInvTransX, math.floor(gridX / 2), forkLiftSpace))
-    offsetInvTransX =   gridX * podDimX + \
-                        (gridX + 1) * podSpaceStacksX + \
-                        math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
-                        math.floor(gridX / 2) * forkLiftSpace
-    # X offsets for each stack consist of:
-    # - offset for forklift space in building
-    # - offset for number of pods left of current
-    # - offset for spacing between pods
-    offsetStackX =  forkLiftSpace + \
-                    gridX * podDimX + \
-                    gridX * podSpaceStacksX + \
-                    math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
-                    math.floor(gridX / 2) * forkLiftSpace
+    # X offsets for each pod consist of:
+    # - forklift spaces for even pods
+    # - invertertransformer space for odd pods
+    # - width for all pods
+    offsetX =   math.floor((gridX + 2) / 2) * forkLiftSpace + \
+                math.floor((gridX + 1) / 2) * podSpaceInvTransX + \
+                gridX * podDimX 
+    
     # Y offsets for each pod consist of:
     # - offset for bottom-most forklift space
     # - offset for number of pods below current
@@ -188,8 +179,8 @@ def addPod(config, gridX, gridY, alignment):
                 gridY * podDimY + \
                 gridY * podSpaceY
     
-    pod['geometry']['inverterTransformers'] = pod['geometry']['inverterTransformers'].translate(xoff=offsetInvTransX, yoff=offsetY)
-    pod['geometry']['stacks'] = pod['geometry']['stacks'].translate(xoff=offsetStackX, yoff=offsetY)
+    pod['geometry']['inverterTransformers'] = pod['geometry']['inverterTransformers'].translate(xoff=offsetX, yoff=offsetY)
+    pod['geometry']['stacks'] = pod['geometry']['stacks'].translate(xoff=offsetX, yoff=offsetY)
     return pod
 
 
