@@ -26,7 +26,7 @@ def makeMeasurements(config, geometries):
     stackSpaceX = config['fuel']['rack']['stack']['spacing_mm'][0]/1000
     stackSpaceZ = config['fuel']['rack']['stack']['spacing_mm'][2]/1000
     rackZ = countZ * stackZ + (countZ - 1) * stackSpaceZ
-    cols = len(geometries['fuelCellBuilding']['stacks']) / countX
+    cols = len(geometries['fuelCellBuilding']['stacks'])# / countX
 
     properties = []
     values = []
