@@ -1,24 +1,24 @@
 ,0
-Fuel cell building foundation and structure,3151669.92
+Fuel cell building foundation and structure,2897641.88
 Fuel cell building stack racks,284206.5
 Forklift H2 storage tank,0.0
 Forklift,55000.0
-Foundation for inverters and coolers,161342.21673655993
-Trenches,5238.277150495603
+Foundation for inverters and coolers,161256.53313765573
+Trenches,5009.754259135565
 Hydrogen pipe (very small),70079.08296254555
-Hydrogen pipe (small),35390.599206514235
+Hydrogen pipe (small),38578.49322173363
 Hydrogen pipe (medium),16104.807784284014
-Hydrogen pipe (large),38423.95696341144
+Hydrogen pipe (large),35595.199395552925
 Water pipe (medium),14629.491304284013
 Air pipe (small),25442.59357266785
 Air duct,12761.742779136002
-Coolant cold large,508664.7893101188
+Coolant cold large,465722.79136953043
 Coolant FCB medium,373306.1663081816
-Coolant FCB small,88600.91569731085
+Coolant FCB small,112771.3795913453
 Coolant FCB very small,148193.00796114578
-Coolant warm large,794057.0832671777
-Coolant radpad medium,608264.276713866
-Coolant radpad small,33151.02455424661
+Coolant warm large,474185.36244448775
+Coolant radpad medium,215364.7239906052
+Coolant radpad small,38615.14223305133
 Hydrogen shutoff valve flange,154905.5999999963
 Coolant FCB shutoff valve flange,618969.5999999965
 Hydrogen shutoff valve,235967.99999999953
@@ -30,25 +30,25 @@ Hydrogen FCB pressure relief valve,85075.19999999455
 Hydrogen medium reducing tee connectors,50275.19999998406
 Coolant FCB medium reducing tee connectors,1178085.1199999503
 Hydrogen large reducing tee connectors,3311.487999950709
-Coolant FCB large reducing tee connectors,85377.71519893278
+Coolant FCB large reducing tee connectors,371733.5068792262
 Coolant FCB thermocouple,107327.99999999831
 Hydrogen flow meter,1306.4319999835695
 FCB IR-UV camera,99951.9999999934
 Hydrogen sensors,15167.9999999934
 Ultrasonic gas leak detectors,120263.9999999934
-Coolant  radpadshutoff valve flange,18974.591999977412
-Coolant radpad medium reducing tee connectors,551377.6799999223
-Coolant radpad shutoff valve,7257.59999999136
-Coolant radpad large reducing tee connectors,85377.7151996951
+Coolant  radpadshutoff valve flange,11829.887999985918
+Coolant radpad medium reducing tee connectors,82011.71999996903
+Coolant radpad shutoff valve,4435.19999999472
+Coolant radpad large reducing tee connectors,1146299.242079779
 Coolant radpad thermocouple,4695.59999999832
-Security Fencing,52616.448921406634
+Security Fencing,50861.99312279798
 O & M Building,370000.0
 Site preparation,3100000.0
 Fuel cell building DC cabling (small),11791.2
 Fuel cell building DC cabling (medium),5546.88
-Fuel cell building AC cabling (small),5365.88
+Fuel cell building AC cabling (small),3909.08
 Fuel cell building AC cabling (medium),10838.519999999999
-Fuel cell building AC cabling (large),30167.249999999996
+Fuel cell building AC cabling (large),27944.399999999998
 FCB-substation bulk cabling,2540.3999999999996
 Fuel cell building DC conduit (small),30303.563519999996
 Fuel cell building DC conduit (medium),37985.63785200001
