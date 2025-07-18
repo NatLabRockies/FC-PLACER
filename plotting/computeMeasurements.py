@@ -89,8 +89,8 @@ def makeMeasurements(config, geometries):
     # connect each unit to warm and cool pipes 
     # using an average height as the warm pipe inlet and cold pipe outlet are in different locations w.r.t. the cooling unit
     # adding trench depth to include underground portion of pipe (0 if above ground)
-    smallPipeHeight = config['cooling']['pipe']['avg_small_pipe_above_ground_mm'] + config['cooling']['pipe']['trench_depth_mm']
-    values.append(len(geometries['coolingPad']['units']) * smallPipeHeight / 1000)
+    smallPipeHeight_mm = config['cooling']['pipe']['avg_small_pipe_above_ground_mm'] + config['cooling']['pipe']['trench_depth_mm']
+    values.append(len(geometries['coolingPad']['units']) * smallPipeHeight_mm / 1000)
 
     # One vertical pipe for each pair of fuel cell columns (one column = all stacks that are aligned vertically),
     # so three vertical pipes per pod, and each runs along the entire height of the rack
@@ -119,7 +119,7 @@ def makeMeasurements(config, geometries):
         "h2_supply_pipe_length_m": geometries['pipes']['h2']['large'].length.sum(), # should just be land boundary to FCB
         "fcb_smallpipe_length_onerun_m": rackZ,
         "fcb_medpipe_length_onerun_m": geometries['pipes']['mixed']['medium'].length[0],
-        "radpad_smallpipe_length_onerun_m": config['cooling']['unit']['spacing_mm'][0] / 1000 / 2,
+        "radpad_smallpipe_length_onerun_m": smallPipeHeight_mm/1000,
         "radpad_medpipe_length_onerun_m": geometries['pipes']['cold']['medium'].length[0],
         "radpad_interpad_fcb_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum(),
         "cold_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum(),
