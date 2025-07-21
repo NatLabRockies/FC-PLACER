@@ -83,11 +83,11 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
                                                      'Air pipe (small)',
                                                      'Water pipe (medium)',
                                                      'Air duct',
-                                                     'Coolant interpad-FCB large',
+                                                     'Coolant cold large',
                                                      'Coolant FCB medium',
                                                      'Coolant FCB small',
                                                      'Coolant FCB very small',
-                                                     'Coolant radpad-interpad-FCB large',
+                                                     'Coolant warm large',
                                                      'Coolant radpad medium',
                                                      'Coolant radpad small'],'Material Cost'].sum()
 

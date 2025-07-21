@@ -46,8 +46,8 @@ def compute_cable_sizing_and_costs(
         max_size = ampacity_table.index[-1]
         return max_size, math.ceil(current / ampacity_table[max_size])
 
-    def compute_conductor_cost(prices, gauge, count):
-        return count * prices.loc[gauge][1] 
+    def compute_conductor_cost(prices, gauge, material, count):
+        return conversions.m_to_ft(count * prices.loc[gauge,material + ' price']) 
 
     def select_conduit(conduit_data, prices, gauge, conductor_count):
         diameter = prices.loc[gauge][0]
@@ -92,16 +92,16 @@ def compute_cable_sizing_and_costs(
     current_dc_medium_cable_ADC = stacks_per_inverter*fuelcell_stack_power_kW*1000/voltage_system_DC
 
     dc_gauge_small, dc_count_small = select_cable_size(current_dc_small_cable_ADC, ampacity_lv)
-    dc_gauge_medium, dc_count_medium = select_cable_size(current_dc_medium_cable_ADC, ampacity_mv)
+    dc_gauge_medium, dc_count_medium = select_cable_size(current_dc_medium_cable_ADC, ampacity_mv) # Needs to be ampacity_lv
     ac_gauge_small, ac_count_small = select_cable_size(mvt_current_AAC, ampacity_mv)
     ac_gauge_medium, ac_count_medium = select_cable_size(current_ac_medium_cable_AAC, ampacity_mv)
     ac_gauge_large, ac_count_large = select_cable_size(current_ac_large_cable_AAC, ampacity_mv)
 
-    cost_conductor_DC_small_per_meter = compute_conductor_cost(prices_lv, dc_gauge_small, dc_count_small),
-    cost_conductor_DC_medium_per_meter = compute_conductor_cost(prices_lv, dc_gauge_medium, dc_count_medium)
-    cost_conductor_AC_small_per_meter = compute_conductor_cost(prices_mv, ac_gauge_small, ac_count_small)
-    cost_conductor_AC_medium_per_meter = compute_conductor_cost(prices_mv, ac_gauge_medium, ac_count_medium)
-    cost_conductor_AC_large_per_meter = compute_conductor_cost(prices_mv, ac_gauge_large, ac_count_large)
+    cost_conductor_DC_small_per_meter = compute_conductor_cost(prices_lv, dc_gauge_small, material_lv, dc_count_small)
+    cost_conductor_DC_medium_per_meter = compute_conductor_cost(prices_lv, dc_gauge_medium, material_lv, dc_count_medium)
+    cost_conductor_AC_small_per_meter = compute_conductor_cost(prices_mv, ac_gauge_small, material_mv, ac_count_small)
+    cost_conductor_AC_medium_per_meter = compute_conductor_cost(prices_mv, ac_gauge_medium, material_mv, ac_count_medium)
+    cost_conductor_AC_large_per_meter = compute_conductor_cost(prices_mv, ac_gauge_large,material_mv, ac_count_large)
 
 
     cable_gauge = {
