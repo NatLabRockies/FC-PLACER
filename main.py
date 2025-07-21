@@ -174,14 +174,14 @@ class PEM_FC_Cost_Analysis:
 
             df_bare_cost_sum.to_csv('Results/testing/df_bare_cost_sum.csv')
             # EPC + Misc
-            epc_cost, epc_kw = ic.calculate_total_EPC_cost(self.df_EPC_perc, df_bare_cost_sum, self.system_rating_kw_ac)
+            df_epc_cost, epc_kw = ic.calculate_total_EPC_cost(self.df_EPC_perc, df_bare_cost_sum, self.system_rating_kw_ac)
             df_final.loc['EPC Costs', state] = epc_kw
 
             land_cost = ic.calculate_land_acq_cost(self.df_inputs, self.df_plant_measurements, self.system_rating_kw_ac)
             permit_cost = ic.calculate_permitting_cost(state, self.df_state, self.df_inputs, self.system_rating_kw_ac, inflation)
             trans_cost, other_eng = ic.calculate_transmission_interconnection_cost()
 
-            _, contingency = ic.calculate_total_contingency_cost(self.df_contingency_perc, df_bare_cost_sum, epc_cost, self.system_rating_kw_ac)
+            df_contingency_cost, contingency = ic.calculate_total_contingency_cost(self.df_contingency_perc, df_bare_cost_sum, df_epc_cost, self.system_rating_kw_ac)
             sales_tax_cost = ic.calculate_sales_tax_cost(df_bare_cost, other_eng, land_cost, self.system_rating_kw_ac,sales_tax)
             # Assign costs to df_final
             df_final.loc['Land Acquisition', state] = land_cost
@@ -202,19 +202,6 @@ class PEM_FC_Cost_Analysis:
             df_miscellaneous_costs.loc['Total',state]=df_miscellaneous_costs[state].sum()
 
             _,_,df_allcosts_aggregated = ic.cost_table_aggregation(self.system_rating_kw_ac,df_equipment_costs_total,df_struct,df_elec,df_miscellaneous_costs,df_final)
-            _, df_total_installed_cost, df_bare_cost, _ = ic.get_oh_p_cost(self.df_inputs, df_install, self.df_utility, self.df_state, state, inflation, hist_cost_index, self.system_rating_kw_ac, poi, self.df_labor_weight, df_wage, self.df_epc, self.df_trans)
-
-
-            df_total_installed_cost_forreport = df_total_installed_cost[['Labor Cost Incl OH&P','Material Cost Incl OH&P','Equipment Cost Incl OH&P','Total Cost Incl OH&P']]
-            df_total_installed_cost_forreport['Total Cost Incl OH&P ($/kW)']=df_total_installed_cost_forreport['Total Cost Incl OH&P']/self.cooling_unit_rating_kw_dc
-            df_total_installed_cost_forreport = df_total_installed_cost_forreport.rename_axis('Installation Costs')
-            total_installation_cost = pd.DataFrame(index=['Total Installation Cost'])
-            total_installation_cost[state] = df_total_installed_cost_forreport['Total Cost Incl OH&P'].sum()
-
-            # Calculate plant total overnight cost
-            plant_total_overnight_cost= pd.DataFrame(index = ['Plant Total Overnight Cost ($)'])
-            plant_total_overnight_cost[state]=df_equipment_costs_total.loc['Total',state] + total_installation_cost.loc['Total Installation Cost',state] + df_miscellaneous_costs.loc['Total',state]
-
 
             # Output file name
             results_file_name = f'Results/testing/cost_table_results_{self.deployment_scenario}deployment_{self.project_year}.xlsx'
@@ -233,7 +220,8 @@ class PEM_FC_Cost_Analysis:
             # === Sheet 2: Costs Details===
             worksheet = workbook.add_worksheet('Costs Broken Out')
             writer.sheets['Costs Broken Out'] = worksheet
-            df_allcosts_aggregated.to_excel(writer,sheet_name = 'Costs Broken Out',startrow=startrow,startcol=0,index=True)
+            df_allcosts_aggregated = df_allcosts_aggregated[['Total Cost ($)','Total Cost ($/kW)']]
+            df_allcosts_aggregated.to_excel(writer,sheet_name = 'Costs Broken Out',startrow=1,startcol=0,index=True)
 
             # === Sheet 3: Detailed Cost Results ===
             worksheet = workbook.add_worksheet('Detailed Cost Results')
@@ -245,23 +233,21 @@ class PEM_FC_Cost_Analysis:
             worksheet.write_string(startrow, 0, 'Equipment costs', header_format)
             startrow += 1
             df_equipment_costs_total.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
-            startrow += 'Total'.shape[0] + 2
+            startrow += df_equipment_costs_total.shape[0] + 2
 
             # Write Installation Costs
-            worksheet.write_string(startrow, 0, 'Installation costs', header_format)
+            worksheet.write_string(startrow, 0, 'Total Install Cost', header_format)
             startrow += 1
-            df_total_installed_cost_forreport.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
-            startrow += df_total_installed_cost_forreport.shape[0] + 2
+            total_install_cost = pd.concat([df_bare_cost,df_epc_cost,df_contingency_cost],axis=1)
+            total_install_cost.columns = ['Material Cost','Labor Cost','Equipment Cost','EPC Cost','Contingency Cost']
+            total_install_cost.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
+            startrow += df_bare_cost.shape[0] + 2
 
             # Write Miscellaneous Costs
             worksheet.write_string(startrow, 0, 'Miscellaneous costs', header_format)
             startrow += 1
             df_miscellaneous_costs.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
             startrow += df_miscellaneous_costs.shape[0] + 2
-
-            # Write Plant Total Overnight Cost
-            plant_total_overnight_cost.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
-
 
             # === Sheet 4: Plant design details ===
             worksheet = workbook.add_worksheet('Plant design details')

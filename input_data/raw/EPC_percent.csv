@@ -1,23 +1,4 @@
 ,EPC_perc
-Fuel cell building DC cabling (small),0.2
-Fuel cell building DC cabling (medium),0.2
-Fuel cell building AC cabling (small),0.2
-Fuel cell building AC cabling (medium),0.2
-Fuel cell building AC cabling (large),0.2
-FCB-substation bulk cabling,0.2
-Fuel cell building DC conduit (small),0.2
-Fuel cell building DC conduit (medium),0.2
-Fuel cell building DC grounding (small),0.2
-Fuel cell building DC grounding (medium),0.2
-Fuel cell building DC grounding conduit (small),0.2
-Fuel cell building DC grounding conduit (medium),0.2
-Junction/Combiner Boxes,0.2
-Inverter House,0.2
-On-site Transmission,0.2
-PV Combining Switchgear (PVCS),0.2
-On-site transformer & Substation,0.2
-Instrumentation and Control,0.2
-FCB-substation bulk cabling,0.2
 Fuel cell building foundation and structure,0.2
 Fuel cell building stack racks,0.2
 Forklift H2 storage tank,0.2
@@ -31,11 +12,11 @@ Hydrogen pipe (large),0.2
 Water pipe (medium),0.2
 Air pipe (small),0.2
 Air duct,0.2
-Coolant interpad-FCB large,0.2
+Coolant cold large,0.2
 Coolant FCB medium,0.2
 Coolant FCB small,0.2
 Coolant FCB very small,0.2
-Coolant radpad-interpad-FCB large,0.2
+Coolant warm large,0.2
 Coolant radpad medium,0.2
 Coolant radpad small,0.2
 Hydrogen shutoff valve flange,0.2
@@ -63,6 +44,24 @@ Coolant radpad thermocouple,0.2
 Security Fencing,0.2
 O & M Building,0.2
 Site preparation,0.2
+Fuel cell building DC cabling (small),0.2
+Fuel cell building DC cabling (medium),0.2
+Fuel cell building AC cabling (small),0.2
+Fuel cell building AC cabling (medium),0.2
+Fuel cell building AC cabling (large),0.2
+FCB-substation bulk cabling,0.2
+Fuel cell building DC conduit (small),0.2
+Fuel cell building DC conduit (medium),0.2
+Fuel cell building DC grounding (small),0.2
+Fuel cell building DC grounding (medium),0.2
+Fuel cell building DC grounding conduit (small),0.2
+Fuel cell building DC grounding conduit (medium),0.2
+Junction/Combiner Boxes,0.2
+Inverter House,0.2
+On-site Transmission,0.2
+PV Combining Switchgear (PVCS),0.2
+On-site transformer & Substation,0.2
+Instrumentation and Control,0.2
 Fuel cell stack,0.2
 Inverter/MVT,0.2
 Cooling,0.2
