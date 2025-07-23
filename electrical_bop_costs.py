@@ -140,48 +140,15 @@ def compute_cable_sizing_and_costs(
 
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
+def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
 
-def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements, plant_layout_params):
-
-    size_factor = 1
-    
-    df_cond_wire,df_cable_design = calculate_conduit_wiring_costs(df_plant_measurements,plant_layout_params,equipment_ratings, df_utility, hist_cost_index, df_state, state,paths)
-    df_ground,df_ground_cable_design = calculate_grounding_cable_costs(paths, df_plant_measurements,plant_layout_params,equipment_ratings, df_utility, hist_cost_index, df_state, state)
-    df_junc = calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index, size_factor)
-    df_inv_house = calculate_inverter_house_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index)
-    df_onsite_trans = calculate_onsite_transmission_costs(df_inv_house, df_utility, df_state, state, hist_cost_index)
-    df_pvcs = calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
-    df_onsite_subs = calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
-    df_instr_control = calculate_instrumentation_and_control_cost(project_size)
-    
-    df_list = [
-            df_cond_wire,
-            df_ground,
-            df_junc,
-            df_inv_house,
-            df_onsite_trans,
-            df_pvcs,
-            df_onsite_subs,
-            df_instr_control
-              ]
-    
-    df_electrical_bos = pd.concat(df_list, sort=False) 
-    df_electrical_bos['Material Cost'] = df_electrical_bos['Material Cost Per Unit']*df_electrical_bos['Job Quantity']
-    df_electrical_bos['Equipment Cost'] = df_electrical_bos['Equipment Cost Per Unit']*df_electrical_bos['Job Quantity']
-    electrical_bos = df_electrical_bos['Material Cost'].sum()/(project_size)
-    
-    
-    return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
-
-
-def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
     # Cable ampacity
-    cable_info_dir = 'input_data/'
+    cable_info_dir = 'input_data/raw/'
 
-    cable_ampacities_lv = pd.read_csv(paths['low_voltage'],index_col = None,header = 0)
+    cable_ampacities_lv = pd.read_csv(cable_info_dir+'nec70_ampacities_lowvoltage.csv',index_col = None,header = 0)
     cable_ampacities_lv = cable_ampacities_lv.set_index('Size AWG or kcmil')
 
-    cable_ampacities_mv = pd.read_csv(paths['medium_voltage'],index_col = None,header = 0)
+    cable_ampacities_mv = pd.read_csv(cable_info_dir+'nec70_ampacities_medvoltage_limited.csv',index_col = None,header = 0)
     cable_ampacities_mv = cable_ampacities_mv.set_index('Size AWG or kcmil')
 
     material_LV = 'Aluminum'
@@ -195,7 +162,7 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
 
     # Aluminum https://www.wireandcableyourway.com/solar-pv-wire
     # Copper https://www.wireandcableyourway.com/solar-photovoltaic-pv-wire
-    cable_costs_lowvoltage = pd.read_csv(paths['low_voltage_prices'],index_col = None,header = 0)
+    cable_costs_lowvoltage = pd.read_csv(cable_info_dir + 'wacyw_prices_lowvoltage_solarPVwire.csv',index_col = None,header = 0)
     cable_costs_lowvoltage = cable_costs_lowvoltage.set_index('Size AWG or kcmil')
     cable_costs_lowvoltage = cable_costs_lowvoltage[[material_LV+' OD [in]',material_LV+' price']]
     cable_costs_lowvoltage = cable_costs_lowvoltage.dropna()
@@ -204,7 +171,7 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
 
 
     # https://www.wireandcableyourway.com/type-mv-105-epr-pvc-power-cable-shielded-25-35kv-sold-by-the-foot
-    cable_costs_medvoltage = pd.read_csv(paths['medium_voltage_prices'],index_col = None,header=0)
+    cable_costs_medvoltage = pd.read_csv(cable_info_dir+'wacyw_prices_medvoltage_interpolated.csv',index_col = None,header=0)
     cable_costs_medvoltage = cable_costs_medvoltage.set_index('Size AWG or kcmil')
     cable_costs_medvoltage = cable_costs_medvoltage[[material_MV+' OD [in]',material_MV+' price']]
     cable_costs_medvoltage = cable_costs_medvoltage.dropna()
@@ -223,20 +190,21 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
     inverter_max_current_ADC = 3700
     mvt_VAC = 34500
 
+    fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
     num_stacks_in_series = np.floor(inverter_stack_VDC_max/fuelcell_stack_VDC_max)
     voltage_system_DC = num_stacks_in_series*fuelcell_stack_VDC_min
 
     inverter_DC_input_power_MVA = inverter_AC_output_power_MVA/efficiency_inverter_mvt_system
-    inverter_current_ADC= min(inverter_DC_input_power_MVA*1000000/voltage_system_DC,inverter_max_current_ADC)
+    inverter_current_ADC= min(inverter_DC_input_power_MVA*1e6/voltage_system_DC,inverter_max_current_ADC)
 
     mvt_current_AAC = inverter_current_ADC*voltage_system_DC*efficiency_inverter_mvt_system/mvt_VAC # Need to check this against max AC current specs for mvt product pages
-
-    max_num_stacks_per_inverter = math.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
-    # stacks_per_inverter = config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2]
+    current_ac_medium_cable_AAC = 2 * plant_layout_params['fuelCellBuilding']['podGrid'][1] * mvt_current_AAC
+    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['podGrid'][0] / 2) * current_ac_medium_cable_AAC
+    max_num_stacks_per_inverter = np.floor(inverter_DC_input_power_MVA*1000/(fuelcell_stack_power_kW))
     stacks_per_inverter = plant_layout_params['fuelCellBuilding']['nStacks']/len(plant_layout_params['fuelCellBuilding']['invTrans'])
-
     if stacks_per_inverter > max_num_stacks_per_inverter:
         print('WARNING: Number of stacks per inverter exceeds limit')
+
 
     # Calculate current per small and medium DC cables
     current_dc_small_cable_ADC = num_stacks_in_series*fuelcell_stack_power_kW*1000/voltage_system_DC
@@ -266,7 +234,6 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
 
     else:
         min_cable_gauge_medium = max_gauge_price_lowvoltage
-        # BUG here:
         num_conductors_dc_medium = math.ceil(current_dc_medium_cable_ADC/ampacity_amps_lv.loc[min_cable_gauge_medium])
 
     # Cable gauge for reporting out
@@ -280,6 +247,7 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
 
     diameter_conductor_DC_small_in = cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' OD [in]']
     diameter_conductor_DC_medium_in = cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV+ ' OD [in]']
+
 
     cost_allconductors_DC_small_per_meter = num_conductors_dc_small*cost_conductor_DC_small_per_meter
     cost_allconductors_DC_medium_per_meter = num_conductors_dc_medium*cost_conductor_DC_medium_per_meter
@@ -304,7 +272,7 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
     number_of_cables['DC Small'] = num_conductors_dc_small
     number_of_cables['DC Medium'] = num_conductors_dc_medium
 
-    conduit_sizes_prices = pd.read_csv(paths['grainger_conduit_sizes_prices'],index_col = None,header = 0)
+    conduit_sizes_prices = pd.read_csv(cable_info_dir+'grainger_conduit_sizes_prices.csv',index_col = None,header = 0)
     conduit_sizes_prices = conduit_sizes_prices.set_index('Trade Size')
     for trade_size in conduit_sizes_prices.index.tolist():
         if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_small_min_in:
@@ -343,8 +311,8 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
     cost_conduit_per_m['DC Medium'] = conduit_medium_cost_per_m
 
     # Calculate medium and large AC cable current
-    current_ac_medium_cable_AAC = 2*plant_layout_params['fuelCellBuilding']['podGrid'][1] * mvt_current_AAC
-    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['podGrid'][0]/2)*current_ac_medium_cable_AAC
+    current_ac_medium_cable_AAC = 2 * plant_layout_params['fuelCellBuilding']['podGrid'][1] * mvt_current_AAC
+    current_ac_large_cable_AAC = math.ceil(plant_layout_params['fuelCellBuilding']['podGrid'][0] / 2) * current_ac_medium_cable_AAC
 
     # Find AC cable size that can support required current
     if mvt_current_AAC < ampacity_max_gauge_price_medvoltage:
@@ -398,11 +366,44 @@ def cable_size_cost_analysis(paths,equipment_ratings, plant_layout_params):
     cost_conductors_per_m['AC Medium'] = cost_allconductors_AC_medium_per_meter
     cost_conductors_per_m['AC Large'] = cost_allconductors_AC_large_per_meter
 
+
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
+
+def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equipment_ratings, df_inputs, project_size, df_plant_measurements, plant_layout_params):
+
+    size_factor = 1
+    
+    df_cond_wire,df_cable_design = calculate_conduit_wiring_costs(df_plant_measurements,plant_layout_params,equipment_ratings, df_utility, hist_cost_index, df_state, state,paths)
+    df_ground,df_ground_cable_design = calculate_grounding_cable_costs(paths, df_plant_measurements,plant_layout_params,equipment_ratings, df_utility, hist_cost_index, df_state, state)
+    df_junc = calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index, size_factor)
+    df_inv_house = calculate_inverter_house_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index)
+    df_onsite_trans = calculate_onsite_transmission_costs(df_inv_house, df_utility, df_state, state, hist_cost_index)
+    df_pvcs = calculate_pv_combining_switchgear_costs(df_inputs, df_utility, df_state, state, hist_cost_index) # Do we need this for fuel cell systems?
+    df_onsite_subs = calculate_onsite_transformer_substation_costs(df_inputs, df_utility, df_state, state, hist_cost_index, project_size)
+    df_instr_control = calculate_instrumentation_and_control_cost(project_size)
+    
+    df_list = [
+            df_cond_wire,
+            df_ground,
+            df_junc,
+            df_inv_house,
+            df_onsite_trans,
+            df_pvcs,
+            df_onsite_subs,
+            df_instr_control
+              ]
+    
+    df_electrical_bos = pd.concat(df_list, sort=False) 
+    df_electrical_bos['Material Cost'] = df_electrical_bos['Material Cost Per Unit']*df_electrical_bos['Job Quantity']
+    df_electrical_bos['Equipment Cost'] = df_electrical_bos['Equipment Cost Per Unit']*df_electrical_bos['Job Quantity']
+    electrical_bos = df_electrical_bos['Material Cost'].sum()/(project_size)
+    
+    
+    return electrical_bos, df_electrical_bos,df_cable_design,df_ground_cable_design
 
 def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state,paths):
         
-    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = compute_cable_sizing_and_costs(paths,equipment_ratings,plant_layout_params)
+    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = cable_size_cost_analysis(equipment_ratings,plant_layout_params)
 
     cabling_lengths = {}
     cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
@@ -482,7 +483,7 @@ def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, e
 def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state):
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
-    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params)
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis(equipment_ratings,plant_layout_params)
     ground_cabling_lengths = {}
     ground_cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
     ground_cabling_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0]

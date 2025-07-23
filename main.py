@@ -232,22 +232,44 @@ class PEM_FC_Cost_Analysis:
             # Write Equipment Costs
             worksheet.write_string(startrow, 0, 'Equipment costs', header_format)
             startrow += 1
+            df_equipment_costs_total.loc['Total'] = df_equipment_costs_total.sum()
             df_equipment_costs_total.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
+
             startrow += df_equipment_costs_total.shape[0] + 2
 
             # Write Installation Costs
             worksheet.write_string(startrow, 0, 'Total Install Cost', header_format)
             startrow += 1
-            total_install_cost = pd.concat([df_bare_cost,df_epc_cost,df_contingency_cost],axis=1)
-            total_install_cost.columns = ['Material Cost','Labor Cost','Equipment Cost','EPC Cost','Contingency Cost']
-            total_install_cost.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
-            startrow += df_bare_cost.shape[0] + 2
+            df_bare_cost.fillna(0,inplace=True)
+            df_bare_cost['Total Bare Cost'] = df_bare_cost['Material Cost'] + df_bare_cost['Labor Cost']+ df_bare_cost['Equipment Cost']
+            df_bare_cost['Bare Cost ($/kW)'] = df_bare_cost['Total Bare Cost']/self.system_rating_kw_ac
+            df_bare_cost_epc_cont= pd.concat([df_bare_cost,df_epc_cost,df_contingency_cost],axis=1)
+            df_bare_cost_epc_cont.columns = ['Material Cost','Labor Cost','Equipment Cost','Total Bare Cost', 'Bare Cost ($/kW)','EPC Cost','Contingency Cost']
+
+            df_bare_cost_epc_cont.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
+            startrow += df_bare_cost_epc_cont.shape[0] + 2
 
             # Write Miscellaneous Costs
             worksheet.write_string(startrow, 0, 'Miscellaneous costs', header_format)
             startrow += 1
             df_miscellaneous_costs.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
             startrow += df_miscellaneous_costs.shape[0] + 2
+
+            # Write Total Installed Cost
+            misc_costs_clean = df_miscellaneous_costs.drop(index = 'Total', errors='ignore')
+            bare_cost_clean = df_bare_cost.drop(columns=['Total Bare Cost','Bare Cost ($/kW)'], errors='ignore')
+
+            # Compute total installed cost
+            total_install_cost = misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum()
+
+            # Write label
+            worksheet.write_string(startrow, 0, 'Total Install Cost', header_format)
+            startrow += 2  # Move down two rows
+
+            # Write the miscellaneous costs to Excel
+            df_total = pd.DataFrame({0: [total_install_cost]}, index=['Total Install Cost'])
+            df_total.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
+            startrow += pd.DataFrame(df_total).shape[0] + 2
 
             # === Sheet 4: Plant design details ===
             worksheet = workbook.add_worksheet('Plant design details')
