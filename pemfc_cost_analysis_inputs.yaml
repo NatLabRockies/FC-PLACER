@@ -43,7 +43,8 @@ paths:
   pipe_params: "input_data/system_geometry/pipes.json"
 
   # Output
-  output_directory: "Results/testing"
+  output_directory_excel: "Results/Excel sheets"
+  output_directory_csv: "Results/Results for plotting"
 
   # Labor Hours and Cost Categories
   pipe_labor_hours: "input_data/raw/labor_hours/labor_hours.csv"

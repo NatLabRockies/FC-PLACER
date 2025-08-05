@@ -21,11 +21,11 @@ import indirect_costs as ic
 
 
 class PEM_FC_Cost_Analysis:
-    def __init__(self, yaml_path, timeframe, project_year, deployment_scenario):
+    def __init__(self, yaml_path, timeframe, project_year, cost_scenario):
         self.yaml_path = yaml_path
         self.timeframe = timeframe
         self.project_year = project_year
-        self.deployment_scenario = deployment_scenario
+        self.cost_scenario = cost_scenario
 
     def load_inputs(self):
         #Load the YAML file
@@ -108,13 +108,15 @@ class PEM_FC_Cost_Analysis:
             ]
         )
 
-        self.pemfc_cost_USDpkW = self.df_pemfc_costs.loc[self.project_year,'Future PEMFC cost ' + self.deployment_scenario + ' deployment & LR ($/kW)']
-        self.inverter_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Future inverter cost ' + self.deployment_scenario + ' deployment & LR ($/kW)']
-        self.transformer_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Future transformer cost ' + self.deployment_scenario + ' deployment & LR ($/kW)']
+        self.pemfc_cost_USDpkW = self.df_pemfc_costs.loc[self.project_year,'PEMFC ' + self.cost_scenario + ' ($/kW)']
+        self.inverter_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Inverter ' + self.cost_scenario + ' ($/kW)']
+        self.transformer_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Transformer ' + self.cost_scenario + ' ($/kW)']
 
         self.df_equipment_costs.loc['Fuel cell stack','Cost ($/kWnet)']=self.pemfc_cost_USDpkW
         self.df_equipment_costs.loc['Inverter/MVT','Cost ($/kWnet)']=self.inverter_cost_USDpkW + self.transformer_cost_USDpkW
         self.df_equipment_costs.loc['Cooling','Cost ($/kWnet)'] = self.n_cooling_units*self.cooling_unit_cost/self.fuelcell_system_inverter_rating_kw_dc
+
+        []
 
     def cost_model(self):
         self.df_cpi, self.df_spi, self.labor_install_data = lcf.get_national_datasets(paths=self.paths)
@@ -191,6 +193,11 @@ class PEM_FC_Cost_Analysis:
             df_final.loc['Sale Tax (if any)', state] = sales_tax_cost
             df_final.loc['Total System Cost', state] = df_final.loc[:, state].sum()
 
+            # Write out final table for plotting
+            #df_final.to_csv('results/Results for plotting/costs_per_kw_'+cost_scenario + 'deployment_'+str(project_year)+'.csv', index=True)
+            df_final.to_csv(self.paths['output_directory_csv'] + '/costs_per_kw_'+self.cost_scenario + 'cost_'+str(self.project_year)+'.csv', index=True)
+            
+
             # Create a table with miscellaneous costs
             df_miscellaneous_costs = pd.DataFrame(columns = [state])
             df_miscellaneous_costs.loc['Land Aquisition',state]=df_final.loc['Land Acquisition',state]*self.system_rating_kw_ac
@@ -204,7 +211,8 @@ class PEM_FC_Cost_Analysis:
             _,_,df_allcosts_aggregated = ic.cost_table_aggregation(self.system_rating_kw_ac,df_equipment_costs_total,df_struct,df_elec,df_miscellaneous_costs,df_final)
 
             # Output file name
-            results_file_name = f'Results/testing/cost_table_results_{self.deployment_scenario}deployment_{self.project_year}.xlsx'
+            #results_file_name = f'Results/testing/cost_table_results_{self.deployment_scenario}deployment_{self.project_year}.xlsx'
+            results_file_name = self.paths['output_directory_excel'] + '/cost_table_results_' + self.cost_scenario+ 'cost_' + str(self.project_year) + '.xlsx'
 
             # Create Excel writer
             writer = pd.ExcelWriter(results_file_name, engine='xlsxwriter')

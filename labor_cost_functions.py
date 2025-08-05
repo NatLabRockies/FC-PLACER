@@ -158,7 +158,7 @@ def calculate_om_building_costs(project_size):
     return df_om_build
 
 def calculate_site_prep_NETL_cost(project_size):
-    cost_site_prep_per_kW = 31 # Same as NGCC+CCS from NETL https://www.netl.doe.gov/projects/files/CostandPerformanceProjectionsforCoalandNaturalGasFiredPowerPlants_053123.pdf
+    cost_site_prep_per_kW = 61 # Same as NGCC+CCS from NETL https://www.netl.doe.gov/projects/files/CostandPerformanceProjectionsforCoalandNaturalGasFiredPowerPlants_053123.pdf
     cost_site_prep_total = cost_site_prep_per_kW*project_size
     df_site_prep = create_cost_entry_df('Site preparation',1,0,cost_site_prep_total,0)
 

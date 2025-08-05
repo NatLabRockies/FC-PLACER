@@ -16,8 +16,8 @@ Coolant cold large,465722.79136953043
 Coolant FCB medium,373306.1663081816
 Coolant FCB small,112771.3795913453
 Coolant FCB very small,148193.00796114578
-Coolant warm large,474185.36244448775
-Coolant radpad medium,215364.7239906052
+Coolant warm large,465722.79136953043
+Coolant radpad medium,217921.5159906052
 Coolant radpad small,38615.14223305133
 Hydrogen shutoff valve flange,154905.5999999963
 Coolant FCB shutoff valve flange,618969.5999999965
@@ -36,14 +36,14 @@ Hydrogen flow meter,1306.4319999835695
 FCB IR-UV camera,99951.9999999934
 Hydrogen sensors,15167.9999999934
 Ultrasonic gas leak detectors,120263.9999999934
-Coolant  radpadshutoff valve flange,11829.887999985918
+Coolant  radpadshutoff valve flange,11829.887999992961
 Coolant radpad medium reducing tee connectors,82011.71999996903
 Coolant radpad shutoff valve,4435.19999999472
 Coolant radpad large reducing tee connectors,1146299.242079779
 Coolant radpad thermocouple,4695.59999999832
 Security Fencing,50861.99312279798
 O & M Building,370000.0
-Site preparation,3100000.0
+Site preparation,6100000.0
 Fuel cell building DC cabling (small),18416.9489664
 Fuel cell building DC cabling (medium),19138.7868552
 Fuel cell building AC cabling (small),8826.092063600001
@@ -62,6 +62,6 @@ On-site Transmission,10296.0
 PV Combining Switchgear (PVCS),11481.03457106274
 On-site transformer & Substation,4251280.0
 Instrumentation and Control,2030000.0
-Fuel cell stack,36649500.0
-Inverter/MVT,12139920.0
+Fuel cell stack,15789250.000000002
+Inverter/MVT,11330280.0
 Cooling,7770000.0

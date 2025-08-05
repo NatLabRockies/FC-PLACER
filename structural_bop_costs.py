@@ -151,7 +151,7 @@ def calculate_piping_cost(df_utility, paths, config, df_plant_measurements, plan
     # coolant_pipe_lengths['Coolant FCB very small'] = 2*small_pipe_length_m*plant_layout_params['fuelCellBuilding']['podGrid'][0]*plant_layout_params['fuelCellBuilding']['podGrid'][1]*config['fuel']['podrack']['grid_per_pod'][0]*config['fuel']['podrack']['grid_per_pod'][1]*config['fuel']['podrack']['grid_per_pod'][2] # x 2 to account for both hot and cold
     coolant_pipe_lengths['Coolant FCB very small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='FCB very small coolant pipe total length (m)','Value'].values.tolist()[0] # new property in measurements file
     # coolant_pipe_lengths['Coolant warm large'] = coolant_pipe_lengths['Coolant radpad-interpad-FCB large'] # TODO: not sure what this is? same length
-    coolant_pipe_lengths['Coolant warm large'] = pipe_params['warm_largepipe_length_onerun_m']
+    coolant_pipe_lengths['Coolant warm large'] = pipe_params['cold_largepipe_length_onerun_m'] # Switching until we update the geometry files to move warm pipe to the bottom next to cold pipe
     coolant_pipe_lengths['Coolant radpad medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad medium pipe total length (m)','Value'].values.tolist()[0]
     coolant_pipe_lengths['Coolant radpad small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad small pipe total length (m)','Value'].values.tolist()[0]
 
