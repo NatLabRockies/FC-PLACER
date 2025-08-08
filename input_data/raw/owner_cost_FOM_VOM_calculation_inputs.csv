@@ -1,0 +1,22 @@
+﻿Category,Amount,Unit
+6 Months All Labor,401235.7577,$
+1 Month Maintenance Materials,402586.2146,$
+1 Month Non-Fuel Consumables,13354.51849,$
+1 Month Waste Disposal,100.0338464,$
+pre-production_percent,0.02,
+H2_cost,20,$/MMBTU
+pre-production_fuel_cost_percent,0.25,
+Fuel_cell_capacity,100000,kW
+60-day supply of consumables at 100% CF,26659.02,$
+spare_parts_percent,0.005,
+other_owner_cost_percent,0.15,
+financing_cost_percent,0.027,
+Annual Operating Labor,548232.9941,$
+Maintenance Labor,93781.73095,$
+Administrative & Support Labor,160503.7063,$
+Property Taxes and Insurance_percent,0.02,
+Maintenance Material,531429.81,$
+Consumables,17599.95,$
+Waste Disposal,111.04,$
+fc_efficiency_HHV,0.378,
+H2_HHV,39.4,kWh/kg

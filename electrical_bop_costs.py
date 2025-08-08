@@ -140,15 +140,15 @@ def compute_cable_sizing_and_costs(
 
     return cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m
 
-def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
+def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
 
     # Cable ampacity
-    cable_info_dir = 'input_data/raw/'
 
-    cable_ampacities_lv = pd.read_csv(cable_info_dir+'nec70_ampacities_lowvoltage.csv',index_col = None,header = 0)
+
+    cable_ampacities_lv = pd.read_csv(paths['low_voltage'],index_col = None,header = 0)
     cable_ampacities_lv = cable_ampacities_lv.set_index('Size AWG or kcmil')
 
-    cable_ampacities_mv = pd.read_csv(cable_info_dir+'nec70_ampacities_medvoltage_limited.csv',index_col = None,header = 0)
+    cable_ampacities_mv = pd.read_csv(paths['medium_voltage'],index_col = None,header = 0)
     cable_ampacities_mv = cable_ampacities_mv.set_index('Size AWG or kcmil')
 
     material_LV = 'Aluminum'
@@ -162,7 +162,7 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
 
     # Aluminum https://www.wireandcableyourway.com/solar-pv-wire
     # Copper https://www.wireandcableyourway.com/solar-photovoltaic-pv-wire
-    cable_costs_lowvoltage = pd.read_csv(cable_info_dir + 'wacyw_prices_lowvoltage_solarPVwire.csv',index_col = None,header = 0)
+    cable_costs_lowvoltage = pd.read_csv(paths['low_voltage_prices'],index_col = None,header = 0)
     cable_costs_lowvoltage = cable_costs_lowvoltage.set_index('Size AWG or kcmil')
     cable_costs_lowvoltage = cable_costs_lowvoltage[[material_LV+' OD [in]',material_LV+' price']]
     cable_costs_lowvoltage = cable_costs_lowvoltage.dropna()
@@ -171,7 +171,7 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
 
 
     # https://www.wireandcableyourway.com/type-mv-105-epr-pvc-power-cable-shielded-25-35kv-sold-by-the-foot
-    cable_costs_medvoltage = pd.read_csv(cable_info_dir+'wacyw_prices_medvoltage_interpolated.csv',index_col = None,header=0)
+    cable_costs_medvoltage = pd.read_csv(paths['medium_voltage_prices'],index_col = None,header=0)
     cable_costs_medvoltage = cable_costs_medvoltage.set_index('Size AWG or kcmil')
     cable_costs_medvoltage = cable_costs_medvoltage[[material_MV+' OD [in]',material_MV+' price']]
     cable_costs_medvoltage = cable_costs_medvoltage.dropna()
@@ -272,7 +272,7 @@ def cable_size_cost_analysis(equipment_ratings,plant_layout_params):
     number_of_cables['DC Small'] = num_conductors_dc_small
     number_of_cables['DC Medium'] = num_conductors_dc_medium
 
-    conduit_sizes_prices = pd.read_csv(cable_info_dir+'grainger_conduit_sizes_prices.csv',index_col = None,header = 0)
+    conduit_sizes_prices = pd.read_csv(paths['grainger_conduit_sizes_prices'],index_col = None,header = 0)
     conduit_sizes_prices = conduit_sizes_prices.set_index('Trade Size')
     for trade_size in conduit_sizes_prices.index.tolist():
         if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_small_min_in:
@@ -403,7 +403,7 @@ def get_electrical_bos(paths,df_utility, hist_cost_index, df_state, state, equip
 
 def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state,paths):
         
-    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = cable_size_cost_analysis(equipment_ratings,plant_layout_params)
+    cable_gauge,number_of_cables,conduit_trade_size,number_of_conduit,cost_conductors_per_m,cost_conduit_per_m = cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params)
 
     cabling_lengths = {}
     cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
@@ -483,7 +483,7 @@ def calculate_conduit_wiring_costs(df_plant_measurements, plant_layout_params, e
 def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_params, equipment_ratings,df_utility, hist_cost_index, df_state, state):
 
     # Use same code as cable size cost analysis primarily to get ground cable gauge; lengths are slightly different
-    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis(equipment_ratings,plant_layout_params)
+    ground_cable_gauge,ground_number_of_cables,ground_conduit_trade_size,ground_number_of_conduit,ground_cost_conductors_per_m,ground_cost_conduit_per_m = cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params)
     ground_cabling_lengths = {}
     ground_cabling_lengths['DC Small'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (small) total length (m)','Value'].values.tolist()[0]
     ground_cabling_lengths['DC Medium'] = df_plant_measurements.loc[df_plant_measurements['Property']=='DC cable (medium) total length (m)','Value'].values.tolist()[0]

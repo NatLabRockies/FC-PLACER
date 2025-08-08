@@ -62,6 +62,9 @@ paths:
   medium_voltage_prices: "input_data/raw/wacyw_prices_medvoltage_interpolated.csv"
   grainger_conduit_sizes_prices: "input_data/raw/grainger_conduit_sizes_prices.csv"
 
+  # Owner's cost, FOM, VOM calculation
+  owner_cost_FOM_VOM: "input_data/raw/owner_cost_FOM_VOM_calculation_inputs.csv"
+
 # ========================
 # Defaults and Environment
 # ========================

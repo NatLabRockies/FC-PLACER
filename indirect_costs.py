@@ -188,3 +188,73 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_allcosts_aggregated = pd.concat([df_allcosts_aggregated,df_allcosts_total],axis=0)
 
     return df_structural_bos_aggregated,df_electrical_bos_aggregated,df_allcosts_aggregated
+
+def calculate_TPC(df_allcosts_aggregated):   
+    TPC = (df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($)'] +
+    df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($)'] + 
+    df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($)'] +
+    df_allcosts_aggregated.loc['Install Labor & Equipment','Total Cost ($)'] +
+    df_allcosts_aggregated.loc['EPC Costs','Total Cost ($)'] +
+    df_allcosts_aggregated.loc['Contingency','Total Cost ($)'])
+    print(TPC)
+    return float(TPC)
+
+def calculate_owners_cost(paths,cost_inputs,project_size):
+    TPC = (calculate_TPC(cost_inputs))  # Ensure TPC is a float
+    inputs=pd.read_csv(paths['owner_cost_FOM_VOM'],index_col=0)
+    preprod = (
+        float(inputs.loc['6 Months All Labor', 'Amount']) +
+        float(inputs.loc['1 Month Maintenance Materials', 'Amount']) +
+        float(inputs.loc['1 Month Non-Fuel Consumables', 'Amount']) +
+        float(inputs.loc['1 Month Waste Disposal', 'Amount']) +
+            (float(inputs.loc['pre-production_fuel_cost_percent', 'Amount']) *
+            1 * # 100% capacity factor
+            float(inputs.loc['Fuel_cell_capacity', 'Amount']) *
+            30 * # 1 month
+            24 *  # hours per day
+            float(inputs.loc['H2_cost', 'Amount']) * 0.1341 /  # $/kg to $/MMbtu
+            float(inputs.loc['fc_efficiency_HHV', 'Amount']) /
+            float(inputs.loc['H2_HHV', 'Amount'])
+        ) +
+        (TPC * float(inputs.loc['pre-production_percent', 'Amount']))  # 2%
+
+    )
+
+    inventory_capital = (
+        
+           float(inputs.loc['60-day supply of consumables at 100% CF', 'Amount'])+
+            (TPC* float(inputs.loc['spare_parts_percent', 'Amount'])))
+
+    other_costs = (
+        (TPC * float(inputs.loc['financing_cost_percent', 'Amount'])) +
+        (TPC * float(inputs.loc['other_owner_cost_percent', 'Amount'])) -
+        float(cost_inputs.loc['Permitting Fee (if any)', 'Total Cost ($)'])
+    )
+
+    owners_cost = preprod + inventory_capital + other_costs
+    owners_cost_kW= owners_cost / project_size
+    
+    return owners_cost, owners_cost_kW
+
+def calculate_FOM(paths,cost_inputs,project_size):
+    TPC = float(calculate_TPC(cost_inputs))  # Ensure TPC is a float
+    inputs=pd.read_csv(paths['owner_cost_FOM_VOM'],index_col=0)
+
+    FOM = (
+        float(inputs.loc['Annual Operating Labor', 'Amount']) +
+         float(inputs.loc['Maintenance Labor', 'Amount']) + 
+         float(inputs.loc['Administrative & Support Labor', 'Amount']) +
+        (float(inputs.loc['Property Taxes and Insurance_percent', 'Amount']) * TPC)  
+    )
+    FOM_kW = FOM / project_size
+    return FOM, FOM_kW
+
+def calculate_VOM(paths,project_size):
+    inputs=pd.read_csv(paths['owner_cost_FOM_VOM'],index_col=0)
+    VOM = (
+        float(inputs.loc['Maintenance Material', 'Amount']) +
+         float(inputs.loc['Consumables', 'Amount']) + 
+         float(inputs.loc['Waste Disposal', 'Amount']) 
+    )
+    VOM_kW = VOM / (project_size*8760*0.1) # for 10% capacity factor
+    return VOM, VOM_kW

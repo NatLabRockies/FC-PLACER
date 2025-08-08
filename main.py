@@ -185,13 +185,15 @@ class PEM_FC_Cost_Analysis:
 
             df_contingency_cost, contingency = ic.calculate_total_contingency_cost(self.df_contingency_perc, df_bare_cost_sum, df_epc_cost, self.system_rating_kw_ac)
             sales_tax_cost = ic.calculate_sales_tax_cost(df_bare_cost, other_eng, land_cost, self.system_rating_kw_ac,sales_tax)
+
+
             # Assign costs to df_final
             df_final.loc['Land Acquisition', state] = land_cost
             df_final.loc['Permitting Fee (if any)', state] = permit_cost
             df_final.loc['Transmission and Interconnection', state] = trans_cost
             df_final.loc['Contingency', state] = contingency
             df_final.loc['Sale Tax (if any)', state] = sales_tax_cost
-            df_final.loc['Total System Cost', state] = df_final.loc[:, state].sum()
+            df_final.loc['Total Installed Cost', state] = df_final.loc[:, state].sum()
 
             # Write out final table for plotting
             #df_final.to_csv('results/Results for plotting/costs_per_kw_'+cost_scenario + 'deployment_'+str(project_year)+'.csv', index=True)
@@ -209,6 +211,21 @@ class PEM_FC_Cost_Analysis:
             df_miscellaneous_costs.loc['Total',state]=df_miscellaneous_costs[state].sum()
 
             _,_,df_allcosts_aggregated = ic.cost_table_aggregation(self.system_rating_kw_ac,df_equipment_costs_total,df_struct,df_elec,df_miscellaneous_costs,df_final)
+
+            # Owner's Cost FOM VOM
+
+            owners_cost, owners_cost_kW = ic.calculate_owners_cost(self.paths,df_allcosts_aggregated,self.system_rating_kw_ac)
+
+            FOM, FOM_kW = ic.calculate_FOM(self.paths,df_allcosts_aggregated,self.system_rating_kw_ac)
+            VOM, VOM_kWh = ic.calculate_VOM(self.paths,self.system_rating_kw_ac)
+
+
+            data = [
+                {"cost_type": "owners_cost", "cost": owners_cost, "cost_per_kW": owners_cost_kW}
+            ]
+
+            df_oc_fom_vom = pd.DataFrame(data)
+            print(df_oc_fom_vom,FOM_kW, VOM_kWh)
 
             # Output file name
             #results_file_name = f'Results/testing/cost_table_results_{self.deployment_scenario}deployment_{self.project_year}.xlsx'
@@ -228,6 +245,7 @@ class PEM_FC_Cost_Analysis:
             # === Sheet 2: Costs Details===
             worksheet = workbook.add_worksheet('Costs Broken Out')
             writer.sheets['Costs Broken Out'] = worksheet
+            startrow = 0
             df_allcosts_aggregated = df_allcosts_aggregated[['Total Cost ($)','Total Cost ($/kW)']]
             df_allcosts_aggregated.to_excel(writer,sheet_name = 'Costs Broken Out',startrow=1,startcol=0,index=True)
 
@@ -278,6 +296,10 @@ class PEM_FC_Cost_Analysis:
             df_total = pd.DataFrame({0: [total_install_cost]}, index=['Total Install Cost'])
             df_total.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
             startrow += pd.DataFrame(df_total).shape[0] + 2
+
+            # Owner's cost
+
+            # Overnight cost
 
             # === Sheet 4: Plant design details ===
             worksheet = workbook.add_worksheet('Plant design details')
