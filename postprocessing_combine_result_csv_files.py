@@ -42,7 +42,7 @@ for files2load in os.listdir(dir1):
             #int1[-2]=int1[-2].replace(' ','-')
             int1[-1] = int1[-1].replace('.csv', '')
             files2load_summary_title[c0[2]] = int1
-        files2load_title_header = ['Cost case','Year']
+        files2load_title_header = ['Cost Scenario','Year']
         []
 
 
@@ -146,6 +146,7 @@ if 1==1:            # This section captures the summary files
             elif files2load_summary_data_types[i0]=='float64':
                 execute_text = execute_text+files2load_summary_header[i0]+'\' real)'
             sql = sql+'?)'
+            []
         else:
             if files2load_summary_data_types[i0]=='object':
                 execute_text = execute_text+files2load_summary_header[i0]+'\' text,\''

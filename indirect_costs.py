@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from helpers import conversions
 import electrical_bop_costs as ebop
+import labor_cost_functions as lcf
 
 def calculate_total_EPC_cost(EPC_table, df_bare_cost, project_size):
     df_EPC_cost = df_bare_cost.mul(EPC_table['EPC_perc'], axis=0)
@@ -49,7 +50,7 @@ def calculate_sales_tax_cost(df_bare_cost, other_eng, land_acq_cost, project_siz
     tax_per_kilowatt = total_tax/(project_size)  
     return tax_per_kilowatt
 
-def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_electrical_bos,df_indirect_costs,df_final):
+def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_electrical_bos,df_indirect_costs,df_final,df_owners_costs_summary):
 
     df_equipment_costs = df_equipment_costs.rename(columns = {'United States':'Total Cost ($)'})
     df_equipment_costs.loc['Total'] = df_equipment_costs.sum(axis=0)
@@ -178,14 +179,21 @@ def cost_table_aggregation(project_size,df_equipment_costs,df_structural_bos,df_
     df_indirect_costs['Total Cost ($/kW)'] = df_indirect_costs['Total Cost ($)']/project_size
 
     df_allcosts_aggregated = pd.concat([df_equipment_costs,df_structural_bos_aggregated,df_electrical_bos_aggregated,df_indirect_costs],axis=0)
-    df_allcosts_total = pd.DataFrame(index=['Total Plant Cost'])
-    df_allcosts_total['Total Cost ($)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($)']\
+    df_allcosts_installed_total = pd.DataFrame(index=['Total Installed Cost'])
+    df_allcosts_installed_total['Total Cost ($)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($)']\
                                         + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($)']\
                                         + df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($)']
-    df_allcosts_total['Total Cost ($/kW)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($/kW)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($/kW)']\
+    df_allcosts_installed_total['Total Cost ($/kW)'] = df_allcosts_aggregated.loc['Total Primary Equipment Cost','Total Cost ($/kW)'] + df_allcosts_aggregated.loc['Total Structural BOS Cost','Total Cost ($/kW)']\
                                         + df_allcosts_aggregated.loc['Total Electrical BOS Cost','Total Cost ($/kW)']\
                                         + df_allcosts_aggregated.loc['Total Indirect Cost','Total Cost ($/kW)']
-    df_allcosts_aggregated = pd.concat([df_allcosts_aggregated,df_allcosts_total],axis=0)
+    
+    df_owners_costs_summary = df_owners_costs_summary.rename(columns = {'Cost ($)':'Total Cost ($)','Cost ($/kW)':'Total Cost ($/kW)'})
+
+    df_total_overnight_cost = pd.DataFrame(index =['Total Overnight Cost'])
+    df_total_overnight_cost['Total Cost ($)'] = float(df_allcosts_installed_total['Total Cost ($)']) + df_owners_costs_summary.loc[:,'Total Cost ($)'].sum()
+    df_total_overnight_cost['Total Cost ($/kW)'] = float(df_allcosts_installed_total['Total Cost ($/kW)']) + df_owners_costs_summary.loc[:,'Total Cost ($/kW)'].sum()
+
+    df_allcosts_aggregated = pd.concat([df_allcosts_aggregated,df_allcosts_installed_total,df_owners_costs_summary,df_total_overnight_cost],axis=0)
 
     return df_structural_bos_aggregated,df_electrical_bos_aggregated,df_allcosts_aggregated
 
@@ -199,8 +207,8 @@ def calculate_TPC(df_allcosts_aggregated):
     print(TPC)
     return float(TPC)
 
-def calculate_owners_cost(paths,cost_inputs,project_size):
-    TPC = (calculate_TPC(cost_inputs))  # Ensure TPC is a float
+def calculate_owners_cost(paths,TPC,df_inputs,df_plant_measurements,state,df_state,inflation,system_rating_kw_ac):
+    #TPC = (calculate_TPC(cost_inputs))  # Ensure TPC is a float
     inputs=pd.read_csv(paths['owner_cost_FOM_VOM'],index_col=0)
     preprod = (
         float(inputs.loc['6 Months All Labor', 'Amount']) +
@@ -219,22 +227,58 @@ def calculate_owners_cost(paths,cost_inputs,project_size):
         (TPC * float(inputs.loc['pre-production_percent', 'Amount']))  # 2%
 
     )
+    dict_preprod_cost = {}
 
-    inventory_capital = (
-        
-           float(inputs.loc['60-day supply of consumables at 100% CF', 'Amount'])+
-            (TPC* float(inputs.loc['spare_parts_percent', 'Amount'])))
+    dict_preprod_cost['6 Months All Labor'] = float(inputs.loc['6 Months All Labor', 'Amount'])
+    dict_preprod_cost['1 Month Maintenance Materials'] = float(inputs.loc['1 Month Maintenance Materials', 'Amount'])
+    dict_preprod_cost['1 Month Non-Fuel Consumables'] = float(inputs.loc['1 Month Non-Fuel Consumables', 'Amount'])
+    dict_preprod_cost['1 Month Waste Disposal'] = float(inputs.loc['1 Month Waste Disposal', 'Amount'])
+    dict_preprod_cost['25 % of 1 Months Fuel Cost at 100% CF'] = (float(inputs.loc['pre-production_fuel_cost_percent', 'Amount']) *
+            1 * # 100% capacity factor
+            float(inputs.loc['Fuel_cell_capacity', 'Amount']) *
+            30 * # 1 month
+            24 *  # hours per day
+            float(inputs.loc['H2_cost', 'Amount']) * 0.1341 /  # $/kg to $/MMbtu
+            float(inputs.loc['fc_efficiency_HHV', 'Amount']) /
+            float(inputs.loc['H2_HHV', 'Amount'])
+        )
+    dict_preprod_cost['2% of TPC'] = (TPC * float(inputs.loc['pre-production_percent', 'Amount']))
 
-    other_costs = (
-        (TPC * float(inputs.loc['financing_cost_percent', 'Amount'])) +
-        (TPC * float(inputs.loc['other_owner_cost_percent', 'Amount'])) -
-        float(cost_inputs.loc['Permitting Fee (if any)', 'Total Cost ($)'])
-    )
+    df_preproduction_costs = pd.DataFrame.from_dict(dict_preprod_cost,orient = 'index',columns = ['Cost ($)'])
 
-    owners_cost = preprod + inventory_capital + other_costs
-    owners_cost_kW= owners_cost / project_size
+    preproduction_costs_total = df_preproduction_costs.loc[:,'Cost ($)'].sum()
+
+    dict_inventory_capital = {}
+
+    dict_inventory_capital['60-day supply of consumables at 100% CF'] = float(inputs.loc['60-day supply of consumables at 100% CF', 'Amount'])
+    dict_inventory_capital['0.5% of TPC (spare parts)'] = (TPC* float(inputs.loc['spare_parts_percent', 'Amount']))
+
+    df_inventory_capital = pd.DataFrame.from_dict(dict_inventory_capital,orient = 'index',columns = ['Cost ($)'])
+    inventory_capital_total = df_inventory_capital.loc[:,'Cost ($)'].sum()
+
+    dict_otherowners_costs = {}
+    dict_otherowners_costs['Financing Costs'] = (TPC * float(inputs.loc['financing_cost_percent', 'Amount']))
+    dict_otherowners_costs['Land Cost'] = calculate_land_acq_cost(df_inputs, df_plant_measurements, system_rating_kw_ac)*system_rating_kw_ac
+    dict_otherowners_costs['Permitting Cost'] = calculate_permitting_cost(state, df_state, df_inputs, system_rating_kw_ac, inflation)*system_rating_kw_ac
+    dict_otherowners_costs['Other Owners Costs'] = (TPC * float(inputs.loc['other_owner_cost_percent', 'Amount'])) -dict_otherowners_costs['Permitting Cost']
+ 
+    df_otherowners_costs = pd.DataFrame.from_dict(dict_otherowners_costs,orient = 'index',columns = ['Cost ($)'])
+    otherowners_costs_total = df_otherowners_costs.loc[:,'Cost ($)'].sum()
+
+    df_owners_costs = pd.concat([df_preproduction_costs,df_inventory_capital,df_otherowners_costs],axis = 0)
+    df_owners_costs['Cost ($/kW)'] = df_owners_costs['Cost ($)']/system_rating_kw_ac
+    owners_cost_total = preproduction_costs_total + inventory_capital_total + otherowners_costs_total
+    owners_cost_kW= owners_cost_total / system_rating_kw_ac
     
-    return owners_cost, owners_cost_kW
+    dict_owners_costs_summary = {}
+    dict_owners_costs_summary['Preproduction costs'] = preproduction_costs_total
+    dict_owners_costs_summary['Inventory capital'] = inventory_capital_total
+    dict_owners_costs_summary['Other Owner\'s Costs'] = otherowners_costs_total
+    df_owners_costs_summary = pd.DataFrame.from_dict(dict_owners_costs_summary,orient = 'index',columns = ['Cost ($)'])
+    df_owners_costs_summary['Cost ($/kW)'] = df_owners_costs_summary['Cost ($)']/system_rating_kw_ac
+                                                    
+
+    return owners_cost_total, owners_cost_kW,df_owners_costs,df_owners_costs_summary
 
 def calculate_FOM(paths,cost_inputs,project_size):
     TPC = float(calculate_TPC(cost_inputs))  # Ensure TPC is a float

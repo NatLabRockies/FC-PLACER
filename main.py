@@ -160,12 +160,14 @@ class PEM_FC_Cost_Analysis:
 
             # Bare cost
             # Combine all material cost data vertically and rename the column
-            df_equipment_costs_total['Material Cost'] = df_equipment_costs_total[state]
+            #df_equipment_costs_total['Material Cost'] = df_equipment_costs_total[state]
         
+            df_equipment_material_costs = df_equipment_costs_total.rename(columns = {state:'Material Cost'})
+
             df_material_cost = pd.concat([
                 df_struct[['Material Cost']],
                 df_elec[['Material Cost']],
-                df_equipment_costs_total[['Material Cost']]
+                df_equipment_material_costs[['Material Cost']]
             ], axis=0)
 
             df_material_cost.columns = ['Material Cost']  # Ensure uniform column name
@@ -188,44 +190,43 @@ class PEM_FC_Cost_Analysis:
 
 
             # Assign costs to df_final
-            df_final.loc['Land Acquisition', state] = land_cost
-            df_final.loc['Permitting Fee (if any)', state] = permit_cost
+            #df_final.loc['Land Acquisition', state] = land_cost
+            #df_final.loc['Permitting Fee (if any)', state] = permit_cost
             df_final.loc['Transmission and Interconnection', state] = trans_cost
             df_final.loc['Contingency', state] = contingency
             df_final.loc['Sale Tax (if any)', state] = sales_tax_cost
             df_final.loc['Total Installed Cost', state] = df_final.loc[:, state].sum()
 
-            # Write out final table for plotting
-            #df_final.to_csv('results/Results for plotting/costs_per_kw_'+cost_scenario + 'deployment_'+str(project_year)+'.csv', index=True)
-            df_final.to_csv(self.paths['output_directory_csv'] + '/costs_per_kw_'+self.cost_scenario + 'cost_'+str(self.project_year)+'.csv', index=True)
-            
+            total_plant_cost_kW = df_final.loc[['Fuel cell stack cost', 'Inverter/MVT cost','Cooling cost'],state].sum() + df_final.loc['Structural BOS', state] + df_final.loc['Electrical BOS',state]\
+                            + df_final.loc['Install Labor & Equipment', state] +  df_final.loc['EPC Costs', state]  + df_final.loc['Contingency', state]                                                                                                        
+
+            total_plant_cost = total_plant_cost_kW*self.system_rating_kw_ac
+
+            # Owner's Cost
+            owners_cost_total, owners_cost_kW,df_owners_costs,df_owners_costs_summary = ic.calculate_owners_cost(self.paths,total_plant_cost,self.df_inputs,self.df_plant_measurements,state,self.df_state,inflation,self.system_rating_kw_ac)
+
+            df_final.loc['Owners Costs',state] = float(owners_cost_kW)
+            df_final.loc['Total Overnight Cost',state] = float(df_final.loc['Total Installed Cost', state]) + owners_cost_kW
 
             # Create a table with miscellaneous costs
             df_miscellaneous_costs = pd.DataFrame(columns = [state])
-            df_miscellaneous_costs.loc['Land Aquisition',state]=df_final.loc['Land Acquisition',state]*self.system_rating_kw_ac
-            df_miscellaneous_costs.loc['Permitting Fee (if any)',state]=df_final.loc['Permitting Fee (if any)', state]*self.system_rating_kw_ac
+            #df_miscellaneous_costs.loc['Land Aquisition',state]=df_final.loc['Land Acquisition',state]*self.system_rating_kw_ac
+            #df_miscellaneous_costs.loc['Permitting Fee (if any)',state]=df_final.loc['Permitting Fee (if any)', state]*self.system_rating_kw_ac
             df_miscellaneous_costs.loc['Transmission and Interconnection',state]=df_final.loc['Transmission and Interconnection',state]*self.system_rating_kw_ac
             df_miscellaneous_costs.loc['Contingency',state] = df_final.loc['Contingency',state]*self.system_rating_kw_ac
             df_miscellaneous_costs.loc['Sale Tax (if any)',state]=df_final.loc['Sale Tax (if any)',state]*self.system_rating_kw_ac
             df_miscellaneous_costs.loc['EPC Costs',state] = df_final.loc['EPC Costs',state]*self.system_rating_kw_ac
             df_miscellaneous_costs.loc['Total',state]=df_miscellaneous_costs[state].sum()
 
-            _,_,df_allcosts_aggregated = ic.cost_table_aggregation(self.system_rating_kw_ac,df_equipment_costs_total,df_struct,df_elec,df_miscellaneous_costs,df_final)
+            _,_,df_allcosts_aggregated = ic.cost_table_aggregation(self.system_rating_kw_ac,df_equipment_costs_total,df_struct,df_elec,df_miscellaneous_costs,df_final,df_owners_costs_summary)
 
-            # Owner's Cost FOM VOM
-
-            owners_cost, owners_cost_kW = ic.calculate_owners_cost(self.paths,df_allcosts_aggregated,self.system_rating_kw_ac)
-
+            # FOM and VOM
             FOM, FOM_kW = ic.calculate_FOM(self.paths,df_allcosts_aggregated,self.system_rating_kw_ac)
             VOM, VOM_kWh = ic.calculate_VOM(self.paths,self.system_rating_kw_ac)
 
-
-            data = [
-                {"cost_type": "owners_cost", "cost": owners_cost, "cost_per_kW": owners_cost_kW}
-            ]
-
-            df_oc_fom_vom = pd.DataFrame(data)
-            print(df_oc_fom_vom,FOM_kW, VOM_kWh)
+            # Write out final table for plotting
+            #df_final.to_csv('results/Results for plotting/costs_per_kw_'+cost_scenario + 'deployment_'+str(project_year)+'.csv', index=True)
+            df_final.to_csv(self.paths['output_directory_csv'] + '/costs_per_kw_'+self.cost_scenario + 'cost_'+str(self.project_year)+'.csv', index=True)
 
             # Output file name
             #results_file_name = f'Results/testing/cost_table_results_{self.deployment_scenario}deployment_{self.project_year}.xlsx'
@@ -281,21 +282,40 @@ class PEM_FC_Cost_Analysis:
             df_miscellaneous_costs.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
             startrow += df_miscellaneous_costs.shape[0] + 2
 
-            # Write Total Installed Cost
+            # Write Total Installed Cost, owners costs, and total overnight costs
             misc_costs_clean = df_miscellaneous_costs.drop(index = 'Total', errors='ignore')
             bare_cost_clean = df_bare_cost.drop(columns=['Total Bare Cost','Bare Cost ($/kW)'], errors='ignore')
 
             # Compute total installed cost
-            total_install_cost = misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum()
+            df_total_installed_cost = pd.DataFrame(index =['Total Installed Cost'])
+            df_total_installed_cost['Total Cost ($)'] = misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum()
+            df_total_installed_cost['Total Cost ($/kW)'] = (misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum())/self.system_rating_kw_ac
 
+            
+
+            df_total_overnight_cost = pd.DataFrame(index=['Total Overnight Cost'])
+            df_total_overnight_cost['Total Cost ($)'] = misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum() + owners_cost_total
+            df_total_overnight_cost['Total Cost ($/kW)'] = (misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum() + owners_cost_total)/self.system_rating_kw_ac
+
+            df_owners_costs = df_owners_costs.rename(columns = {'Cost ($)':'Total Cost ($)','Cost ($/kW)':'Total Cost ($/kW)'})
+
+            df_total_installed_owners_overnight_cost = pd.concat([df_total_installed_cost,df_owners_costs,df_total_overnight_cost],axis = 0)
+
+            # dict_total_installed_owners_overnight_cost = {}
+            # dict_total_installed_owners_overnight_cost['Total Installed Cost ($)'] = misc_costs_clean.sum().sum() + bare_cost_clean.sum().sum()
+            # dict_total_installed_owners_overnight_cost['Owner\'s Costs ($)'] = owners_cost_total
+            # dict_total_installed_owners_overnight_cost['Total Overnight Cost ($)'] = dict_total_installed_owners_overnight_cost['Total Installed Cost ($)'] + dict_total_installed_owners_overnight_cost['Owner\'s Costs ($)']
+
+            # df_total_installed_owners_overnight_cost = pd.DataFrame.from_dict(dict_total_installed_owners_overnight_cost,orient = 'index',columns = ['Cost ($)'])
+            # df_total_installed_owners_overnight_cost['Cost ($/kW)'] = df_total_installed_owners_overnight_cost['Cost ($)']/self.system_rating_kw_ac
             # Write label
-            worksheet.write_string(startrow, 0, 'Total Install Cost', header_format)
+            worksheet.write_string(startrow, 0, 'Total Installed Cost', header_format)
             startrow += 2  # Move down two rows
 
-            # Write the miscellaneous costs to Excel
-            df_total = pd.DataFrame({0: [total_install_cost]}, index=['Total Install Cost'])
-            df_total.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
-            startrow += pd.DataFrame(df_total).shape[0] + 2
+            # Write the installed, owners, and overnight costs to Excel
+            #df_total = pd.DataFrame({0: [total_install_cost]}, index=['Total Installed Cost'])
+            df_total_installed_owners_overnight_cost.to_excel(writer, sheet_name='Detailed Cost Results', startrow=startrow, startcol=0, index=True)
+            #startrow += pd.DataFrame(df_total_installed_owners_overnight_cost).shape[0] + 2
 
             # Owner's cost
 
