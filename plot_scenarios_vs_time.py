@@ -91,7 +91,7 @@ total = np.array(results_sum_midcost['Total Overnight Cost'].values.tolist())
 #intercon_trans = interconnection+transmission
 
 categories = np.vstack([intercon_trans,epc_costs,salestax,contingency,owners_costs,install,elec_bos,struct_bos,cooling,inverter_mvt,fuelcellstack])
-plot_labels = ['Interconnect & transmission','EPC costs','Sales tax','Contingency','Owners Costs','Install Labor & Equipment','Electrical BOS','Structural BOS','Cooling','Inverter & MVT','Fuel cell module']
+plot_labels = ['Interconnect & transmission','EPC costs','Sales tax','Contingency','Owner\'s Costs','Install Labor & Equipment','Electrical BOS','Structural BOS','Cooling','Inverter & MVT','Fuel cell module']
 
 #colors = ['midnightblue','darkslategray','darkgreen','teal','indigo','palevioletred','orange','sienna','darkgoldenrod','steelblue','deepskyblue','gold','darkturquoise']
 colors = ['midnightblue','darkslategray','darkgreen','teal','indigo','sienna','darkgoldenrod','steelblue','deepskyblue','gold','darkturquoise']
@@ -107,7 +107,7 @@ ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
 ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
 ax.set_xticks(np.arange(0 , 26, 5))
 ax.set_xlabel('Year',fontname = font,fontsize = axis_label_size)
-ax.set_ylabel('System total installed ($2022/kW-AC)',fontname = font,fontsize = axis_label_size)
+ax.set_ylabel('System total overnight cost ($2022/kW-AC)',fontname = font,fontsize = axis_label_size)
 handles, labels = ax.get_legend_handles_labels()
 #ax.legend(reversed(handles), reversed(labels), ncol = 1,prop = {'family':'Arial','size':7}, loc='upper right')
 ax.legend(handles[::-1], labels[::-1], ncol = 1,prop = {'family':'Arial','size':7}, loc='upper right')

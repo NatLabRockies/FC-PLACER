@@ -262,5 +262,6 @@ def calculate_valves_fittings_instr_cost(paths,plant_layout_params,config,pipe_D
         df_vfi = create_cost_entry_df(cost_category,job_quantity_valve_fitting_instr[cost_category],labor_hours_valve_fitting_instr[cost_category],material_costs_valve_fitting_instr[cost_category],0)
         df_valves_fittings_instr = pd.concat([df_valves_fittings_instr,df_vfi])
 
+        []
     return df_valves_fittings_instr,pipe_size_dict
 

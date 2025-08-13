@@ -863,7 +863,7 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_para
     deltaP_fuelcell_bar = 0.2
     deltaP_fuelcell_smallpipe_bar = 0.02
     deltaP_rad_bar = 0.2
-    deltaP_rad_smallpipe_bar = 0.01
+    deltaP_rad_smallpipe_bar = 0.05
 
     pump_inlet_pressure_bar = 1.25
 
