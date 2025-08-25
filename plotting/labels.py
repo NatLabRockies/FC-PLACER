@@ -98,12 +98,18 @@ def makeLabels(geometries, style):
 
     geometries['labels']['fcbPipeM'] = {
         'name': 'FCB medium pipe(s)',
-        'xydata': [geometries['fuelCellBuilding']['building'].total_bounds[0], geometries['pipes']['warm']['medium'].centroid.y[0]],
-        'xytext': (-1, 0),
+        'xydata': [geometries['pipes']['mixed']['medium'].total_bounds[0], geometries['pipes']['mixed']['medium'].centroid.y[0]],
+        'xytext': (-1.5, 0),
         'h-align': 'center',
         'v-align': 'center',
         'rotation': 'vertical',
-        'style-cat': 'mixedpipe'
+        'style-cat': 'mixedpipe',
+        'arrowprops': dict(
+            facecolor=style['mixedpipe']['color'],
+            shrink=0.05,
+            width=2,
+            headwidth=10,
+            headlength=15)
     }
 
     # FCB geometry can have multiple buildings. 

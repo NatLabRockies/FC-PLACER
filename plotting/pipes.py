@@ -29,8 +29,8 @@ def addLargePipes(config, geometries):
 
     # add hydrogen inlet pipe to east end of fuel cell building
     h2Supply = shapely.LineString([ [geometries['land'].total_bounds[0] - 1,                                            geometries['coolingPad']['pad'].total_bounds[3] + 0.5 * roadWidth],
-                                    [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.7 * forkliftSpace,  geometries['coolingPad']['pad'].total_bounds[3] + 0.5 * roadWidth],
-                                    [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
+                                    [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['coolingPad']['pad'].total_bounds[3] + 0.5 * roadWidth],
+                                    [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
                                     [geometries['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace]])
     
     # # Make large cold pipes from cooling pad to east end of FCB (North)
