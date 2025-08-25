@@ -58,8 +58,8 @@
 
 [coolingunit]
   fontcolor = "#ffffff"
-  color = "#2f68a1"
-  edgecolor = "#639ed8"
+  color = "#639ed8"
+  edgecolor = "#2f68a1"
   linewidth = 2
   linestyle = "-"
   hatch = ""
@@ -107,7 +107,7 @@
   linestylewarm = "-"
 
 [warmpipe]
-  fontcolor = "#b71dba"
+  fontcolor = "#b71e1e"
   color = "#b71e1e"
   edgecolor = "#ffffff"
 
