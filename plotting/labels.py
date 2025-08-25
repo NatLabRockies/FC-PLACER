@@ -53,11 +53,65 @@ def makeLabels(geometries, style):
         'style-cat': 'building'
     }
 
+    geometries['labels']['coolUnit'] = {
+        'name': 'Cooling units',
+        'xydata': [geometries['coolingPad']['units'][0].centroid.x, geometries['coolingPad']['pad'].centroid.y],
+        'xytext': (0, 0),
+        'h-align': 'center',
+        'v-align': 'center',
+        'rotation': 'vertical',
+        'style-cat': 'coolingunit'
+    }
+
+    geometries['labels']['stacks'] = {
+        'name': 'Fuel\ncells',
+        'xydata': [geometries['fuelCellBuilding']['building'][0].centroid.x, geometries['fuelCellBuilding']['stacks'].total_bounds[1]],
+        'xytext': (0, -2.65),
+        'h-align': 'center',
+        'v-align': 'center',
+        'rotation': 'horizontal',
+        'style-cat': 'stack',
+        'arrowprops': dict(
+            facecolor=style['stack']['color'],
+            shrink=0.05,
+            width=2,
+            headwidth=10,
+            headlength=15)
+    }
+
+    # each multiple of geometries['fuelCellBuilding']['podGrid'][1] gives the first unit in a column
+    geometries['labels']['invTrans'] = {
+        'name': 'Inverter/\nMVTs',
+        'xydata': [geometries['fuelCellBuilding']['invTrans'][geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['fuelCellBuilding']['invTrans'].total_bounds[3]],
+        'xytext': (0, 2.6),
+        'h-align': 'center',
+        'v-align': 'center',
+        'rotation': 'horizontal',
+        # 'style-cat': 'cable'
+        'style-cat': 'invertertransformer',
+        'arrowprops': dict(
+            facecolor=style['invertertransformer']['color'],
+            shrink=0.05,
+            width=2,
+            headwidth=10,
+            headlength=15)
+    }
+
+    geometries['labels']['transformer'] = {
+        'name': 'High voltage substation',
+        'xydata': [geometries['transformerPad']['units'][0].centroid.x, geometries['transformerPad']['units'][0].centroid.y],
+        'xytext': (0, 0),
+        'h-align': 'center',
+        'v-align': 'center',
+        'rotation': 'vertical',
+        'style-cat': 'transformer'
+    }
+
     h2PipeStart = shapely.get_point(geometries['pipes']['h2']['large'], 0)
     geometries['labels']['h2pipe'] = {
         'name': 'H$\mathregular{_2}$ supply pipe',
         'xydata': [geometries['land'].total_bounds[0], h2PipeStart.y[0]],
-        'xytext': (0.5, 1.5),
+        'xytext': (0.5, 1.35),
         'h-align': 'left',
         'v-align': 'top',
         'rotation': 'horizontal',
@@ -82,8 +136,8 @@ def makeLabels(geometries, style):
 
     geometries['labels']['rpPipeL'] = {
         'name': 'Rad pad large pipe(s)',
-        'xydata': [geometries['coolingPad']['pad'].centroid.x[0], geometries['coolingPad']['pad'].total_bounds[1]],
-        'xytext': (0, -1.5),
+        'xydata': [geometries['coolingPad']['pad'].centroid.x[0], geometries['pipes']['mixed']['large'].total_bounds[1]],
+        'xytext': (0, -2),
         'h-align': 'center',
         'v-align': 'top',
         'rotation': 'horizontal',
@@ -111,15 +165,13 @@ def makeLabels(geometries, style):
             headwidth=10,
             headlength=15)
     }
-
     # FCB geometry can have multiple buildings. 
     # Need to dissolve to get centroid across all buidings. This can only be done on a GeoDataFrame, not a GeoSeries.
     geometries['labels']['fcbPipeL'] = {
         'name': 'FCB large\npipe(s)',
-        # 'xydata': [gpd.GeoDataFrame(geometry=geometries['fuelCellBuilding']['building']).dissolve().centroid.x[0], geometries['fuelCellBuilding']['building'].total_bounds[3]],
-        'xydata': [geometries['fuelCellBuilding']['stacks'].total_bounds[2], geometries['pipes']['mixed']['large'].total_bounds[1]],
-        'xytext': (0, -2),
-        'h-align': 'right',
+        'xydata': [gpd.GeoDataFrame(geometry=geometries['fuelCellBuilding']['building']).dissolve().centroid.x[0], shapely.get_point(geometries['pipes']['mixed']['large'], -1).y[0]],
+        'xytext': (0, -2.3),
+        'h-align': 'center',
         'v-align': 'center',
         'rotation': 'horizontal',
         'style-cat': 'mixedpipe',
@@ -146,14 +198,12 @@ def makeLabels(geometries, style):
             headwidth=10,
             headlength=15)
     }           
-                # color=style[geoType]['color'], 
-                # edgecolor=style[geoType]['edgecolor'], 
 
     xOffset = geometries['cable']['ac']['small'].total_bounds[0] + 0.5 * (geometries['cable']['ac']['small'][0].centroid.x - geometries['cable']['ac']['small'].total_bounds[0])
     geometries['labels']['acCableS'] = {
         'name': 'AC small\ncable(s)',
         'xydata': [xOffset, geometries['cable']['ac']['small'].total_bounds[1]],
-        'xytext': (0, -3),
+        'xytext': (0, -3.15),
         'h-align': 'center',
         'v-align': 'center',
         'rotation': 'horizontal',
@@ -178,8 +228,8 @@ def makeLabels(geometries, style):
 
     geometries['labels']['acCableM'] = {
         'name': 'AC medium\ncable(s)',
-        'xydata': [geometries['cable']['ac']['medium'].iloc[-1].centroid.x, geometries['cable']['ac']['medium'].bounds.maxy.iloc[-1]],
-        'xytext': (0, 3),
+        'xydata': [geometries['cable']['ac']['medium'].iloc[-1].centroid.x, geometries['cable']['ac']['medium'].bounds.miny.iloc[-1]],
+        'xytext': (0, -3.15),
         'h-align': 'center',
         'v-align': 'center',
         'rotation': 'horizontal',
@@ -194,12 +244,18 @@ def makeLabels(geometries, style):
 
     geometries['labels']['acCableL'] = {
         'name': 'AC large\ncable',
-        'xydata': [geometries['cable']['ac']['large'].bounds.maxx.iloc[1], geometries['cable']['ac']['large'].bounds.maxy.iloc[1]],
-        'xytext': (0, -2),
+        'xydata': [geometries['fuelCellBuilding']['invTrans'][3 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['cable']['ac']['large'].bounds.maxy.iloc[1]],
+        'xytext': (0, 2),
         'h-align': 'center',
         'v-align': 'center',
         'rotation': 'horizontal',
-        'style-cat': 'cable'
+        'style-cat': 'cable',
+        'arrowprops': dict(
+            facecolor=style['cable']['color'],
+            shrink=0.05,
+            width=2,
+            headwidth=10,
+            headlength=15)
     }
 
     geometries['labels']['acOutCable'] = {
@@ -210,59 +266,6 @@ def makeLabels(geometries, style):
         'v-align': 'center',
         'rotation': 'vertical',
         'style-cat': 'cable'
-    }
-
-    geometries['labels']['coolUnit'] = {
-        'name': 'Cooling units',
-        'xydata': [geometries['coolingPad']['units'][0].centroid.x, geometries['coolingPad']['pad'].centroid.y],
-        'xytext': (0, 0),
-        'h-align': 'center',
-        'v-align': 'center',
-        'rotation': 'vertical',
-        'style-cat': 'coolingunit'
-    }
-
-    geometries['labels']['stacks'] = {
-        'name': 'Fuel\ncells',
-        'xydata': [geometries['fuelCellBuilding']['building'][0].centroid.x, geometries['fuelCellBuilding']['stacks'].total_bounds[1]],
-        'xytext': (0, -2.5),
-        'h-align': 'center',
-        'v-align': 'center',
-        'rotation': 'horizontal',
-        'style-cat': 'stack',
-        'arrowprops': dict(
-            facecolor=style['stack']['color'],
-            shrink=0.05,
-            width=2,
-            headwidth=10,
-            headlength=15)
-    }
-
-    geometries['labels']['invTrans'] = {
-        'name': 'Inverter/\nMVTs',
-        'xydata': [geometries['fuelCellBuilding']['invTrans'][2 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['fuelCellBuilding']['invTrans'].total_bounds[1]],
-        'xytext': (0, -2.6),
-        'h-align': 'center',
-        'v-align': 'center',
-        'rotation': 'horizontal',
-        # 'style-cat': 'cable'
-        'style-cat': 'invertertransformer',
-        'arrowprops': dict(
-            facecolor=style['invertertransformer']['color'],
-            shrink=0.05,
-            width=2,
-            headwidth=10,
-            headlength=15)
-    }
-
-    geometries['labels']['transformer'] = {
-        'name': 'High voltage substation',
-        'xydata': [geometries['transformerPad']['units'][0].centroid.x, geometries['transformerPad']['units'][0].centroid.y],
-        'xytext': (0, 0),
-        'h-align': 'center',
-        'v-align': 'center',
-        'rotation': 'vertical',
-        'style-cat': 'transformer'
     }
 
     return geometries

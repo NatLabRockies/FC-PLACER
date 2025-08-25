@@ -196,6 +196,7 @@ def makeFuelCellBuilding(config):
         config (dict): updated config
         
     """
+    ######### TODO add in "bank" as term for column of pods (i.e. 4 banks here)
     fuelCellBuilding = {'dimensions_m': [0, 0, 0],          # building dimensions (minimum) # TODO update after individual geos
                         'offset_mm': [0, 0],                # building offset
                         'geometry': None,                   # building geometry
