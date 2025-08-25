@@ -35,8 +35,8 @@ def makeLargeCables(config, geometries):
     # go to the midpoint of the leftmost fork towards invertertransformers
     invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
     leftEnd = invTransBounds['maxx'].min() + 0.5 * (invTransBounds['minx'].unique()[1] - invTransBounds['maxx'].min())
-    ac2fcb = shapely.LineString([   [geometries['transformerPad']['units'].total_bounds[0], geometries['transformerPad']['units'].total_bounds[1] + transSpace[1]],
-                                    [leftEnd,                                               geometries['transformerPad']['units'].total_bounds[1] + transSpace[1]]]) 
+    ac2fcb = shapely.LineString([   [geometries['transformerPad']['units'].total_bounds[0], geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]],
+                                    [leftEnd,                                               geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]]]) 
     acLargeCables.append(ac2fcb)
 
     # TODO: invTransSpace is bigger than it should be, as can be seen when rendering this line:
@@ -74,9 +74,10 @@ def makeMediumCables(config, geometries):
     invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
     for i in range(len(invTransBounds['maxx'].unique()))[::2]:
         midpointX = invTransBounds['maxx'].unique()[i] + 0.5 * (invTransBounds['minx'].unique()[i+1] - invTransBounds['maxx'].unique()[i])
-        midPointYMax = invTransBounds['maxy'].unique()[-1] - 0.5 * sizeInvTrans[1]
-        cable = shapely.LineString([[midpointX,    midPointYMax],
-                                    [midpointX,    geometries['transformerPad']['units'].total_bounds[1] + transSpace[1]]])
+        # midPointYMax = invTransBounds['maxy'].unique()[-1] - 0.5 * sizeInvTrans[1]
+        midPointYMin = invTransBounds['miny'].unique()[0] + 0.5 * sizeInvTrans[1]
+        cable = shapely.LineString([[midpointX,    geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]],
+                                    [midpointX,    midPointYMin]])
         acMediumCables.append(cable)
 
     # add small DC cables between invertertransformers and nearest stack
