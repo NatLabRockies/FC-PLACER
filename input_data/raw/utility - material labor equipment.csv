@@ -6,9 +6,9 @@ Conductor and Cable Distribution,Electrical,U,,0.8,55,0
 Conductor and Cable Transmission,Electrical,U,,0.8,55,0
 Coolant  radpadshutoff valve flange,Civil,AG,,0.1,0,0
 Coolant FCB air relief valve,Civil,AG,,0.1,0,0
-Coolant FCB large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB medium stub-in weld,Civil,AG,,0.1,0,0
 Coolant FCB medium,Civil,AG,,0.1,2,0
-Coolant FCB medium reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant FCB small stub-in weld,Civil,AG,,0.1,0,0
 Coolant FCB shutoff valve,Civil,AG,,0.1,0,0
 Coolant FCB shutoff valve flange,Civil,AG,,0.1,0,0
 Coolant FCB small,Civil,AG,,0.1,2,0
@@ -16,9 +16,9 @@ Coolant FCB small reducing tee connectors,Civil,AG,,0.1,0,0
 Coolant FCB thermocouple,Civil,AG,,0.1,0,0
 Coolant FCB very small,Civil,AG,,0.1,2,0
 Coolant cold large,Civil,AH,,0.1,2,0
-Coolant radpad large reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant radpad medium stub-in weld,Civil,AG,,0.1,0,0
 Coolant radpad medium,Civil,AU,,0.1,2,0
-Coolant radpad medium reducing tee connectors,Civil,AG,,0.1,0,0
+Coolant radpad small stub-in weld,Civil,AG,,0.1,0,0
 Coolant radpad shutoff valve,Civil,AG,,0.1,0,0
 Coolant radpad small,Civil,AU,,0.1,2,0
 Coolant radpad thermocouple,Civil,AG,,0.1,0,0

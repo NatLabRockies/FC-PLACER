@@ -798,7 +798,7 @@ def calculate_interconnection_fee_costs(df_inputs):
     return df_intercon_fee
 
 def calculate_instrumentation_and_control_cost(project_size):
-    instr_control_cost_per_kw = 20.3
+    instr_control_cost_per_kw = 31
     instr_control_total_cost = instr_control_cost_per_kw*project_size
     df_instr_control = lcf.create_cost_entry_df('Instrumentation and Control',1,0,instr_control_total_cost,0)
     return df_instr_control

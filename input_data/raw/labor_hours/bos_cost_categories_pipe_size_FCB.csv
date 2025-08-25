@@ -8,9 +8,9 @@ Coolant FCB small reducing tee connectors,2,0,0,Coolant FCB small
 Coolant FCB air relief valve,0,6,0,Coolant FCB medium
 Hydrogen FCB pressure relief valve,0,6,0,Hydrogen pipe (medium)
 Hydrogen medium reducing tee connectors,0,6,0,Hydrogen pipe (medium)
-Coolant FCB medium reducing tee connectors,0,12,0,Coolant FCB medium
+Coolant FCB small stub-in weld,0,12,0,Coolant FCB small
 Hydrogen large reducing tee connectors,0,0,1,Hydrogen pipe (large)
-Coolant FCB large reducing tee connectors,0,0,2,Coolant warm large
+Coolant FCB medium stub-in weld,0,0,2,Coolant FCB medium
 Coolant FCB thermocouple,1,0,0,Coolant FCB small
 Hydrogen flow meter,0,0,2,Hydrogen pipe (large)
 FCB IR-UV camera,0,0,4,Hydrogen pipe (very small)

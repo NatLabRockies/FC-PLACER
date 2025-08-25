@@ -275,7 +275,7 @@ def get_structural_bos(
     df_sec_fen = lcf.calculate_security_fencing_costs(
         df_utility, df_pre_sur, df_state, hist_cost_index, state
     )
-    df_om_build = lcf.calculate_om_building_costs(project_size )
+    df_om_build = lcf.calculate_om_building_costs(project_size,config,df_utility)
     df_site_prep = lcf.calculate_site_prep_NETL_cost(project_size)
 
     # Combine all structural components
@@ -867,7 +867,7 @@ def coolant_steel_pipeline_cost_analysis(pipe_schedules,config,plant_layout_para
 
     pump_inlet_pressure_bar = 1.25
 
-    deltaP_segment_bar = 0.1    # Used for lower efficiency
+    deltaP_segment_bar = 0.3    # Used for lower efficiency
  
 
     # System pressures

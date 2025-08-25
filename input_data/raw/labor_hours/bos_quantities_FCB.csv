@@ -13,20 +13,21 @@ FCB small hydrogen pipe machine beveling pipe for welding,2,0,0,Hydrogen pipe (s
 FCB small coolant pipe machine beveling pipe for welding,4,0,0,Coolant FCB small,Coolant FCB small
 FCB small hydrogen pipe reducing tee connectors welded field fab,3,0,0,Hydrogen small reducing tee connectors,Hydrogen pipe (small)
 FCB small coolant pipe reducing tee connectors threaded field fab,6,0,0,Coolant FCB small reducing tee connectors,Coolant FCB small
-FCB medium hydrogen pipe machine cutting plain ends,0,2,2,Hydrogen pipe (medium),Hydrogen pipe (medium)
-FCB medium coolant pipe machine cutting plain ends,0,4,4,Coolant FCB medium,Coolant FCB medium
-FCB medium hydrogen pipe machine beveling pipe for welding,0,2,2,Hydrogen pipe (medium),Hydrogen pipe (medium)
-FCB medium coolant pipe machine beveling pipe for welding,0,4,4,Coolant FCB medium,Coolant FCB medium
+FCB small coolant pipe stub-in welded field fab,0,12,0,Coolant FCB small stub-in weld,Coolant FCB small
+FCB medium hydrogen pipe machine cutting plain ends,0,6,2,Hydrogen pipe (medium),Hydrogen pipe (medium)
+FCB medium coolant pipe machine cutting plain ends,0,12,4,Coolant FCB medium,Coolant FCB medium
+FCB medium hydrogen pipe machine beveling pipe for welding,0,6,2,Hydrogen pipe (medium),Hydrogen pipe (medium)
+FCB medium coolant pipe machine beveling pipe for welding,0,12,4,Coolant FCB medium,Coolant FCB medium
+FCB medium pipe stub-in welded field fab,0,0,2,Coolant FCB medium stub-in weld,Coolant FCB medium
 FCB coolant air relief valve field handling,0,6,0,Coolant FCB air relief valve,Coolant FCB medium
 FCB coolant air relief valve flange screw type field fab,0,6,0,Coolant FCB air relief valve,Coolant FCB medium
 FCB hydrogen pressure relief valve field handling,0,6,0,Hydrogen FCB pressure relief valve,Hydrogen pipe (medium)
 FCB hydrogen pressure relief valve flange screw type field fab,0,6,0,Hydrogen FCB pressure relief valve,Hydrogen pipe (medium)
 FCB medium hydrogen pipe reducing tee connector welded field fab,0,18,0,Hydrogen medium reducing tee connectors,Hydrogen pipe (medium)
-FCB medium coolant pipe reducing tee connector threaded field fab,0,36,0,Coolant FCB medium reducing tee connectors,Coolant FCB medium
 FCB large hydrogen pipe reducing tee connector welded field fab,0,0,3,Hydrogen large reducing tee connectors,Hydrogen pipe (large)
-FCB large coolant pipe reducing tee connector threaded field fab,0,0,6,Coolant FCB large reducing tee connectors,Coolant warm large
 Fuel cell coolant thermowell/thermocouple,1,0,0,Coolant FCB thermocouple,Coolant FCB small
 Large hydrogen pipe flow meter flange welded field fab,0,0,2,Hydrogen flow meter,Hydrogen pipe (large)
 FCB IR-UV camera field handling,0,0,4,FCB IR-UV camera,Hydrogen pipe (very small)
 Hydrogen sensor field handling,0,0,2,Hydrogen sensors,Hydrogen pipe (very small)
 Ultrasonic gas leak detectors field handling,0,0,1,Ultrasonic gas leak detectors,Hydrogen pipe (very small)
+,,,,,
