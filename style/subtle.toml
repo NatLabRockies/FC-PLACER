@@ -94,17 +94,9 @@
   edgecolor = "#ffffff"
 
 [coolpipe]
-  fontcolor = "#b71dba"
+  fontcolor = "#0066cc"
   color = "#0066cc"
   edgecolor = "#ffffff"
-  colormixed = "#b71dba"
-  colorcold = "#0066cc"
-  colorwarm = "#b71e1e"
-  largewidth = 15
-  mediumwidth = 8
-  linestylemixed = "-"
-  linestylecold = "-"
-  linestylewarm = "-"
 
 [warmpipe]
   fontcolor = "#b71e1e"

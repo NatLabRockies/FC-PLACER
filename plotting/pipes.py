@@ -33,11 +33,11 @@ def addLargePipes(config, geometries):
                                     [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
                                     [geometries['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace]])
     
-    # Make large cold pipes from cooling pad to east end of FCB (North)
-    coldPipesLarge = shapely.LineString([   [geometries['coolingPad']['units'].total_bounds[0] + coolDims[0] + 0.3 * coolSpace, geometries['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
-                                            [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
-                                            [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
-                                            [geometries['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace]])
+    # # Make large cold pipes from cooling pad to east end of FCB (North)
+    # coldPipesLarge = shapely.LineString([   [geometries['coolingPad']['units'].total_bounds[0] + coolDims[0] + 0.3 * coolSpace, geometries['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
+    #                                         [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
+    #                                         [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace],
+    #                                         [geometries['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[3] - 0.7 * forkliftSpace]])
     
     # Make large warm pipes from cooling pad to east end of FCB (South)
     warmPipesLarge = shapely.LineString([   [geometries['coolingPad']['units'].total_bounds[0] - 0.3 * coolSpace,               geometries['coolingPad']['units'].total_bounds[1] - 0.5 * coolSpace],
@@ -45,7 +45,7 @@ def addLargePipes(config, geometries):
                                             [geometries['fuelCellBuilding']['building'].total_bounds[0] + 0.3 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[1] + 0.7 * forkliftSpace],
                                             [geometries['fuelCellBuilding']['building'].total_bounds[2] - 0.7 * forkliftSpace,  geometries['fuelCellBuilding']['building'].total_bounds[1] + 0.7 * forkliftSpace]])
                                             
-    return gpd.GeoSeries(h2Supply), gpd.GeoSeries(warmPipesLarge), gpd.GeoSeries(coldPipesLarge)
+    return gpd.GeoSeries(h2Supply), gpd.GeoSeries(warmPipesLarge)#, gpd.GeoSeries(coldPipesLarge)
 
 
 def addMediumPipes(config, geometries):
@@ -88,8 +88,8 @@ def addMediumPipes(config, geometries):
         warmPipesMedium.append(left)
         
     for coolRight in coolUnitBounds['maxx'].unique():
-        right = shapely.LineString([[coolRight + 0.3 * coolSpace,   geometries['coolingPad']['units'].total_bounds[3] + 0.5 * coolSpace],
-                                    [coolRight + 0.3 * coolSpace,   coolUnitBounds['maxy'].min() - 0.5 * coolSpace]])
+        right = shapely.LineString([[coolRight + 0.3 * coolSpace,   geometries['coolingPad']['units'].total_bounds[1] - 0.5 * coolSpace],
+                                    [coolRight + 0.3 * coolSpace,   coolUnitBounds['miny'].max() + 0.5 * coolSpace]])
         coldPipesMedium.append(right)
         
     return gpd.GeoSeries(warmPipesMedium), gpd.GeoSeries(coldPipesMedium), gpd.GeoSeries(mixedPipesMedium)

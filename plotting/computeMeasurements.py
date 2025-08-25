@@ -73,7 +73,7 @@ def makeMeasurements(config, geometries):
     values.append(geometries['pipes']['h2']['large'].length.sum())
 
     properties.append('Large pipe for coolant total length (m)') 
-    values.append(geometries['pipes']['cold']['large'].length.sum() + geometries['pipes']['warm']['large'].length.sum())
+    values.append(2 * geometries['pipes']['mixed']['large'].length.sum())
 
     properties.append('Cooling pad medium pipe total length (m)') 
     values.append(geometries['pipes']['cold']['medium'].length.sum() + geometries['pipes']['warm']['medium'].length.sum())
@@ -121,9 +121,9 @@ def makeMeasurements(config, geometries):
         "fcb_medpipe_length_onerun_m": geometries['pipes']['mixed']['medium'].length[0],
         "radpad_smallpipe_length_onerun_m": smallPipeHeight_mm/1000,
         "radpad_medpipe_length_onerun_m": geometries['pipes']['cold']['medium'].length[0],
-        "radpad_interpad_fcb_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum(),
-        "cold_largepipe_length_onerun_m": geometries['pipes']['cold']['large'].length.sum(),
-        "warm_largepipe_length_onerun_m": geometries['pipes']['warm']['large'].length.sum()
+        "radpad_interpad_fcb_largepipe_length_onerun_m": geometries['pipes']['mixed']['large'].length.sum(),
+        "cold_largepipe_length_onerun_m": geometries['pipes']['mixed']['large'].length.sum(),
+        "warm_largepipe_length_onerun_m": geometries['pipes']['mixed']['large'].length.sum()
     }
 
     return df, pipes

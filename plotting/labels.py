@@ -110,12 +110,19 @@ def makeLabels(geometries, style):
     # Need to dissolve to get centroid across all buidings. This can only be done on a GeoDataFrame, not a GeoSeries.
     geometries['labels']['fcbPipeL'] = {
         'name': 'FCB large\npipe(s)',
-        'xydata': [gpd.GeoDataFrame(geometry=geometries['fuelCellBuilding']['building']).dissolve().centroid.x[0], geometries['fuelCellBuilding']['building'].total_bounds[3]],
-        'xytext': (0, 2.5),
-        'h-align': 'center',
-        'v-align': 'top',
+        # 'xydata': [gpd.GeoDataFrame(geometry=geometries['fuelCellBuilding']['building']).dissolve().centroid.x[0], geometries['fuelCellBuilding']['building'].total_bounds[3]],
+        'xydata': [geometries['fuelCellBuilding']['stacks'].total_bounds[2], geometries['pipes']['mixed']['large'].total_bounds[1]],
+        'xytext': (0, -2),
+        'h-align': 'right',
+        'v-align': 'center',
         'rotation': 'horizontal',
-        'style-cat': 'mixedpipe'
+        'style-cat': 'mixedpipe',
+        'arrowprops': dict(
+            facecolor=style['mixedpipe']['color'],
+            shrink=0.05,
+            width=2,
+            headwidth=10,
+            headlength=15)
     }
 
     geometries['labels']['dcCableM'] = {
@@ -228,7 +235,7 @@ def makeLabels(geometries, style):
     geometries['labels']['invTrans'] = {
         'name': 'Inverter/\nMVTs',
         'xydata': [geometries['fuelCellBuilding']['invTrans'][2 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['fuelCellBuilding']['invTrans'].total_bounds[1]],
-        'xytext': (0, -2.5),
+        'xytext': (0, -2.6),
         'h-align': 'center',
         'v-align': 'center',
         'rotation': 'horizontal',
