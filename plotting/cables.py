@@ -27,16 +27,16 @@ def makeLargeCables(config, geometries):
 
     acLargeCables = []
     # add AC cable from substation to outside boundaries
-    acOut = shapely.LineString([[geometries['land'].total_bounds[2] + 1,                geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]],
-                                [geometries['transformerPad']['units'].total_bounds[2], geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]]])
+    acOut = shapely.LineString([[geometries['land'].total_bounds[2] + 1,                geometries['transformerPad']['units'].total_bounds[3] - transSpace[1] + 0.25],
+                                [geometries['transformerPad']['units'].total_bounds[2], geometries['transformerPad']['units'].total_bounds[3] - transSpace[1] + 0.25]])
     acLargeCables.append(acOut)
     
     # add AC cable from substation to fuel cell building
     # go to the midpoint of the leftmost fork towards invertertransformers
     invTransBounds = geometries['fuelCellBuilding']['invTrans'].bounds
     leftEnd = invTransBounds['maxx'].min() + 0.5 * (invTransBounds['minx'].unique()[1] - invTransBounds['maxx'].min())
-    ac2fcb = shapely.LineString([   [geometries['transformerPad']['units'].total_bounds[0], geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]],
-                                    [leftEnd,                                               geometries['transformerPad']['units'].total_bounds[3] - transSpace[1]]]) 
+    ac2fcb = shapely.LineString([   [geometries['transformerPad']['units'].total_bounds[0], geometries['transformerPad']['units'].total_bounds[3] - transSpace[1] + 0.25],
+                                    [leftEnd,                                               geometries['transformerPad']['units'].total_bounds[3] - transSpace[1] + 0.25]]) 
     acLargeCables.append(ac2fcb)
 
     # TODO: invTransSpace is bigger than it should be, as can be seen when rendering this line:
