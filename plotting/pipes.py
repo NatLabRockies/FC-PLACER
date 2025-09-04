@@ -8,6 +8,7 @@ Description: Create geometry for various sizes of pipes required for the plant.
 
 import geopandas as gpd
 import shapely
+from . import conversions
 from . import geometry
 
 
@@ -23,9 +24,9 @@ def addLargePipes(config, geometries):
     """
 
     roadWidth = config['general']['road']['lanecount'] * config['general']['road']['lane_width_m']
-    forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
-    coolDims = geometry.x2m(config['cooling']['unit'])['dimensions_m']
-    coolSpace = geometry.x2m(config['cooling']['pipe'])['spacing_m']
+    forkliftSpace = conversions.x2m(config['fuel']['rack'])['spacing_m']
+    coolDims = conversions.x2m(config['cooling']['unit'])['dimensions_m']
+    coolSpace = conversions.x2m(config['cooling']['pipe'])['spacing_m']
 
     # add hydrogen inlet pipe to east end of fuel cell building
     h2Supply = shapely.LineString([ [geometries['land'].total_bounds[0] - 1,                                            geometries['coolingPad']['pad'].total_bounds[3] + 0.5 * roadWidth],
@@ -59,8 +60,8 @@ def addMediumPipes(config, geometries):
         _type_: _description_
     """
 
-    forkliftSpace = geometry.x2m(config['fuel']['rack'])['spacing_m']
-    coolSpace = geometry.x2m(config['cooling']['pipe'])['spacing_m']
+    forkliftSpace = conversions.x2m(config['fuel']['rack'])['spacing_m']
+    coolSpace = conversions.x2m(config['cooling']['pipe'])['spacing_m']
     stackBounds = geometries['fuelCellBuilding']['stacks'].bounds
     coolUnitBounds = geometries['coolingPad']['units'].bounds
 

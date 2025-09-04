@@ -3,13 +3,13 @@ import numpy as np
 import pandas as pd
 import math
 import labor_cost_functions as lcf
-from helpers import conversions
+from plotting import conversions
 from scipy.optimize import fsolve
 
 def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, df_utility):
     # Calculate area in square feet
     fuelcellbuilding_area_sqm = df_plant_measurements.loc[df_plant_measurements['Property'] == 'Fuel cell building area (m2)', 'Value'].values[0]
-    fuelcellbuilding_area_sqft = conversions.sqm_to_sqft(fuelcellbuilding_area_sqm)
+    fuelcellbuilding_area_sqft = conversions.sqm2sqft(fuelcellbuilding_area_sqm)
 
     # Number of stack racks
     n_racks = equipment_ratings.loc[equipment_ratings['Equipment'] == 'Fuel cell stack', 'Number of units'].values[0]
@@ -59,7 +59,7 @@ def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, d
 
 
 def calculate_foundation_inverter_cooling(df_utility, df_plant_measurements, df_state, hist_cost_index, state):
-    cooling_pad_area_sqft = conversions.sqm_to_sqft(df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad area (m2)','Value'].values.tolist()[0])
+    cooling_pad_area_sqft = conversions.sqm2sqft(df_plant_measurements.loc[df_plant_measurements['Property']=='Cooling pad area (m2)','Value'].values.tolist()[0])
     df_fou_inv = pd.DataFrame(index=['Foundation for inverters and coolers'])
     df_fou_inv['Job Quantity'] = cooling_pad_area_sqft
     df_fou_inv['Labor Hours'] = df_utility.loc['Foundation for inverters and coolers','Labor Hours']
@@ -74,9 +74,9 @@ def calculate_trenches_costs(df_utility,df_plant_measurements, config, df_state,
     # Only AC cables are buried
     # AC cable trench length
     cable_trench_length_ft = (
-        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (big) total length (m)', 'Value'].values[0]) +
-        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (medium) total length (m)', 'Value'].values[0]) +
-        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (small) total length (m)', 'Value'].values[0])
+        conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (big) total length (m)', 'Value'].values[0]) +
+        conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (medium) total length (m)', 'Value'].values[0]) +
+        conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'AC cable (small) total length (m)', 'Value'].values[0])
     )
 
     # TODO: Discuss: do we have to keep cooling pad and FCB separate for the trench or can we restructure this to have 
@@ -89,18 +89,18 @@ def calculate_trenches_costs(df_utility,df_plant_measurements, config, df_state,
     
     # Cooling pad pipe trench length
     cooling_pad_pipe_trench_length_ft = (
-        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Large pipe for coolant total length (m)', 'Value'].values[0]) +
-        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad medium pipe total length (m)', 'Value'].values[0]) +
-        2 * conversions.m_to_ft(config['general']['pad']['spacing_mm'] / 1000)
+        conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Large pipe for coolant total length (m)', 'Value'].values[0]) +
+        conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Cooling pad medium pipe total length (m)', 'Value'].values[0]) +
+        2 * conversions.m2ft(config['general']['pad']['spacing_mm'] / 1000)
     )
 
     # FCB pipe trench length
     FCB_pipe_trench_length_ft = (
-        conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium coolant pipe total length (m)', 'Value'].values[0]) )
+        conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium coolant pipe total length (m)', 'Value'].values[0]) )
     # Hydrogen delivery pipe
     h2_delivery_pipe_trench_length_ft = (
-    conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Large pipe for hydrogen supply to system total length (m)', 'Value'].values[0])+
-    conversions.m_to_ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium hydrogen pipe total length (m)', 'Value'].values[0])
+    conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'Large pipe for hydrogen supply to system total length (m)', 'Value'].values[0])+
+    conversions.m2ft(df_plant_measurements.loc[df_plant_measurements['Property'] == 'FCB medium hydrogen pipe total length (m)', 'Value'].values[0])
                         )
 
     df_trenches['Job Quantity']=cable_trench_length_ft + cooling_pad_pipe_trench_length_ft + h2_delivery_pipe_trench_length_ft+ FCB_pipe_trench_length_ft

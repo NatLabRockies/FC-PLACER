@@ -8,6 +8,7 @@ Description: Create geometry for all the secondary components for the plant, i.e
 
 import geopandas as gpd
 import shapely
+from . import conversions
 from . import geometry
 
 
@@ -29,7 +30,7 @@ def makeBuilding(config, buildingType):
     if 'dimensions_mm' in config[buildingType]:
         building['dimensions_m'] = [x / 1000 for x in config[buildingType]['dimensions_mm']]
     elif 'dimensions_ft' in config[buildingType]:
-        building['dimensions_m'] = [geometry.feetToMillimeters(x)/1000 for x in config[buildingType]['dimensions_ft']]
+        building['dimensions_m'] = [conversions.ft2mm(x)/1000 for x in config[buildingType]['dimensions_ft']]
 
     building['geometry'] = gpd.GeoSeries([shapely.box(0, 0, building['dimensions_m'][0], building['dimensions_m'][1])])
 

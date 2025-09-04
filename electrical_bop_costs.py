@@ -3,7 +3,7 @@ import pandas as pd
 import math
 import pandas as pd
 import labor_cost_functions as lcf
-from helpers import conversions
+from plotting import conversions
 
 def compute_cable_sizing_and_costs(
     paths,
@@ -47,14 +47,14 @@ def compute_cable_sizing_and_costs(
         return max_size, math.ceil(current / ampacity_table[max_size])
 
     def compute_conductor_cost(prices, gauge, material, count):
-        return conversions.m_to_ft(count * prices.loc[gauge,material + ' price']) 
+        return conversions.m2ft(count * prices.loc[gauge,material + ' price']) 
 
     def select_conduit(conduit_data, prices, gauge, conductor_count):
         diameter = prices.loc[gauge][0]
         bundle_diameter = compute_bundle_diameter(diameter, conductor_count)
         for size in conduit_data.index:
             if conduit_data.loc[size]['Inside diameter [in]'] >= bundle_diameter:
-                cost = conversions.m_to_ft(conduit_data.loc[size]['Liquatite galvanized steel'])
+                cost = conversions.m2ft(conduit_data.loc[size]['Liquatite galvanized steel'])
                 return {'trade_size': size, 'count': math.ceil(conductor_count / 3), 'cost_per_m': cost}
         return {'trade_size': 'Unknown', 'count': 0, 'cost_per_m': 0}
 
@@ -242,8 +242,8 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     cable_gauge['DC Medium'] = min_cable_gauge_medium
     
     # Calculate total conductor cost per meter for small and medium DC cables
-    cost_conductor_DC_small_per_meter = conversions.m_to_ft(cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' price'])
-    cost_conductor_DC_medium_per_meter = conversions.m_to_ft(cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV + ' price'])
+    cost_conductor_DC_small_per_meter = conversions.m2ft(cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' price'])
+    cost_conductor_DC_medium_per_meter = conversions.m2ft(cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV + ' price'])
 
     diameter_conductor_DC_small_in = cable_costs_lowvoltage.loc[min_cable_gauge_small,material_LV+ ' OD [in]']
     diameter_conductor_DC_medium_in = cable_costs_lowvoltage.loc[min_cable_gauge_medium,material_LV+ ' OD [in]']
@@ -277,13 +277,13 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     for trade_size in conduit_sizes_prices.index.tolist():
         if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_small_min_in:
             conduit_small_trade_size = trade_size
-            conduit_small_cost_per_m = conversions.m_to_ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
+            conduit_small_cost_per_m = conversions.m2ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
             break
 
     for trade_size in conduit_sizes_prices.index.tolist():
         if conduit_sizes_prices.loc[trade_size,'Inside diameter [in]'] >= diameter_conduit_medium_min_in:
             conduit_medium_trade_size = trade_size
-            conduit_medium_cost_per_m = conversions.m_to_ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
+            conduit_medium_cost_per_m = conversions.m2ft(conduit_sizes_prices.loc[trade_size,'Liquatite galvanized steel'])
             break
 
     num_conduit_dc_small = math.ceil(num_conductors_dc_small/3)
@@ -354,9 +354,9 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     number_of_cables['AC Large'] = num_conductors_ac_large
 
     # Costs for AC cables
-    cost_conductor_AC_small_per_meter = conversions.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper price'])
-    cost_conductor_AC_medium_per_meter = conversions.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper price'])
-    cost_conductor_AC_large_per_meter = conversions.m_to_ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper price'])
+    cost_conductor_AC_small_per_meter = conversions.m2ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_small,'Copper price'])
+    cost_conductor_AC_medium_per_meter = conversions.m2ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_med,'Copper price'])
+    cost_conductor_AC_large_per_meter = conversions.m2ft(cable_costs_medvoltage.loc[min_cable_gauge_ac_large,'Copper price'])
 
     cost_allconductors_AC_small_per_meter = num_conductors_ac_small*cost_conductor_AC_small_per_meter
     cost_allconductors_AC_medium_per_meter = num_conductors_ac_med*cost_conductor_AC_medium_per_meter

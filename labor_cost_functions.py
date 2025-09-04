@@ -1,5 +1,5 @@
 import pandas as pd
-from helpers import conversions
+from plotting import conversions
 
 def get_national_datasets(paths):
 
@@ -167,7 +167,7 @@ def calculate_site_prep_NETL_cost(project_size):
 
 def calculate_pipe_labor_cost(plant_layout_params,config,pipe_labor_hours,pipe_labor_hours_material_additives,bos_quantities_FCB_pipe,bos_quantities_coolingpad_pipe,pipe_DN,pipe_length):
     shop_field_handling_hours_per_meter = (pipe_labor_hours.loc[pipe_DN,'Shop handling (labor hours per foot)']*pipe_labor_hours_material_additives.loc[pipe_DN,'Shop handling SS additive']\
-                                       + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*conversions.m_to_ft(pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive']))
+                                       + pipe_labor_hours.loc[pipe_DN,'Field handling (labor hours per foot)']*conversions.m2ft(pipe_labor_hours_material_additives.loc[pipe_DN,'Field handling SS additive']))
 
 
     number_of_rows = plant_layout_params['fuelCellBuilding']['podGrid'][0]

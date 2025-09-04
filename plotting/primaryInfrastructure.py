@@ -10,6 +10,7 @@ import geopandas as gpd
 import math
 import pandas as pd
 import shapely
+from . import conversions
 from . import geometry
 
 
@@ -28,19 +29,19 @@ def makePod(config, alignment):
     gridPerPod = config['fuel']['podrack']['grid_per_pod']
     # forkLiftSpace = config['fuel']['rack']['spacing_mm']/1000
 
-    stackMeters = geometry.x2m(config['fuel']['rack']['stack'])
+    stackMeters = conversions.x2m(config['fuel']['rack']['stack'])
     sizeStack = stackMeters['dimensions_m']
     spaceStack = stackMeters['spacing_m']
 
-    rackMeters = geometry.x2m(config['fuel']['rack'])
+    rackMeters = conversions.x2m(config['fuel']['rack'])
     forkLiftSpace = rackMeters['spacing_m']
 
-    invTransMeters = geometry.x2m(config['invertertransformer']['unit'])
+    invTransMeters = conversions.x2m(config['invertertransformer']['unit'])
     sizeInvTrans = invTransMeters['dimensions_m']
     spaceInvTrans = invTransMeters['spacing_m']
     spaceToFCB = invTransMeters['spacing_to_building_m']
 
-    stackMeters = geometry.x2m(config['fuel']['rack']['stack'])
+    stackMeters = conversions.x2m(config['fuel']['rack']['stack'])
     sizeStack = stackMeters['dimensions_m']
     spaceStack = stackMeters['spacing_m']
 
@@ -324,7 +325,7 @@ def makeCoolingPad(config, cool_count, yMax):
         }
     # determine unit dimensions
     
-    dimSpace = geometry.x2m(config['cooling']['unit'])
+    dimSpace = conversions.x2m(config['cooling']['unit'])
     pad['unit']['dimensions_m'] = dimSpace['dimensions_m']
     pad['unit']['spacing_m'] = dimSpace['spacing_m']
 
@@ -406,7 +407,7 @@ def makeSingleTransformerPad(config, yMax):
     # make the polygon
     spacing_m = [x / 1000 for x in config['transformer']['unit']['spacing_mm']]
     pad['unit']['dimensions_m'][1] = yMax - 2 * spacing_m[0]
-    pad['unit']['dimensions_m'][0] = (geometry.sqft2sqmm(config['transformer']['pad']['area_sqft']) / 1000000) / pad['unit']['dimensions_m'][1]
+    pad['unit']['dimensions_m'][0] = (conversions.sqft2sqmm(config['transformer']['pad']['area_sqft']) / 1000000) / pad['unit']['dimensions_m'][1]
 
     unitPoly = gpd.GeoSeries([shapely.box(  spacing_m[0], spacing_m[1],
                                             pad['unit']['dimensions_m'][0] + spacing_m[0],
