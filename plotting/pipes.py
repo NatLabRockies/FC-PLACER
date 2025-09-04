@@ -12,7 +12,7 @@ from . import conversions
 from . import geometry
 
 
-def addLargePipes(config, geometries):
+def makeLargePipes(config, geometries):
     """_summary_
 
     Args:
@@ -49,7 +49,7 @@ def addLargePipes(config, geometries):
     return gpd.GeoSeries(h2Supply), gpd.GeoSeries(warmPipesLarge)#, gpd.GeoSeries(coldPipesLarge)
 
 
-def addMediumPipes(config, geometries):
+def makeMediumPipes(config, geometries):
     """_summary_
 
     Args:

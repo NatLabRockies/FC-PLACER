@@ -269,7 +269,7 @@ def makeFuelCellBuilding(config):
     return fuelCellBuilding, config
 
 
-def addUnits(pad): 
+def makeUnits(pad): 
     """
     Create all units that go on a pad based on pad configuration.
 
@@ -344,7 +344,7 @@ def makeCoolingPad(config, cool_count, yMax):
     margin = pad['unit']['spacing_m'][0]
     
     # make unit geometries on pad
-    pad = addUnits(pad)
+    pad = makeUnits(pad)
 
     # compute pad dimensions and make geometry
     padBounds = pad['unit']['geometry'].total_bounds
