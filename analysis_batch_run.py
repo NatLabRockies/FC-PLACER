@@ -11,7 +11,7 @@ project_years = list(range(2025,2051,1))
 #project_years = [2025]
 
 cost_scenarios = [
-                       'low',
+                        'low',
                         'mid',
                         'high'
                         ]
