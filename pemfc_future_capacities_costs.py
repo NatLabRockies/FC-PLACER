@@ -445,9 +445,9 @@ plt.close(fig = None)
 []
 
 fig,ax = plt.subplots(1,1,dpi = resolution)
-ax.plot(atb_2024_invertertransformercost_interpolated['Inverter high ($/kW)'],label = 'Conservative',marker = 'd',markersize = 4,linestyle = '-',color='darkslategrey')
+ax.plot(atb_2024_invertertransformercost_interpolated['Inverter high ($/kW)'],label = 'Conservative',marker = 's',markersize = 4,linestyle = '-',color='darkslategrey')
 ax.plot(atb_2024_invertertransformercost_interpolated['Inverter mid ($/kW)'],label = 'Mid',marker = '.',markersize = 4,linestyle = '-', color='orange')
-ax.plot(atb_2024_invertertransformercost_interpolated['Inverter low ($/kW)'],label = 'Advanced',marker = 's',markersize = 4,linestyle = '-',color='darkblue')
+ax.plot(atb_2024_invertertransformercost_interpolated['Inverter low ($/kW)'],label = 'Advanced',marker = 'd',markersize = 4,linestyle = '-',color='darkblue')
 ax.spines[['left','top','right','bottom']].set_linewidth(1.5)
 ax.tick_params(axis = 'x',labelsize = tickfontsize,direction = 'in',width=1.5)
 ax.tick_params(axis = 'y',labelsize = tickfontsize,direction = 'in',width = 1.5)
