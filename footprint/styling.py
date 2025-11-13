@@ -2,7 +2,8 @@
 File: styling.py
 Author: Andy Berres
 Date: May 2025
-Description: Some functions that help with styling (similar colors but darker)
+Description: Some functions that help with styling (similar colors but darker).
+Note: Not currently in use
 """
 
 

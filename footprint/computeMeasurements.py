@@ -44,16 +44,16 @@ def makeMeasurements(config, geometries):
     values.append(geometries['land'].area)
 
     properties.append('AC cable (big) total length (m)')
-    values.append(geometries['cable']['ac']['large'].length.sum())
+    values.append(geometries['cables']['ac']['large'].length.sum())
 
     properties.append('AC cable (medium) total length (m)')
-    values.append(geometries['cable']['ac']['medium'].length.sum())
+    values.append(geometries['cables']['ac']['medium'].length.sum())
 
     properties.append('AC cable (small) total length (m)')
-    values.append(geometries['cable']['ac']['small'].length.sum())
+    values.append(geometries['cables']['ac']['small'].length.sum())
     
     properties.append('DC cable (medium) total length (m)')
-    values.append(geometries['cable']['dc']['medium'].length.sum())
+    values.append(geometries['cables']['dc']['medium'].length.sum())
 
     # - for each pod:
     #     - for each x-axis pair of stacks, wire left and right stack in series

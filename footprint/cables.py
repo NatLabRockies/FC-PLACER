@@ -7,10 +7,8 @@ Description: Create geometry for various sizes of cables required for the plant.
 
 
 import geopandas as gpd
-import math
 import shapely
 from . import conversions
-from . import geometry
 
 
 def makeLargeCables(config, geometries):
@@ -121,3 +119,17 @@ def makeSmallCables(config, geometries):
             acSmallCables.append(cable)
 
     return gpd.GeoSeries(acSmallCables)
+
+
+def appendCables(geometries, acLCableGeo, acMCableGeo, dcMCableGeo, acSCableGeo):
+    geometries['cables'] = {
+            'ac': {
+                'large': acLCableGeo,
+                'medium': acMCableGeo,
+                'small': acSCableGeo
+            },
+            'dc': {
+                'medium': dcMCableGeo
+            }
+    }
+    return geometries

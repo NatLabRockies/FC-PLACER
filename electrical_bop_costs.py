@@ -3,7 +3,7 @@ import pandas as pd
 import math
 import pandas as pd
 import labor_cost_functions as lcf
-from plotting import conversions
+from footprint import conversions
 
 def compute_cable_sizing_and_costs(
     paths,

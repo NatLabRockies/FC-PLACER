@@ -2,7 +2,7 @@
 File: geometry.py
 Author: Andy Berres
 Date: June 2025
-Description: Geometry helper functions
+Description: Wrapper functions for geometric operations in shapely and pandas.
 """
 
 

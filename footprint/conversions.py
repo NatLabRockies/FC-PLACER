@@ -1,3 +1,10 @@
+"""
+File: conversions.py
+Author: Andy Berres
+Date: June 2025
+Description: Helper functions for various conversions between units.
+"""
+
 import json
 
 

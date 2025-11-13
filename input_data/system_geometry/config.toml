@@ -1,6 +1,10 @@
 title = "Hydrogen Fuel Stack Configuration"
 scenario_kW = 100000
 
+[plotting]
+    style = 'subtle'
+    figfontsize = 40
+
 [general]
     [general.road]
         lane_width_m = 3.5
