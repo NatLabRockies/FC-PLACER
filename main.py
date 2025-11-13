@@ -1,13 +1,16 @@
-# Evan Reznicek, Yijin Li
+# Evan Reznicek, Yijin Li, Andy Berres
 # June 3, 2025
-# Cost analysis code rewrite for clean up/generalization
-import yaml
-import tomllib
+# Cost analysis code rewrite for clean up/generalization and integration with geometry generation code.
+
+import json
+import math
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import pickle
-import json
-import numpy as np
-import math
+import tomllib
+import yaml
+
 
 import labor_cost_functions as lcf
 import financials as fin
@@ -17,7 +20,12 @@ import electrical_bop_costs as ebop
 import structural_bop_costs as sbop
 import indirect_costs as ic
 
-
+import footprint.cables as cables
+import footprint.computeMeasurements as computeMeasurements
+import footprint.plotting as plotting
+import footprint.pipes as pipes
+import footprint.primaryInfrastructure as primaryInfra
+import footprint.secondaryInfrastructure as secondaryInfra
 
 
 class PEM_FC_Cost_Analysis:
@@ -26,6 +34,7 @@ class PEM_FC_Cost_Analysis:
         self.timeframe = timeframe
         self.project_year = project_year
         self.cost_scenario = cost_scenario
+
 
     def load_inputs(self):
         #Load the YAML file
@@ -47,13 +56,6 @@ class PEM_FC_Cost_Analysis:
         self.inverter_unit_rating_kw_dc = self.config['inverter']['unit']['rating']['rating']
         self.cooling_unit_rating_kw_dc = self.config['cooling']['unit']['rating']['rating']
         self.paths = self.yaml_file['paths']
-
-        with open(self.paths['parameters_pod'], 'rb') as f:
-            self.plant_layout_params = pickle.load(f)
-
-        with open(self.paths['pipe_params'], 'rb') as f:
-            self.pipe_params = json.load(f)
-
         
         # Load all relevant datasets
         self.df_equipment_costs = pd.read_csv(self.paths['equipment_costs'], index_col=0)
@@ -69,13 +71,13 @@ class PEM_FC_Cost_Analysis:
         self.df_trans = pd.read_excel(self.paths['overhead_excel'], sheet_name='Transmission Line', index_col=0)
         self.df_EPC_perc = pd.read_csv(self.paths['epc_percent'], index_col=0)
         self.df_contingency_perc = pd.read_csv(self.paths['contigency_percent'], index_col=0)
-        self.df_plant_measurements = pd.read_csv(self.paths['measurements_pod'])
         self.state_list = self.yaml_file['defaults']['states']
         self.labor_data_year = self.yaml_file['defaults']['labor_data_year']
         self.analysis_year = self.yaml_file['defaults']['analysis_year']
         self.coeffs = self.yaml_file['cooling_unit_calc']['coeffs']
         self.cooling_unit_cost = self.yaml_file['cooling_unit_calc']['cost']
         self.pipe_schedules = pd.read_csv(self.paths['pipe_dimensions'],index_col = None,header = 0)
+
 
     def inputs_processing(self):
         self.inverter_rating_kw_ac = self.system_rating_kw_ac / self.transformer_efficiency
@@ -107,6 +109,26 @@ class PEM_FC_Cost_Analysis:
                 ['Cooling', self.cooling_unit_rating_kw_dc, self.n_cooling_units]
             ]
         )
+        self.equipment_ratings.set_index('Equipment', inplace=True)
+        self.equipment_ratings.to_csv(self.paths['equipment_ratings'])
+
+        # make variable names for relevant inputs, do some simple calculations, and save them to local config (parameters_pod)
+        podGrid = self.config['fuel']['podrack']['grid_per_pod']
+        xPodCount = self.config['general']['layout']['x_pod_count']
+        fcb_count = int(self.equipment_ratings.loc['Fuel cell stack', 'Number of units'])
+        cool_count = int(self.equipment_ratings.loc['Cooling', 'Number of units'])
+        invtrans_count = math.ceil(fcb_count / (podGrid[0] * podGrid[1] * podGrid[2]))
+
+        self.config['fuel']['rack']['stack']['count'] = fcb_count
+        self.config['invertertransformer']['unit']['count'] = invtrans_count
+        self.config['cooling']['unit']['count'] = cool_count
+        self.config['fuel']['podrack']['grid'] = [xPodCount, math.ceil(invtrans_count/xPodCount)]
+
+        spacing_m = self.config['general']['pad']['spacing_mm']/1000
+        roadWidth = self.config['general']['road']['lanecount'] * self.config['general']['road']['lane_width_m']
+        self.config['general']['pad']['spacing_m'] = spacing_m
+        self.config['general']['pad']['roadWidth'] = roadWidth
+        self.config['general']['pad']['roadMargin'] = (spacing_m - roadWidth) / 2
 
         self.pemfc_cost_USDpkW = self.df_pemfc_costs.loc[self.project_year,'PEMFC ' + self.cost_scenario + ' ($/kW)']
         self.inverter_cost_USDpkW = self.df_invtrans_costs.loc[self.project_year,'Inverter ' + self.cost_scenario + ' ($/kW)']
@@ -117,6 +139,64 @@ class PEM_FC_Cost_Analysis:
         self.df_equipment_costs.loc['Cooling','Cost ($/kWnet)'] = self.n_cooling_units*self.cooling_unit_cost/self.fuelcell_system_inverter_rating_kw_dc
 
         []
+
+    def geometry_generation(self, makeMap=False):
+        # create all primary infrastructure (buildings, pads, fuel cells, invertertransformers, cooling units, transformers)
+        fuelCellBuilding, self.config = primaryInfra.makeFuelCellBuilding(self.config)
+        coolingPad, self.config = primaryInfra.makeCoolingPad(self.config, fuelCellBuilding['dimensions_m'][1])
+        transformerPad = primaryInfra.makeSingleTransformerPad(self.config, fuelCellBuilding['dimensions_m'][1])
+        controlBuilding = secondaryInfra.makeBuilding(self.config, 'control')
+        securityGate = secondaryInfra.makeBuilding(self.config, 'gate')
+
+        # move primary infrastructure
+        geometries = primaryInfra.moveStructures(   self.config, coolingPad, fuelCellBuilding, transformerPad, 
+                                                    controlBuilding, securityGate)
+        
+        # make pipes
+        warmPipesMGeo, coldPipesMGeo, mixedPipesMGeo = pipes.makeMediumPipes(self.config, geometries)
+        h2PipeGeo, mixedPipesLGeo = pipes.makeLargePipes(self.config, geometries)
+        geometries = pipes.appendPipes( geometries, warmPipesMGeo, coldPipesMGeo, mixedPipesMGeo, 
+                                        h2PipeGeo, mixedPipesLGeo)
+
+        # make pipes
+        warmPipesMGeo, coldPipesMGeo, mixedPipesMGeo = pipes.makeMediumPipes(self.config, geometries)
+        h2PipeGeo, mixedPipesLGeo = pipes.makeLargePipes(self.config, geometries)
+        geometries = pipes.appendPipes( geometries, warmPipesMGeo, coldPipesMGeo, mixedPipesMGeo, 
+                                        h2PipeGeo, mixedPipesLGeo)
+
+        # make cables 
+        acLCableGeo = cables.makeLargeCables(self.config, geometries)
+        acMCableGeo, dcMCableGeo = cables.makeMediumCables(self.config, geometries)
+        acSCableGeo = cables.makeSmallCables(self.config, geometries)
+        geometries = cables.appendCables(geometries, acLCableGeo, acMCableGeo, dcMCableGeo, acSCableGeo)
+
+        # make structures
+        parkingPadGeo, parkingSpotGeo = secondaryInfra.makeParking(self.config, geometries)
+        geometries = secondaryInfra.appendParking(geometries, parkingPadGeo, parkingSpotGeo)
+
+        roadsGeo = secondaryInfra.makeRoads(self.config, geometries)
+        yellowlinesGeo, stopbarsGeo = secondaryInfra.makeRoadMarkings(self.config, geometries)
+        geometries = secondaryInfra.appendRoads(geometries,roadsGeo, yellowlinesGeo, stopbarsGeo)
+
+        pondGeo = secondaryInfra.makePond(geometries, 0.6, 0.3)
+        geometries = secondaryInfra.appendPond(geometries, pondGeo)
+
+        df, pipeDict = computeMeasurements.makeMeasurements(self.config, geometries)
+
+        # set local variables
+        self.plant_layout_params = geometries
+        self.df_plant_measurements = df
+        self.pipe_params = pipeDict
+
+        # write out intermediate results
+        with open(self.paths['parameters_pod'], 'wb') as picklefile:
+            pickle.dump(geometries, picklefile)
+        df.to_csv(self.paths['measurements_pod'], index=False)
+        with open(self.paths['pipe_params'], 'w') as jsonfile:
+            json.dump(pipeDict, jsonfile)
+
+        if makeMap:
+            plotting.plotMap(self.config, geometries)
 
     def cost_model(self):
         self.df_cpi, self.df_spi, self.labor_install_data = lcf.get_national_datasets(paths=self.paths)

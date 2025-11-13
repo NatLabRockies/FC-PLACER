@@ -16,11 +16,15 @@ cost_scenarios = [
                         'high'
                         ]
 
+# switch to turn map creation on or off
+makeMap = False 
+
 for year in project_years:
     for scenario in cost_scenarios:
         batch_run = PEM_FC_Cost_Analysis(yaml_path,timeframe,year,scenario)
         batch_run.load_inputs()        
         batch_run.inputs_processing()
+        batch_run.geometry_generation(makeMap)
         batch_run.cost_model()    
         print('Done!')
 

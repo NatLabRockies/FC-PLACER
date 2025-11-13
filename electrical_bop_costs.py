@@ -3,7 +3,7 @@ import pandas as pd
 import math
 import pandas as pd
 import labor_cost_functions as lcf
-from plotting import conversions
+from footprint import conversions
 
 def compute_cable_sizing_and_costs(
     paths,
@@ -73,7 +73,7 @@ def compute_cable_sizing_and_costs(
     conduit_data = load_conduit_data(paths['grainger_conduit_sizes_prices'])
 
 
-    fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
+    fuelcell_stack_power_kW = equipment_ratings.loc['Fuel cell stack','Unit rating (kW/unit)']
     num_stacks_in_series = np.floor(inverter_stack_VDC_max/fuelcell_stack_VDC_max)
     voltage_system_DC = num_stacks_in_series*fuelcell_stack_VDC_min
 
@@ -181,7 +181,7 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     # Determine fuel cell cable costing
 
     # Fuel cell stack and inverter voltages
-    fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
+    fuelcell_stack_power_kW = equipment_ratings.loc['Fuel cell stack','Unit rating (kW/unit)']
     fuelcell_stack_VDC_min = 500
     fuelcell_stack_VDC_max = 750 # Eventually should be an input
     inverter_stack_VDC_max = 1500 # Eventually should be an input
@@ -190,7 +190,7 @@ def cable_size_cost_analysis(paths,equipment_ratings,plant_layout_params):
     inverter_max_current_ADC = 3700
     mvt_VAC = 34500
 
-    fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0]
+    # fuelcell_stack_power_kW = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Unit rating (kW/unit)'].values.tolist()[0] # duplicate
     num_stacks_in_series = np.floor(inverter_stack_VDC_max/fuelcell_stack_VDC_max)
     voltage_system_DC = num_stacks_in_series*fuelcell_stack_VDC_min
 
@@ -563,7 +563,7 @@ def calculate_grounding_cable_costs(paths,df_plant_measurements, plant_layout_pa
 def calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index, size_factor):
     df_junc = pd.DataFrame(index=['Junction/Combiner Boxes'])
 
-    num_stacks = equipment_ratings.loc[equipment_ratings['Equipment']=='Fuel cell stack','Number of units'].values.tolist()[0]
+    num_stacks = equipment_ratings.loc['Fuel cell stack','Number of units']
     
     # Need to make this calculation more intelligent
     df_junc['Job Quantity'] = num_stacks/12/12
@@ -575,7 +575,8 @@ def calculate_junction_box_costs(equipment_ratings, df_utility, df_state, state,
 
 def calculate_inverter_house_costs(equipment_ratings, df_utility, df_state, state, hist_cost_index):
     df_inv_house = pd.DataFrame(index=['Inverter House'])
-    num_inverters = equipment_ratings.loc[equipment_ratings['Equipment']=='Inverter/MVT','Number of units'].values.tolist()[0]
+    num_inverters = equipment_ratings.loc['Inverter/MVT','Number of units']
+    
     # Need to check this calculation in the future
     df_inv_house['Job Quantity'] = num_inverters
     df_inv_house['Labor Hours'] = df_utility.loc['Inverter House', 'Labor Hours']

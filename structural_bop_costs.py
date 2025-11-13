@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import math
 import labor_cost_functions as lcf
-from plotting import conversions
+from footprint import conversions
 from scipy.optimize import fsolve
 
 def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, df_utility):
@@ -12,7 +12,7 @@ def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, d
     fuelcellbuilding_area_sqft = conversions.sqm2sqft(fuelcellbuilding_area_sqm)
 
     # Number of stack racks
-    n_racks = equipment_ratings.loc[equipment_ratings['Equipment'] == 'Fuel cell stack', 'Number of units'].values[0]
+    n_racks = equipment_ratings.loc['Fuel cell stack', 'Number of units']
 
     # Load cost template CSV (should already be loaded once globally ideally
 
