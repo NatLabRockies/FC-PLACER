@@ -98,7 +98,7 @@ def makeLabels(geometries, style):
     }
 
     geometries['labels']['transformer'] = {
-        'name': 'High voltage substation',
+        'name': 'High-voltage substation',
         'xydata': [geometries['transformerPad']['units'][0].centroid.x, geometries['transformerPad']['units'][0].centroid.y],
         'xytext': (0, 0),
         'h-align': 'center',
@@ -259,7 +259,7 @@ def makeLabels(geometries, style):
     }
 
     geometries['labels']['acOutCable'] = {
-        'name': 'High voltage AC out',
+        'name': 'High-voltage AC out',
         'xydata': [geometries['cable']['ac']['large'].iloc[0].centroid.x, geometries['cable']['ac']['large'].total_bounds[3]],
         'xytext': (3, 0),
         'h-align': 'center',
