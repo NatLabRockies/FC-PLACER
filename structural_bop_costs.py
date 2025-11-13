@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import math
 import labor_cost_functions as lcf
-from plotting import conversions
+from footprint import conversions
 from scipy.optimize import fsolve
 
 def calculate_fuelcellbuilding_costs(df_plant_measurements, equipment_ratings, df_utility):
