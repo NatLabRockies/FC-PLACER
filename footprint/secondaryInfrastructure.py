@@ -276,3 +276,25 @@ def makePond(geometries, s, t):
     dilated = poly.buffer(30)
     pond = dilated.buffer(-20)
     return gpd.GeoSeries(pond)
+
+
+def appendParking(geometries, parkingPadGeo, parkingSpotGeo):
+    geometries['parking'] = {
+        'pad': parkingPadGeo,
+        'spots': parkingSpotGeo
+    }
+    return geometries
+
+
+def appendRoads(geometries,roadsGeo, yellowlinesGeo, stopbarsGeo):
+    geometries['road'] = {
+        'surface': roadsGeo,
+        'yellowlines': yellowlinesGeo,
+        'stopbars': stopbarsGeo
+    }
+    return geometries
+
+
+def appendPond(geometries, pondGeo):
+    geometries['pond'] = pondGeo
+    return geometries

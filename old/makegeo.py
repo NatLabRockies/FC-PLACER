@@ -3,7 +3,7 @@ import math
 import matplotlib.pyplot as plt
 import numpy as np
 import shapely
-import plotting.geometry as geometry
+import footprint.geometry as geometry
 
 def addPod(gridX, gridY, config, fuelCellBuilding):
     """Makes geometry for a pods, alternating left-oriented (stacks on left) and right-oriented (stacks on right) pods

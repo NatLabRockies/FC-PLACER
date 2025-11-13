@@ -7,6 +7,7 @@ Description: Create geometry for all the primary components for the plant, i.e. 
 
 
 import geopandas as gpd
+import itertools
 import math
 import pandas as pd
 import shapely
@@ -300,7 +301,7 @@ def makeUnits(pad):
     return pad
 
 
-def makeCoolingPad(config, cool_count, yMax):
+def makeCoolingPad(config, yMax):
     """
     Makes the cooling pad as well as the associated units within.
 
@@ -323,8 +324,10 @@ def makeCoolingPad(config, cool_count, yMax):
             },
             'geometry': None
         }
-    # determine unit dimensions
     
+    cool_count = config['cooling']['unit']['count']
+
+    # determine unit dimensions
     dimSpace = conversions.x2m(config['cooling']['unit'])
     pad['unit']['dimensions_m'] = dimSpace['dimensions_m']
     pad['unit']['spacing_m'] = dimSpace['spacing_m']
@@ -424,3 +427,64 @@ def makeSingleTransformerPad(config, yMax):
     pad['area'] = {'amount': pad['dimensions_m'][0] * pad['dimensions_m'][1], 'unit': 'sqm'}
     
     return pad
+
+
+def moveStructures(config, coolingPad, fuelCellBuilding, transformerPad, controlBuilding, securityGate):
+
+    spacing_m = config['general']['pad']['spacing_m']
+    roadWidth = config['general']['pad']['roadWidth']
+    roadMargin = config['general']['pad']['roadMargin']
+
+    # move cooling pad to make space for road
+    coolingPadGeo = coolingPad['geometry'].translate(spacing_m, spacing_m)
+    coolingUnitGeo = coolingPad['unit']['geometry'].translate(spacing_m, spacing_m)
+
+    # move fuel cell building next to cooling pad with space for another road in between
+    fcbGeo = fuelCellBuilding['geometry'].translate(spacing_m + coolingPadGeo.total_bounds[2], spacing_m)
+    fcbStackGeo = fuelCellBuilding['pods']['stacks']['geometry'].translate(spacing_m + coolingPadGeo.total_bounds[2], spacing_m)
+    fcbInvTransGeo = fuelCellBuilding['pods']['inverterTransformers']['geometry'].translate(spacing_m + coolingPadGeo.total_bounds[2], spacing_m)
+
+    # move transformer next to fuel cell building with space for another road in between
+    transPadGeo = transformerPad['geometry'].translate(spacing_m + fcbGeo.total_bounds[2], spacing_m)
+    transUnitGeo = transformerPad['unit']['geometry'].translate(spacing_m + fcbGeo.total_bounds[2], spacing_m)
+
+    # move control building north of cooling pad
+    controlGeo = controlBuilding['geometry'].translate(spacing_m, spacing_m + coolingPadGeo.total_bounds[3])
+
+    # move security gate to north east corner of the area
+    securityGeo = securityGate['geometry']
+    securityGeo = securityGeo.translate(transPadGeo.total_bounds[2] - (securityGeo.total_bounds[2] - securityGeo.total_bounds[0]), 
+                                        controlGeo.total_bounds[3] + 0.5 * roadMargin)
+
+    # get the total extent of main elements and create a land plot around them.
+    # add in spacing on all sides
+    elementBounds = pd.concat([coolingPadGeo, fcbGeo, transPadGeo, controlGeo]).total_bounds
+    spacings = [x * spacing_m for x in [-1, -1, 1, 1]]
+    elementBounds = [sum(x) for x in itertools.zip_longest(elementBounds, spacings)]
+    landGeo = geometry.total_bounds2Poly(elementBounds)
+
+    geometries = {
+        'general': config['general'],
+        'coolingPad': {
+            'pad': coolingPadGeo,
+            'units': coolingUnitGeo,
+            'grid': config['cooling']['grid']
+        },
+        'fuelCellBuilding': {
+            'building': fcbGeo,
+            'stacks': fcbStackGeo, # flat geometry
+            'invTrans': fcbInvTransGeo,
+            'podGrid': config['fuel']['podrack']['grid'],
+            'buildingHeight': fuelCellBuilding['dimensions_m'][2],
+            'nStacks': len(fcbStackGeo) * config['fuel']['podrack']['grid_per_pod'][2] # adding vertical stacking here
+        },
+        'transformerPad': {
+            'pad': transPadGeo,
+            'units': transUnitGeo
+        },
+        'controlBuilding': controlGeo,
+        'securityGate': securityGeo,
+        'land': landGeo
+    }
+
+    return geometries

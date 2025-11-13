@@ -2,7 +2,7 @@
 File: labels.py
 Author: Andy Berres
 Date: June 2025
-Description: Create labels for all the structures to annotate the map 
+Description: Create labels for all the structures to annotate the map. 
 """
 
 
@@ -185,7 +185,7 @@ def makeLabels(geometries, style):
 
     geometries['labels']['dcCableM'] = {
         'name': 'DC medium\ncable(s)',
-        'xydata': [geometries['cable']['dc']['medium'][0].centroid.x, geometries['cable']['dc']['medium'].total_bounds[3]],
+        'xydata': [geometries['cables']['dc']['medium'][0].centroid.x, geometries['cables']['dc']['medium'].total_bounds[3]],
         'xytext': (0, 3),
         'h-align': 'center',
         'v-align': 'center',
@@ -199,10 +199,10 @@ def makeLabels(geometries, style):
             headlength=15)
     }           
 
-    xOffset = geometries['cable']['ac']['small'].total_bounds[0] + 0.5 * (geometries['cable']['ac']['small'][0].centroid.x - geometries['cable']['ac']['small'].total_bounds[0])
+    xOffset = geometries['cables']['ac']['small'].total_bounds[0] + 0.5 * (geometries['cables']['ac']['small'][0].centroid.x - geometries['cables']['ac']['small'].total_bounds[0])
     geometries['labels']['acCableS'] = {
         'name': 'AC small\ncable(s)',
-        'xydata': [xOffset, geometries['cable']['ac']['small'].total_bounds[1]],
+        'xydata': [xOffset, geometries['cables']['ac']['small'].total_bounds[1]],
         'xytext': (0, -3.15),
         'h-align': 'center',
         'v-align': 'center',
@@ -228,7 +228,7 @@ def makeLabels(geometries, style):
 
     geometries['labels']['acCableM'] = {
         'name': 'AC medium\ncable(s)',
-        'xydata': [geometries['cable']['ac']['medium'].iloc[-1].centroid.x, geometries['cable']['ac']['medium'].bounds.miny.iloc[-1]],
+        'xydata': [geometries['cables']['ac']['medium'].iloc[-1].centroid.x, geometries['cables']['ac']['medium'].bounds.miny.iloc[-1]],
         'xytext': (0, -3.15),
         'h-align': 'center',
         'v-align': 'center',
@@ -244,7 +244,7 @@ def makeLabels(geometries, style):
 
     geometries['labels']['acCableL'] = {
         'name': 'AC large\ncable',
-        'xydata': [geometries['fuelCellBuilding']['invTrans'][3 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['cable']['ac']['large'].bounds.maxy.iloc[1]],
+        'xydata': [geometries['fuelCellBuilding']['invTrans'][3 * geometries['fuelCellBuilding']['podGrid'][1]].centroid.x, geometries['cables']['ac']['large'].bounds.maxy.iloc[1]],
         'xytext': (0, 2),
         'h-align': 'center',
         'v-align': 'center',
@@ -260,7 +260,7 @@ def makeLabels(geometries, style):
 
     geometries['labels']['acOutCable'] = {
         'name': 'High-voltage AC out',
-        'xydata': [geometries['cable']['ac']['large'].iloc[0].centroid.x, geometries['cable']['ac']['large'].total_bounds[3]],
+        'xydata': [geometries['cables']['ac']['large'].iloc[0].centroid.x, geometries['cables']['ac']['large'].total_bounds[3]],
         'xytext': (3, 0),
         'h-align': 'center',
         'v-align': 'center',

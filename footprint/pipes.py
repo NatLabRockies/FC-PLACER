@@ -94,3 +94,22 @@ def makeMediumPipes(config, geometries):
         coldPipesMedium.append(right)
         
     return gpd.GeoSeries(warmPipesMedium), gpd.GeoSeries(coldPipesMedium), gpd.GeoSeries(mixedPipesMedium)
+
+
+def appendPipes(geometries, warmPipesMGeo, coldPipesMGeo, mixedPipesMGeo, h2PipeGeo, mixedPipesLGeo):
+    geometries['pipes'] = {
+        'warm': {
+            'medium': warmPipesMGeo,
+        },
+        'cold': {
+            'medium': coldPipesMGeo,
+        },
+        'mixed': {
+            'large': mixedPipesLGeo,
+            'medium': mixedPipesMGeo
+        },
+        'h2': {
+            'large': h2PipeGeo
+        }
+    }
+    return geometries
