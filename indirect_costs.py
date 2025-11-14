@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-from plotting import conversions
+from footprint import conversions
 import electrical_bop_costs as ebop
 import labor_cost_functions as lcf
 
