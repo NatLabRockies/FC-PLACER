@@ -207,11 +207,8 @@ def makeFuelCellBuilding(config):
                             'spacing_m': None,              # individual pod spacing
                             'inverterTransformers': {},     # GeoSeries of all inverter-transformers
                             'stacks': {}                    # GeoSeries of all stacks
-        }
                         }
-    
-    equipment = pd.read_csv('results/equipment_ratings.csv')
-    equipment.set_index('Equipment', inplace=True)
+    }
     
     gridPerPod = config['fuel']['podrack']['grid_per_pod']
     podGrid = config['fuel']['podrack']['grid']

@@ -15,8 +15,8 @@ fuelcell_stack_efficiency_ratedpower_EOL_LHV: 0.447
 paths:
 
   # Raw Input Data
-
   equipment_costs: "input_data/raw/equipment_costs.csv"
+  equipment_ratings: "input_data/raw/equipment_ratings.csv"
   pemfc_costs: "input_data/raw/pemfc_future_cost_estimates.csv"
   invtrans_costs: "input_data/raw/invtrans_future_cost_estimates.csv"
   system_params: "input_data/raw/system_params.json"
@@ -43,8 +43,8 @@ paths:
   pipe_params: "input_data/system_geometry/pipes.json"
 
   # Output
-  output_directory_excel: "Results/Excel sheets"
-  output_directory_csv: "Results/Results for plotting"
+  output_directory_excel: "results/Excel sheets"
+  output_directory_csv: "results/Results for plotting"
 
   # Labor Hours and Cost Categories
   pipe_labor_hours: "input_data/raw/labor_hours/labor_hours.csv"
