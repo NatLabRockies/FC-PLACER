@@ -1,0 +1,16 @@
+name: hcad_env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pandas
+  - matplotlib
+  - scipy
+  - geopandas
+  - shapely        # optional; geopandas depends on it
+  - pyyaml         # provides `import yaml`
+  - openpyxl       # Excel .xlsx read/write
+  - xlrd           # Excel .xls read support
+  - xlsxwriter     # Required for pd.ExcelWriter(engine='xlsxwriter')
+  - pip

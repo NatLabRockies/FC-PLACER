@@ -4,10 +4,10 @@ Clone the repository to the desired file directory on your computer.
 # How to Run
 To run the whole pipeline, follow these steps:
 ```
-conda env create -f environment.yml             # update file name
-conda activate environment                      # update name e.g. alpaca-env 
+conda env create -f environment.yaml             
+conda activate hcad_env               
 python analysis_batch_run.py
-python postprocessing_combine_results_csv_files.py
+python postprocessing_combine_result_csv_files.py
 python plot_scenario_vs_time.py
 ```
 
