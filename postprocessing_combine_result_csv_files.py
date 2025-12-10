@@ -16,7 +16,8 @@ warnings.simplefilter("ignore",UserWarning)
 
 Scenario1 = 'LDES_BOP'
 
-dir0 = 'results\\Results for plotting\\'
+#dir0 = 'results\\Results for plotting\\'
+dir0 = os.path.join('results', 'Results for plotting')
 
 dir1 = dir0                                                                                 # Location of csv files
 
@@ -49,9 +50,9 @@ for files2load in os.listdir(dir1):
 # Connecting to the database file
 ### conn.close()
 sqlite_file = 'Default_summary.db'  # name of the sqlite database file
-if os.path.exists(dir0+'/'+sqlite_file):
-    os.remove(dir0+'/'+sqlite_file)
-conn = sqlite3.connect(dir0+sqlite_file)    # Setup connection with sqlite
+if os.path.exists(os.path.join(dir0, sqlite_file)):
+    os.remove(os.path.join(dir0, sqlite_file))
+conn = sqlite3.connect(os.path.join(dir0, sqlite_file))    # Setup connection with sqlite
 c = conn.cursor()
 
 if 1==1:            # This section captures the scenario table from summary files
@@ -99,7 +100,7 @@ if 1==1:            # This section captures the summary files
         #i0=0
         # Creating Summary Table header
         #files2load_summary_data = pd.read_csv(dir0+files2load_summary[i0+1],sep=',',header=0,names=['Data'],skiprows=[0,1]).T
-        files2load_summary_data = pd.read_csv(dir0+files2load_summary[i0+1],sep=',',header=0,names=['Data']).T
+        files2load_summary_data = pd.read_csv(os.path.join(dir0, files2load_summary[i0+1]),sep=',',header=0,names=['Data']).T
         # if Scenario1 == 'Green_steel_ammonia_electrolysis':
         #     files2load_summary_data = files2load_summary_data.drop(['Fraction of electricity from renewables (-)'],axis=1)
         # files2load_summary_data = files2load_summary_data.astype(float)

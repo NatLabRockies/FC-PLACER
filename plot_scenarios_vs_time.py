@@ -13,13 +13,17 @@ import matplotlib.axes as axes
 import sqlite3
 
 # Establish plot directory
-plot_directory = 'Plots//'
+plot_directory = os.path.join('Plots')
 
 # Read in results
-results_dir = 'results/Results for plotting'
+results_dir = os.path.join('results', 'Results for plotting')
+
+# Path to the SQLite database
+db_path = os.path.join(results_dir, 'Default_summary.db')
+
 # Read in the summary data from the electrolysis case database
-conn = sqlite3.connect(results_dir+'/Default_summary.db')
-results_sum  = pd.read_sql_query("SELECT * From Summary",conn)
+conn = sqlite3.connect(db_path)
+results_sum = pd.read_sql_query("SELECT * FROM Summary", conn)
 
 conn.commit()
 conn.close()
@@ -58,7 +62,7 @@ ax.set_ylim([800,1600])
 ax.margins(x=0)
 ax.tick_params(axis = 'x',which='major',pad=10)
 plt.tight_layout()
-plt.savefig(plot_directory +'total_cost_vs_time_allscenarios.png',pad_inches = 0.1)
+plt.savefig(os.path.join(plot_directory, 'total_cost_vs_time_allscenarios.png'),pad_inches = 0.1)
 plt.close(fig = None)
 []
 # costs_per_kw = pd.read_csv('results//costs_per_kw.csv', index_col=0)
@@ -119,7 +123,7 @@ ax.set_ylim([0,1600])
 ax.margins(x=0)
 ax.tick_params(axis = 'x',which='major',pad=10)
 plt.tight_layout()
-plt.savefig(plot_directory +'cost_breakdown_vs_time.png',pad_inches = 0.1)
+plt.savefig(os.path.join(plot_directory, 'cost_breakdown_vs_time.png'),pad_inches = 0.1)
 plt.close(fig = None)
 []
 # # Global Plot Settings
@@ -218,7 +222,8 @@ ax.set_ylim([0,1600])
 ax.margins(x=0)
 ax.tick_params(axis = 'x',which='major',pad=10)
 plt.tight_layout()
-plt.savefig(plot_directory +'cost_breakdown_vs_time_highcost.png',pad_inches = 0.1)
+plt.savefig(os.path.join(plot_directory, 'cost_breakdown_vs_time_highcost.png'),pad_inches = 0.1)
+
 plt.close(fig = None)
 
 fuelcellstack_low = np.array(results_sum_lowcost['Fuel cell stack cost'].values.tolist())
@@ -266,5 +271,5 @@ ax.set_ylim([0,1600])
 ax.margins(x=0)
 ax.tick_params(axis = 'x',which='major',pad=10)
 plt.tight_layout()
-plt.savefig(plot_directory +'cost_breakdown_vs_time_lowcost.png',pad_inches = 0.1)
+plt.savefig(os.path.join(plot_directory, 'cost_breakdown_vs_time_lowcost.png'),pad_inches = 0.1)
 plt.close(fig = None)
