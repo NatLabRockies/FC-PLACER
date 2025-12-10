@@ -2,7 +2,7 @@
 Clone the repository to the desired file directory on your computer.
 
 # How to Run
-To run the whole pipeline, follow these steps:
+To run the entire model, follow these steps:
 ```
 conda env create -f environment.yaml             
 conda activate hcad_env               
