@@ -1,0 +1,84 @@
+title = "CO-SITE Configuration"
+
+[site]
+    [site.HalifaxNC]
+        file = "/Users/aberres/Projects/Data/ProjectData/CO-SITE/HalifaxNC/HalifaxNC-Site.shp"
+        lotname = "DC Lot"
+        dimensions_mm = [330000, 78000]
+        origin_UTM_m = [798500, 4029650]
+        rotation_deg = 55
+        max_power_kW = 13000
+
+[dc]
+    [dc.Leviathan]
+        dimensions_mm = [36300, 13600]
+        offset_mm = [0, 0]
+        power_kW = 1770
+        spacing_mm = 3048
+
+        [dc.Leviathan.mechanical_ups]
+            dimensions_mm = [1792, 270]
+            offset_mm = [0, 0]
+            spacing_mm = 10
+
+        [dc.Leviathan.IT]
+            dimensions_mm = [1792, 510]
+            offset_mm = [0, 270]
+            spacing_mm = 10
+
+            [dc.Leviathan.IT.computerack]
+                power_kW = 200
+                count = 8
+
+            [dc.Leviathan.IT.networkrack]
+                power_kW = 42.5
+                count = 4
+
+        [dc.Leviathan.electrical]
+            dimensions_mm = [1792, 270]
+            offset_mm = [0, 0]
+            spacing_mm = 10
+
+        [dc.Leviathan.ups]
+            dimensions_mm = [1792, 280]
+            spacing_mm = 10
+
+        [dc.Leviathan.mechanical]
+            dimensions_mm = [315, 1360]
+            spacing_mm = 145
+
+        [dc.Leviathan.chillers]
+            dimensions_mm = [315, 1050]
+            spacing_mm = 145
+            cooling_capacity_total_kW = 2200
+            count = 3
+
+    [dc.aimodpodDC8]
+        dimensions_mm = [6100, 2400, 2600]
+        power_kW = 800
+        nracks = 8
+
+        [dc.aimodpodDC8.rackDLC]
+            dimensions_mm = [800]
+            power_kW = 120
+            count = 6
+
+        [dc.aimodpodDC8.rackAir]
+            dimensions_mm = [600]
+            power_kW = 40
+            count = 2
+
+    [dc.aimodpodDC16]
+        dimensions_mm = [12200, 2400, 2600]
+        power_kW = 1600
+        nracks = 16
+
+        [dc.aimodpodDC16.rackDLC]
+            dimensions_mm = [800]
+            power_kW = 120
+            count = 12
+
+        [dc.aimodpodDC16.rackAir]
+            dimensions_mm = [600]
+            power_kW = 40
+            count = 4
