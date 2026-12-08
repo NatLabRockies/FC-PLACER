@@ -5,26 +5,39 @@ title = "CO-SITE Configuration"
         file = "/Users/aberres/Projects/Data/ProjectData/CO-SITE/HalifaxNC/HalifaxNC-Site.shp"
         lotname = "DC Lot"
         dimensions_mm = [330000, 78000]
-        origin_UTM_m = [798500, 4029650]
+        origin_UTM_m = [798550, 4029700]
+        projection = "EPSG:32617" # UTM 17N
         rotation_deg = 55
+        max_power_kW = 13000
+
+    [site.ColoradoMillsCO]
+        file = "/Users/aberres/Projects/Data/ProjectData/CO-SITE/ColoradoMillsCO/ColoradoMillsCO-Site.shp"
+        lotname = "Parking Garage"
+        #dimensions_mm = [662700, 1044300]
+        dimensions_mm = [96000, 54000]
+        origin_UTM_m = [486803, 4398110]
+        projection = "EPSG:32613" # 13N
+        rotation_deg = 62
         max_power_kW = 13000
 
 [dc]
     [dc.Leviathan]
-        dimensions_mm = [36300, 13600]
+        dimensions_mm = [36510, 13600]
         offset_mm = [0, 0]
         power_kW = 1770
         spacing_mm = 3048
 
         [dc.Leviathan.mechanical_ups]
-            dimensions_mm = [1792, 270]
-            offset_mm = [0, 0]
-            spacing_mm = 10
+            name = "Mechanical UPS"
+            dimensions_mm = [17920, 2700]
+            offset_mm = [0, 10900]
+            spacing_mm = 100
 
         [dc.Leviathan.IT]
-            dimensions_mm = [1792, 510]
-            offset_mm = [0, 270]
-            spacing_mm = 10
+            name = "IT (Compute & Network)"
+            dimensions_mm = [17920, 5100]
+            offset_mm = [0, 5700]
+            spacing_mm = 100
 
             [dc.Leviathan.IT.computerack]
                 power_kW = 200
@@ -35,23 +48,59 @@ title = "CO-SITE Configuration"
                 count = 4
 
         [dc.Leviathan.electrical]
-            dimensions_mm = [1792, 270]
-            offset_mm = [0, 0]
-            spacing_mm = 10
+            name = "Electrical"
+            dimensions_mm = [17920, 2700]
+            offset_mm = [0, 2900]
+            spacing_mm = 100
 
         [dc.Leviathan.ups]
-            dimensions_mm = [1792, 280]
-            spacing_mm = 10
+            name = "UPS"
+            dimensions_mm = [17920, 2800]
+            offset_mm = [0, 0]
+            spacing_mm = 100
 
         [dc.Leviathan.mechanical]
-            dimensions_mm = [315, 1360]
-            spacing_mm = 145
+            name = "Mechanical"
+            dimensions_mm = [3150, 13600]
+            offset_mm = [19560, 0]
+            spacing_mm = 1450
 
         [dc.Leviathan.chillers]
-            dimensions_mm = [315, 1050]
-            spacing_mm = 145
+            name = "Chiller"
+            dimensions_mm = [3150, 10500]
+            # 17920+1640 from left
+            offset_mm = [19560, 3100] 
+            spacing_mm = 1450
             cooling_capacity_total_kW = 2200
             count = 3
+
+        [dc.Leviathan.chiller1]
+            name = "Chiller"
+            dimensions_mm = [3150, 10500]
+            # 17920+1640 from left
+            offset_mm = [24160, 3100] 
+            spacing_mm = 1450
+            cooling_capacity_total_kW = 2200
+            count = 3
+
+        [dc.Leviathan.chiller2]
+            name = "Chiller"
+            dimensions_mm = [3150, 10500]
+            # 17920+1640 from left
+            offset_mm = [28760, 3100] 
+            spacing_mm = 1450
+            cooling_capacity_total_kW = 2200
+            count = 3
+
+        [dc.Leviathan.chiller3]
+            name = "Chiller"
+            dimensions_mm = [3150, 10500]
+            # 17920+1640 from left
+            offset_mm = [33360, 3100] 
+            spacing_mm = 1450
+            cooling_capacity_total_kW = 2200
+            count = 3
+
 
     [dc.aimodpodDC8]
         dimensions_mm = [6100, 2400, 2600]

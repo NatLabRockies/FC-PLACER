@@ -8,6 +8,7 @@ Description:
 
 import geopandas as gpd
 import math
+import numpy as np
 import pandas as pd
 
 def makeMeasurements(config, geometries):
@@ -113,7 +114,9 @@ def makeMeasurements(config, geometries):
     values.append(fcbVerySmallPipe)
 
     df = pd.DataFrame.from_dict({'Property': properties, 'Value': values})
-    df['Value'] = df['Value'].apply(math.ceil)
+    print(df)
+    # df['Value'] = df['Value'].apply(math.ceil)
+    df['Value'] = np.ceil(df['Value'])
 
     pipes = {
         "h2_supply_pipe_length_m": geometries['pipes']['h2']['large'].length.sum(), # should just be land boundary to FCB
